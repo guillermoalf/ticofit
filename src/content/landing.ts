@@ -358,6 +358,18 @@ export const landing = {
   },
 
   numa: {
+    /**
+     * What /numa shows for now: a "we're working on it" placeholder until the real
+     * photos and layout arrive. The blocks below it (badge … cierre) are the previous
+     * page, kept for the rebuild; nothing renders them today.
+     */
+    proximamente: {
+      kicker: "PRÓXIMAMENTE",
+      titulo: "Estamos preparando",
+      tituloItalico: "este espacio.",
+      texto: "nüma protein bar & coffee abre junto con ticofit parque del café. Muy pronto vas a encontrar aquí todo sobre el bar.",
+      cta: { label: "Ver la sede", href: "/?sede=cafe#sedes" },
+    },
     badge: "SOLO EN PARQUE DEL CAFÉ",
     titulo: "Numa",
     tituloItalico: "ProteinBar",
