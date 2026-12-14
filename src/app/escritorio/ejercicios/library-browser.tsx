@@ -29,7 +29,8 @@ export function useLibraryFilter(exercises: Exercise[], favorites: Set<string>) 
   const shown = exercises.filter(
     (e) =>
       matchesQuery(e, query) &&
-      (!muscle || e.muscle_groups.includes(muscle)) &&
+      // The main muscle only: secondary ones would bury the list (a squat is not a core exercise).
+      (!muscle || e.muscle_groups[0] === muscle) &&
       (!equipment || e.equipment === equipment) &&
       (!onlyFavorites || favorites.has(e.id)),
   );
@@ -46,17 +47,6 @@ export function useLibraryFilter(exercises: Exercise[], favorites: Set<string>) 
         placeholder="Buscar: pierna, espalda, mancuerna…"
         className={cn(control, "min-w-0 flex-1 basis-64")}
       />
-      <label className="sr-only" htmlFor="lib-m">
-        Grupo muscular
-      </label>
-      <select id="lib-m" value={muscle} onChange={(e) => setMuscle(e.target.value as Muscle | "")} className={control}>
-        <option value="">Todos los músculos</option>
-        {Object.entries(MUSCLES).map(([k, v]) => (
-          <option key={k} value={k}>
-            {v}
-          </option>
-        ))}
-      </select>
       <label className="sr-only" htmlFor="lib-e">
         Equipo
       </label>
@@ -77,6 +67,30 @@ export function useLibraryFilter(exercises: Exercise[], favorites: Set<string>) 
         />
         Mis favoritos
       </label>
+      {/* Main muscle as visible chips: the quickest way in when building a routine. */}
+      <div
+        role="group"
+        aria-label="Músculo principal"
+        className="-mx-1 flex w-full gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+      >
+        {([["", "Todos"], ...Object.entries(MUSCLES)] as [Muscle | "", string][]).map(([k, v]) => {
+          const on = muscle === k;
+          return (
+            <button
+              key={k || "todos"}
+              type="button"
+              aria-pressed={on}
+              onClick={() => setMuscle(k)}
+              className={cn(
+                "min-h-10 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-semibold transition-colors",
+                on ? "border-verde-profundo bg-verde-profundo text-crema-claro" : "border-border-strong text-ink hover:bg-surface-hover",
+              )}
+            >
+              {v}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
   const visible = shown.slice(0, limit);

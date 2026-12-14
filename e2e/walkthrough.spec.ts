@@ -125,6 +125,11 @@ test.describe.serial("sistema interno", () => {
     await expect(desk.getByLabel("Patologías y enfermedades")).toHaveValue("DEMO hipertensión controlada");
 
     await desk.goto("/escritorio/ejercicios");
+    const count = desk.getByText(/^\d+ de \d+ ejercicios/);
+    const all = await count.textContent();
+    await desk.getByRole("group", { name: "Músculo principal" }).getByRole("button", { name: "Pecho" }).click();
+    await expect(count).not.toHaveText(all ?? "");
+    await desk.screenshot({ path: "test-results/biblioteca-pecho.png" });
     await desk.getByRole("link", { name: "Rutina para un cliente" }).click();
     await desk.getByLabel("Buscar cliente").fill("DEMO E2E Nuevo");
     await desk.getByRole("link", { name: /DEMO E2E Nuevo/ }).click();
