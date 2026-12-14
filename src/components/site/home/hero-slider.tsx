@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-import { landing } from "@/content/landing";
+import { landing, type Figura } from "@/content/landing";
 import { cn } from "@/lib/utils";
+import { SmartLink } from "../smart-link";
 
 const { hero } = landing.home;
 
@@ -24,7 +24,7 @@ const FONDOS: Record<Fondo, string> = {
 
 /** Also the length of the figure drift (passed to CSS as --tf-slide-ms). */
 /** Figure box per cut-out shape (see `tamano` in landing.ts). */
-const FIGURA_TAMANOS: Record<Slide["figura"]["tamano"], string> = {
+const FIGURA_TAMANOS: Record<Figura["tamano"], string> = {
   ancha: "h-[300px] max-w-[370px] md:h-[380px] md:max-w-[500px] lg:h-[88%] lg:w-[min(40vw,720px)] lg:max-w-none",
   baja: "h-[260px] max-w-[350px] md:h-[340px] md:max-w-[460px] lg:h-[88%] lg:w-[min(41vw,640px)] lg:max-w-none",
   media: "h-[270px] max-w-[320px] md:h-[340px] md:max-w-[420px] lg:h-[74%] lg:w-[min(32vw,460px)]",
@@ -41,8 +41,8 @@ const AUTOPLAY_MS = 7000;
  * 6s, pauses on hover and focus, and never autoplays under reduced motion
  * (where the curtain becomes a plain crossfade).
  *
- * `figuras` says which PNGs exist in public/hero (checked on the server), so
- * a missing file renders a neutral placeholder instead of a broken image.
+ * `figuras` says which PNGs exist in public/hero (checked on the server); a
+ * slide with no figure (or a missing file) shows its colour and text only.
  */
 export function HeroSlider({ figuras }: { figuras: Record<string, boolean> }) {
   const slides = hero.slides;
@@ -213,20 +213,28 @@ function SlideBody({
     <div className="relative flex min-h-[640px] flex-col px-5 pt-[132px] pb-[116px] text-verde-profundo md:pt-[176px] lg:h-[clamp(680px,calc(100svh-24px),900px)] lg:px-10 lg:pt-[168px] lg:pb-[200px]">
       {/* Word behind, figure in front: the figure covers part of the word. */}
       <div className="relative flex flex-1 flex-col items-center justify-center lg:block">
-        <h2 className="relative z-0 w-full text-center font-tf-serif text-[clamp(52px,13vw,224px)] leading-[0.88] font-normal tracking-[-0.01em] text-balance break-words lg:absolute lg:inset-x-0 lg:top-[clamp(0px,3svh,32px)] lg:text-[min(13vw,21svh,224px)]">
+        <h2
+          className={cn(
+            "relative z-0 w-full text-center font-tf-serif leading-[0.88] font-normal tracking-[-0.01em] text-balance break-words lg:absolute lg:inset-x-0 lg:top-[clamp(0px,3svh,32px)]",
+            // Long names (two or three words) get a smaller size so they stay clear of the description.
+            slide.nombre.length > 14
+              ? "text-[clamp(40px,9vw,150px)] lg:text-[min(7.4vw,12.5svh,150px)]"
+              : "text-[clamp(52px,13vw,224px)] lg:text-[min(13vw,21svh,224px)]",
+          )}
+        >
           {slide.nombre}
         </h2>
         {/* Outer box: size and centring (static). Inner box: the drift
             (globals.css `tf-drift`). Kept on separate elements so the drift
-            never overrides the centring translate. */}
-        <div
-          className={cn(
-            "relative z-[1] -mt-6 w-full lg:absolute lg:bottom-[-104px] lg:left-1/2 lg:mt-0 lg:-translate-x-1/2",
-            FIGURA_TAMANOS[slide.figura.tamano],
-          )}
-        >
-          <div className="tf-drift absolute inset-0">
-            {hasFigura ? (
+            never overrides the centring translate. No figure: colour and text only. */}
+        {slide.figura && hasFigura && (
+          <div
+            className={cn(
+              "relative z-[1] -mt-6 w-full lg:absolute lg:bottom-[-104px] lg:left-1/2 lg:mt-0 lg:-translate-x-1/2",
+              FIGURA_TAMANOS[slide.figura.tamano],
+            )}
+          >
+            <div className="tf-drift absolute inset-0">
               <Image
                 src={slide.figura.src}
                 alt={slide.figura.alt}
@@ -235,27 +243,21 @@ function SlideBody({
                 sizes="(min-width: 1024px) 36vw, 460px"
                 className="object-contain object-bottom"
               />
-            ) : (
-              <div
-                role="img"
-                aria-label={slide.figura.alt}
-                className="absolute inset-x-[12%] top-[6%] bottom-0 rounded-t-full bg-verde-profundo/12"
-              />
-            )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="tf-desc relative z-[2] mt-4 max-w-[420px] md:mt-6 lg:absolute lg:bottom-[192px] lg:left-10 lg:mt-0 lg:max-w-[min(420px,calc(30vw-56px))]">
         <p className="hidden text-[17px] leading-[1.55] md:block md:text-[18px]">{slide.descripcion}</p>
-        <Link
-          href={slide.horarios}
-          onClick={(e) => irAlHorario(e, slide.horarios)}
+        <SmartLink
+          href={slide.cta.href}
+          onClick={(e) => slide.cta.href.includes("#horario") && irAlHorario(e, slide.cta.href)}
           className="group inline-flex min-h-11 md:mt-3 items-center gap-1.5 text-[15px] font-semibold text-verde-profundo no-underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-verde-profundo"
         >
-          <span className="underline decoration-1 underline-offset-4 group-hover:decoration-2">{hero.verHorarios}</span>
+          <span className="underline decoration-1 underline-offset-4 group-hover:decoration-2">{slide.cta.label}</span>
           <span aria-hidden="true">→</span>
-        </Link>
+        </SmartLink>
       </div>
     </div>
   );

@@ -42,7 +42,7 @@ export const BRAND = {
     email: "hola@example.com",
   },
 
-  /** Google Maps link for ticofit parque bellavista. */
+  /** Google Maps link for ticofit geroma. */
   mapsUrl: "https://maps.app.goo.gl/DQkPhczxUTHfDDae9",
 
   /** PLACEHOLDER location. */

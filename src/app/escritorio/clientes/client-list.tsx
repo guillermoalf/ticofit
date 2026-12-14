@@ -15,8 +15,19 @@ export type ClientRow = {
 
 const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** Roster with accent-insensitive search. Never carries health data. */
-export function ClientList({ rows, sedes }: { rows: ClientRow[]; sedes: Record<string, string> }) {
+/**
+ * Roster with accent-insensitive search. Never carries health data.
+ * `hrefSuffix` sends each row somewhere inside the file (e.g. a new routine).
+ */
+export function ClientList({
+  rows,
+  sedes,
+  hrefSuffix = "",
+}: {
+  rows: ClientRow[];
+  sedes: Record<string, string>;
+  hrefSuffix?: string;
+}) {
   const [query, setQuery] = useState("");
   const words = plain(query).split(/\s+/).filter(Boolean);
   const shown = rows.filter((r) => {
@@ -43,7 +54,7 @@ export function ClientList({ rows, sedes }: { rows: ClientRow[]; sedes: Record<s
           {shown.map((r) => (
             <li key={r.id}>
               <Link
-                href={`/escritorio/clientes/${r.id}`}
+                href={`/escritorio/clientes/${r.id}${hrefSuffix}`}
                 className="flex flex-wrap items-center justify-between gap-x-6 gap-y-0.5 px-5 py-3 hover:bg-surface-hover"
               >
                 <span className="min-w-0 font-semibold">{r.full_name}</span>

@@ -21,6 +21,10 @@ export type LinkItem = { label: string; href: string };
 export type SedeId = "bellavista" | "cafe";
 /** "abierta" shows its schedule; "proximamente" hides it behind a waitlist. */
 export type SedeEstado = "abierta" | "proximamente";
+/** A hero cut-out (see `home.hero.slides`). */
+export type Figura = { src: string; alt: string; tamano: "ancha" | "baja" | "media" | "alta" };
+/** A bookable service in the schedule: one chip, one or more discipline slugs. */
+export type ServicioHorario = { id: string; nombre: string; slugs: string[] };
 
 const whatsappUrl = `https://wa.me/${BRAND.contact.whatsapp}`;
 const mapsUrl = BRAND.mapsUrl;
@@ -46,7 +50,7 @@ export const landing = {
     membresias: {
       title: "Membresías",
       description:
-        "Planes de ticofit parque bellavista y ticofit parque del café. Precios mensuales, IVA aparte.",
+        "Planes de ticofit geroma y ticofit parque del café. Precios mensuales, IVA aparte.",
     },
     comunidad: {
       title: "Comunidad",
@@ -63,8 +67,8 @@ export const landing = {
   nav: {
     sedesLabel: "Sedes",
     sedesMenu: [
-      { label: "ticofit parque bellavista", sub: "Rohrmoser", href: "/?sede=bellavista#sedes" },
       { label: "ticofit parque del café", sub: "Abre pronto", href: "/?sede=cafe#sedes" },
+      { label: "ticofit geroma", sub: "Rohrmoser", href: "/?sede=bellavista#sedes" },
     ],
     links: [
       { label: "Clases", href: "/#horario" },
@@ -86,8 +90,8 @@ export const landing = {
     sedes: {
       titulo: "SEDES",
       items: [
-        { nombre: "ticofit parque bellavista", detalle: "Rohrmoser, San José" },
         { nombre: "ticofit parque del café", detalle: "Abre pronto" },
+        { nombre: "ticofit geroma", detalle: "Rohrmoser, San José" },
       ],
     },
     contacto: {
@@ -109,13 +113,13 @@ export const landing = {
   home: {
     hero: {
       eyebrow: "Clubs de bienestar en San José, Rohrmoser",
-      verHorarios: "Ver horarios",
       sliderLabel: "Servicios de ticofit",
       tabsLabel: "Elegí un servicio",
       /**
        * One slide per service, in this order. `figura` is a cut-out PNG with a
        * transparent background in public/hero/ — replace the file to change it;
-       * a neutral placeholder renders while the file is missing. `fondo` is a
+       * null (or a missing file) shows the slide with colour and text only. `cta`
+       * is the link under the description. `fondo` is a
        * palette token from BRAND (all pass AA against verde profundo text).
        * `tamano` sizes the figure box so each cut-out covers about the same
        * share of the word: "ancha" for landscape cut-outs, "media" for bulky
@@ -124,58 +128,73 @@ export const landing = {
        */
       slides: [
         {
-          id: "reformer",
-          nombre: "Pilates Reformer",
+          id: "open-gym",
+          nombre: "Open Gym",
           descripcion:
-            "Fuerza sin impacto. El reformer trabaja tu centro, mejora tu postura y se ajusta a tu nivel desde la primera clase. Grupos pequeños, con guía en cada movimiento.",
-          horarios: "/?sede=cafe&servicio=reformer#horario",
-          fondo: "limaClaro",
-          figura: { src: "/hero/reformer.png", alt: "Persona entrenando en un reformer de pilates", tamano: "ancha" as const },
+            "Tu rutina, a tu ritmo. Pesas libres y espacio para entrenar cuando te quede bien, sin reservar, en un gym tranquilo y sin filas.",
+          cta: { label: "Ver horario del club", href: "/#horario" },
+          fondo: "lineaTag",
+          figura: { src: "/hero/open-gym.png", alt: "Persona entrenando en el open gym", tamano: "alta" as const } as Figura | null,
         },
         {
-          id: "yoga",
-          nombre: "Yoga",
+          id: "personal",
+          nombre: "Personal Training",
           descripcion:
-            "Respirá, estirá y soltá la semana. Clases para ganar flexibilidad, equilibrio y calma, ya sea tu primera vez en el mat o tengas años practicando.",
-          horarios: "/?sede=cafe&servicio=yoga#horario",
-          fondo: "celeste",
-          figura: { src: "/hero/yoga.png", alt: "Persona en una postura de yoga", tamano: "baja" as const },
-        },
-        {
-          id: "barre",
-          nombre: "Barre",
-          descripcion:
-            "Movimientos pequeños, resultados que se notan. Barre combina técnica de ballet, pilates y fuerza para tonificar piernas, glúteos y centro, cuidando tus articulaciones.",
-          horarios: "/?sede=cafe&servicio=barre#horario",
+            "Un coach para vos. Un plan hecho a tu medida, seguimiento en cada sesión y ajustes según tu avance.",
+          cta: { label: "Hablar con un coach", href: whatsappUrl },
           fondo: "amarilloVerde",
-          figura: { src: "/hero/barre.png", alt: "Persona haciendo barre", tamano: "media" as const },
+          figura: null as Figura | null,
         },
         {
           id: "functional",
           nombre: "Functional System",
           descripcion:
             "Entrená para moverte mejor fuera del gym. Circuitos guiados de fuerza, cardio y coordinación que cambian cada clase, con un coach que adapta todo a tu nivel.",
-          horarios: "/?sede=cafe&servicio=functional#horario",
+          cta: { label: "Ver horarios", href: "/?sede=cafe&servicio=functional#horario" },
           fondo: "bandaSalvia",
-          figura: { src: "/hero/functional.png", alt: "Persona en un entrenamiento funcional", tamano: "alta" as const },
+          figura: { src: "/hero/functional.png", alt: "Persona en un entrenamiento funcional", tamano: "alta" as const } as Figura | null,
         },
         {
-          id: "open-gym",
-          nombre: "Open Gym",
+          id: "mova",
+          nombre: "Pilates Reformer, Yoga & Barre",
           descripcion:
-            "Tu rutina, a tu ritmo. Pesas libres y espacio para entrenar cuando te quede bien, en un gym tranquilo, sin filas en un espacio grande.",
-          horarios: "/?sede=cafe&servicio=open-gym#horario",
-          fondo: "lineaTag",
-          figura: { src: "/hero/open-gym.png", alt: "Persona entrenando en el open gym", tamano: "alta" as const },
+            "El Salón Mova: fuerza sin impacto, flexibilidad y calma. Grupos pequeños, con guía en cada movimiento desde la primera clase.",
+          cta: { label: "Ver horarios", href: "/?sede=cafe&servicio=mova#horario" },
+          fondo: "limaClaro",
+          figura: { src: "/hero/reformer.png", alt: "Persona entrenando en un reformer de pilates", tamano: "ancha" as const } as Figura | null,
+        },
+        {
+          id: "run-club",
+          nombre: "Run Club",
+          descripcion: "Corré en comunidad. Salidas en grupo para sumar kilómetros, ritmo y buena compañía.",
+          cta: { label: "Escribinos por WhatsApp", href: whatsappUrl },
+          fondo: "celeste",
+          figura: null as Figura | null,
         },
         {
           id: "recovery",
           nombre: "Recovery",
           descripcion:
             "La otra mitad del entrenamiento. Sauna, terapia infrarroja y cold plunge para que tu cuerpo se recupere y llegues con ganas a la siguiente clase.",
-          horarios: "/?sede=cafe&servicio=recovery#horario",
+          cta: { label: "Ver horarios", href: "/?sede=cafe&servicio=recovery#horario" },
           fondo: "niebla",
-          figura: { src: "/hero/recovery.png", alt: "Persona recuperándose después de entrenar", tamano: "media" as const },
+          figura: { src: "/hero/recovery.png", alt: "Persona recuperándose después de entrenar", tamano: "media" as const } as Figura | null,
+        },
+        {
+          id: "protein-bar",
+          nombre: "Protein Bar & Coffee",
+          descripcion: "Batidos de proteína, café y comida real dentro del club, para antes o después de entrenar.",
+          cta: { label: "Conocé nüma", href: "/numa" },
+          fondo: "amarilloVerde",
+          figura: null as Figura | null,
+        },
+        {
+          id: "nutricion",
+          nombre: "Nutrición y Terapia Física",
+          descripcion: "Nutrición y fisioterapia dentro del club, para acompañar tu entrenamiento y tu recuperación.",
+          cta: { label: "Agendá por WhatsApp", href: whatsappUrl },
+          fondo: "celeste",
+          figura: null as Figura | null,
         },
       ],
     },
@@ -192,33 +211,38 @@ export const landing = {
       eyebrow: "Elegí tu sede",
       zona: "Rohrmoser",
       servicios: {
+        cafe: [
+          { nombre: "Open gym", detalle: "Sin reserva", href: "/?sede=cafe#horario" },
+          { nombre: "Personal training", detalle: "Con tu coach", href: whatsappUrl },
+          { nombre: "Clases funcionales", detalle: "Con reserva", href: "/?sede=cafe&servicio=functional#horario" },
+          {
+            nombre: "Salón Mova",
+            incluye: "Pilates, barre, yoga, baile y pilates reformer",
+            detalle: "Con reserva",
+            href: "/?sede=cafe&servicio=mova#horario",
+          },
+          { nombre: "Recovery", detalle: "Sauna · cold plunge · terapia roja", href: "/?sede=cafe&servicio=recovery#horario" },
+          { nombre: "nüma protein bar & coffee", detalle: "Dentro del club", href: "/numa" },
+          { nombre: "Coworking", detalle: "Dentro del club", href: null },
+        ],
         bellavista: [
           { nombre: "Open gym", detalle: "Sin reserva", href: "/?sede=bellavista#horario" },
           { nombre: "Entrenamiento personal", detalle: "Paquetes de 4, 8 y 12", href: "/?sede=bellavista#horario" },
-          { nombre: "Consultorio", detalle: "Por hora", href: whatsappUrl },
+          { nombre: "Funcional", detalle: "Con reserva", href: "/?sede=bellavista&servicio=functional#horario" },
+          { nombre: "Nutrición y Fisioterapia", detalle: "Con cita", href: whatsappUrl },
           { nombre: "Medición InBody", detalle: "Una vez al mes", href: whatsappUrl },
         ],
-        cafe: [
-          { nombre: "Pilates Reformer", detalle: "Con reserva", href: "/?sede=cafe&servicio=reformer#horario" },
-          { nombre: "Yoga", detalle: "Con reserva", href: "/?sede=cafe&servicio=yoga#horario" },
-          { nombre: "Barre", detalle: "Con reserva", href: "/?sede=cafe&servicio=barre#horario" },
-          { nombre: "Functional System", detalle: "Con reserva", href: "/?sede=cafe&servicio=functional#horario" },
-          { nombre: "Open gym", detalle: "Con reserva", href: "/?sede=cafe&servicio=open-gym#horario" },
-          { nombre: "Recovery", detalle: "Sauna · cold plunge · terapia roja", href: "/?sede=cafe&servicio=recovery#horario" },
-          { nombre: "Numa ProteinBar", detalle: "Dentro del club", href: "/numa" },
-          { nombre: "Coworking", detalle: "Dentro del club", href: null },
-        ],
-      } as Record<SedeId, { nombre: string; detalle: string; href: string | null }[]>,
+      } as Record<SedeId, { nombre: string; incluye?: string; detalle: string; href: string | null }[]>,
     },
     /**
      * The two sedes as the home page shows them. The selection lives in the
      * URL (`?sede=`), set by the sede picker under the hero.
      */
     sedes: {
-      porDefecto: "bellavista" as SedeId,
+      porDefecto: "cafe" as SedeId,
       lista: [
-        { id: "bellavista" as SedeId, nombre: "ticofit parque bellavista", corto: "Parque Bellavista", detalle: "Rohrmoser", estado: "abierta" as SedeEstado },
         { id: "cafe" as SedeId, nombre: "ticofit parque del café", corto: "Parque del Café", detalle: null, estado: "proximamente" as SedeEstado },
+        { id: "bellavista" as SedeId, nombre: "ticofit geroma", corto: "Geroma", detalle: "Rohrmoser", estado: "abierta" as SedeEstado },
       ],
       /** Shown for a sede whose `estado` is "proximamente". */
       proximamente: {
@@ -263,18 +287,18 @@ export const landing = {
       pendiente: "La ubicación exacta la anunciamos pronto.",
       sedes: [
         {
-          id: "bellavista" as SedeId,
-          nombre: "ticofit parque bellavista",
-          detalle: "Rohrmoser, San José",
-          coords: [9.9511475, -84.1239449] as [number, number] | null,
-          href: mapsUrl as string | null,
-        },
-        {
           id: "cafe" as SedeId,
           nombre: "ticofit parque del café",
           detalle: "Abre pronto",
           coords: [9.9419345, -84.1157282] as [number, number] | null,
           href: "https://www.google.com/maps/search/?api=1&query=9.9419345,-84.1157282" as string | null,
+        },
+        {
+          id: "bellavista" as SedeId,
+          nombre: "ticofit geroma",
+          detalle: "Rohrmoser, San José",
+          coords: [9.9511475, -84.1239449] as [number, number] | null,
+          href: mapsUrl as string | null,
         },
       ],
     },
@@ -319,11 +343,11 @@ export const landing = {
       cargando: "Cargando horario…",
       /** Members book from their portal: it asks them to log in first. */
       reservar: { label: "Reservar", href: "/portal/clases" },
-      /** Open gym the old way: nothing to book. Prices come from `membresias.bellavista`. */
+      /** Open gym needs no booking. Prices come from `membresias.bellavista`. */
       bellavista: {
         titulo: "Open gym, sin reservas.",
         texto:
-          "En ticofit parque bellavista llegás a la hora que te quede bien: no hay clases ni nada que reservar. Si tenés entrenamiento personal, el horario lo coordinás directamente con tu coach.",
+          "En ticofit geroma llegás a la hora que te quede bien. Si tenés entrenamiento personal, el horario lo coordinás directamente con tu coach. Las clases funcionales sí se reservan: los espacios están abajo.",
         horarioTitulo: "Horario del club",
         horario: [
           { dias: "Lunes a viernes", horas: "6:00 a. m. – 9:00 p. m." },
@@ -336,15 +360,21 @@ export const landing = {
         porSesion: "por sesión",
         cta: { label: "Escribinos por WhatsApp", href: whatsappUrl },
       },
+      /** Shown above the class chips: what is never booked. */
+      sinReserva: "El open gym no se reserva: llegás cuando te quede bien.",
       /**
-       * Parque del Café, by class. Ids are slide ids from `home.hero.slides`
-       * and discipline slugs in the system, so the chips, `?servicio=`, the
-       * hero links and the real schedule share one list. Times, coaches and
-       * spots come live from the class schedule in the internal system.
+       * What is booked at each sede, as chips. `id` is what `?servicio=` and the
+       * hero links use; `slugs` are discipline slugs in the system (Salón Mova
+       * groups several). Times, coaches and spots come live from the schedule.
        */
-      cafe: {
-        servicios: ["reformer", "yoga", "barre", "functional", "open-gym", "recovery"],
-      },
+      servicios: {
+        cafe: [
+          { id: "functional", nombre: "Clases funcionales", slugs: ["functional"] },
+          { id: "mova", nombre: "Salón Mova", slugs: ["reformer", "pilates", "yoga", "barre", "baile"] },
+          { id: "recovery", nombre: "Recovery", slugs: ["recovery"] },
+        ],
+        bellavista: [{ id: "functional", nombre: "Funcional", slugs: ["functional"] }],
+      } as Record<SedeId, ServicioHorario[]>,
     },
     resenas: {
       eyebrow: "Reseñas",
@@ -410,8 +440,8 @@ export const landing = {
     tabsLabel: "Sede",
     porDefecto: "cafe" as SedeId,
     tabs: [
-      { id: "bellavista" as SedeId, label: "ticofit parque bellavista", corto: "Parque Bellavista" },
       { id: "cafe" as SedeId, label: "ticofit parque del café", corto: "Parque del Café" },
+      { id: "bellavista" as SedeId, label: "ticofit geroma", corto: "Geroma" },
     ],
     ivaMes: "+ IVA · al mes",
     bellavista: {

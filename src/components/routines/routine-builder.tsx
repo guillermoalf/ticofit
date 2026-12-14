@@ -326,7 +326,7 @@ function ExercisePicker({
   onClose: () => void;
 }) {
   const [favorites, setFavorites] = useState(() => new Set(favoriteIds));
-  const { shown, filters } = useLibraryFilter(exercises, favorites);
+  const { visible, more, filters } = useLibraryFilter(exercises, favorites);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -350,7 +350,7 @@ function ExercisePicker({
           {filters}
         </div>
         <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-          {shown.map((e) => (
+          {visible.map((e) => (
             <li key={e.id} className="flex items-center gap-1 px-2 py-1">
               <FavoriteButton
                 id={e.id}
@@ -378,7 +378,8 @@ function ExercisePicker({
               </button>
             </li>
           ))}
-          {!shown.length && <li className="px-5 py-10 text-center text-muted">Ningún ejercicio coincide.</li>}
+          {!visible.length && <li className="px-5 py-10 text-center text-muted">Ningún ejercicio coincide.</li>}
+          {more && <li>{more}</li>}
         </ul>
       </div>
     </dialog>

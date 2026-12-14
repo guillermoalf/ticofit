@@ -114,9 +114,27 @@ test.describe.serial("sistema interno", () => {
     await expect(desk.getByRole("heading", { name: "Pagos" }).locator("..")).toContainText("40.000");
   });
 
+  test("cliente nuevo con patologías y lesiones; rutina desde Ejercicios", async () => {
+    await desk.goto("/escritorio/clientes/nuevo");
+    await desk.getByLabel("Nombre completo *").fill("DEMO E2E Nuevo");
+    await desk.getByLabel("Patologías y enfermedades").fill("DEMO hipertensión controlada");
+    await desk.getByLabel("Lesiones", { exact: true }).fill("DEMO esguince de tobillo 2024");
+    await desk.getByRole("button", { name: "Crear cliente" }).click();
+    await desk.waitForURL(/tab=historia/);
+    await expect(desk.locator("main")).toContainText("Última versión");
+    await expect(desk.getByLabel("Patologías y enfermedades")).toHaveValue("DEMO hipertensión controlada");
+
+    await desk.goto("/escritorio/ejercicios");
+    await desk.getByRole("link", { name: "Rutina para un cliente" }).click();
+    await desk.getByLabel("Buscar cliente").fill("DEMO E2E Nuevo");
+    await desk.getByRole("link", { name: /DEMO E2E Nuevo/ }).click();
+    await desk.waitForURL(/\/rutina\/nueva/);
+    await expect(desk.getByLabel("Nombre de la rutina")).toBeVisible();
+  });
+
   test("salones: clase de un solo cupo y lo ocupa otro cliente", async () => {
     await desk.goto("/escritorio/salones");
-    await desk.getByRole("link", { name: /^Salón 1/ }).first().click();
+    await desk.getByRole("link", { name: /^Open gym/ }).first().click();
     await desk.waitForURL(/\/escritorio\/salones\/[0-9a-f-]+/);
     await desk.goto(`${desk.url().split("?")[0]}?dia=${day}`);
     await desk.getByRole("button", { name: "+ Clase de una sola vez" }).click();
@@ -164,7 +182,7 @@ test.describe.serial("sistema interno", () => {
 
   test("cliente: clase llena, el escritorio libera el cupo, reserva y cancela", async () => {
     await client.goto("/portal/clases");
-    await client.getByRole("link", { name: "Salón 1" }).click();
+    await client.getByRole("link", { name: "Open gym" }).click();
     await client.waitForURL(/\/portal\/clases\/[0-9a-f-]+/);
     const salonUrl = `${client.url().split("?")[0]}?dia=${day}`;
     await client.goto(salonUrl);
