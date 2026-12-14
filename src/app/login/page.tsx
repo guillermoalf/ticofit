@@ -146,12 +146,18 @@ function LoginForm() {
   const covered = stage !== "form";
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden">
+    <div
+      className={cn(
+        "relative flex h-dvh flex-col overflow-x-hidden",
+        // Scroll only as a last resort on a tiny screen at rest, never during the animation.
+        covered ? "overflow-y-hidden" : "overflow-y-auto",
+      )}
+    >
       {/* The field: full screen while covered, a band with a curved edge at rest. */}
       <div
         aria-hidden={stage === "form" ? undefined : true}
         className={cn(
-          "tf-login-field relative z-20 bg-verde-profundo text-lima-claro",
+          "tf-login-field relative z-20 shrink-0 bg-verde-profundo text-lima-claro",
           covered ? "h-dvh" : "h-[var(--tf-login-band)]",
         )}
       >
@@ -159,7 +165,7 @@ function LoginForm() {
           viewBox="0 0 400 90"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="absolute inset-x-0 top-full -mt-px h-[clamp(96px,24vw,140px)] w-full text-verde-profundo"
+          className="absolute inset-x-0 top-full -mt-px h-[var(--tf-login-curve)] w-full text-verde-profundo"
         >
           <path d="M0 0H400V6C356 8 322 90 200 90C96 90 46 52 0 34Z" fill="currentColor" />
         </svg>
@@ -183,23 +189,23 @@ function LoginForm() {
           )}
         >
           <Link href="/" aria-label="ticofit, volver al sitio" className="w-fit text-lima-claro">
-            <TicofitLogo className="h-auto w-[132px]" />
+            <TicofitLogo className="h-auto w-[clamp(96px,16dvh,132px)]" />
           </Link>
-          <p className="mt-3 text-[15px] text-crema-claro">Qué bueno verte de vuelta.</p>
+          <p className="mt-[clamp(4px,1.2dvh,12px)] text-[15px] text-crema-claro">Qué bueno verte de vuelta.</p>
         </div>
       </div>
 
       {/* The form, under the band. */}
       <main
         className={cn(
-          "relative z-10 mx-auto w-full max-w-md px-6 mt-[calc(clamp(96px,24vw,140px)+8px)] pb-14 transition-[opacity,transform] duration-500",
+          "relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 pt-[var(--tf-login-curve)] pb-[clamp(12px,3dvh,40px)] transition-[opacity,transform] duration-500",
           stage === "form" ? "translate-y-0 opacity-100 delay-300" : "translate-y-6 opacity-0",
         )}
       >
         {mode === "sent" ? (
           <>
             <MailCheck size={28} aria-hidden="true" />
-            <h1 className="mt-4 font-tf-serif text-[40px] leading-none">Revisá tu correo</h1>
+            <h1 className="mt-4 font-tf-serif text-[clamp(30px,5.5dvh,40px)] leading-none">Revisá tu correo</h1>
             <p className="mt-4 text-[16px] leading-relaxed">
               Si <span className="font-semibold">{email.trim()}</span> tiene una cuenta, te llegó un enlace para crear una
               contraseña nueva. Abrilo en este mismo dispositivo; vence en una hora.
@@ -212,9 +218,9 @@ function LoginForm() {
           </>
         ) : mode === "recover" ? (
           <>
-            <h1 className="font-tf-serif text-[40px] leading-none">¿Olvidaste tu contraseña?</h1>
+            <h1 className="font-tf-serif text-[clamp(30px,5.5dvh,40px)] leading-none">¿Olvidaste tu contraseña?</h1>
             <p className="mt-3 text-[16px]">Escribí tu correo y te mandamos un enlace para crear una nueva.</p>
-            <form onSubmit={onRecover} className="mt-7 space-y-5" noValidate>
+            <form onSubmit={onRecover} className={cn("mt-[var(--tf-login-gap)]", STACK)} noValidate>
               <Field label="Correo electrónico" type="email" value={email} onChange={setEmail} autoComplete="email" required />
               <ErrorNote error={error} />
               <SubmitButton loading={loading} label="Enviar enlace" />
@@ -226,8 +232,8 @@ function LoginForm() {
           </>
         ) : (
           <>
-            <h1 className="font-tf-serif text-[48px] leading-none">Ingresar</h1>
-            <form onSubmit={onSubmit} className="mt-7 space-y-5" noValidate>
+            <h1 className="font-tf-serif text-[clamp(32px,6dvh,48px)] leading-none">Ingresar</h1>
+            <form onSubmit={onSubmit} className={cn("mt-[var(--tf-login-gap)]", STACK)} noValidate>
               <Field label="Correo electrónico" type="email" value={email} onChange={setEmail} autoComplete="email" required />
               <Field
                 label="Contraseña"
@@ -244,7 +250,7 @@ function LoginForm() {
                     setError(null);
                     setMode("recover");
                   }}
-                  className="min-h-11 cursor-pointer text-[15px] underline underline-offset-4"
+                  className="min-h-9 cursor-pointer text-[15px] underline underline-offset-4"
                 >
                   ¿Olvidaste tu contraseña?
                 </button>
@@ -253,7 +259,7 @@ function LoginForm() {
               <SubmitButton loading={loading} label="Entrar" />
             </form>
 
-            <div className="my-7 flex items-center gap-3" aria-hidden="true">
+            <div className="my-[var(--tf-login-gap)] flex items-center gap-3" aria-hidden="true">
               <span className="h-px flex-1 bg-verde-profundo/30" />
               <span className="text-xs tracking-[2px]">O</span>
               <span className="h-px flex-1 bg-verde-profundo/30" />
@@ -263,19 +269,22 @@ function LoginForm() {
               type="button"
               onClick={onGoogleSignIn}
               disabled={googleLoading || loading}
-              className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-verde-profundo/40 bg-white/40 px-6 text-[15px] font-semibold transition-colors hover:bg-white/60 disabled:pointer-events-none disabled:opacity-60"
+              className="inline-flex h-[var(--tf-login-control)] w-full shrink-0 cursor-pointer items-center justify-center gap-3 rounded-full border border-verde-profundo/40 bg-white/40 px-6 text-[15px] font-semibold transition-colors hover:bg-white/60 disabled:pointer-events-none disabled:opacity-60"
             >
               <GoogleIcon />
               {googleLoading ? "Conectando…" : "Continuar con Google"}
             </button>
 
-            <p className="mt-8 text-center text-[15px]">¿No tenés acceso? Pedíselo a tu entrenador.</p>
+            <p className="mt-[var(--tf-login-gap)] text-center text-[15px] [@media(max-height:600px)]:hidden">¿No tenés acceso? Pedíselo a tu entrenador.</p>
           </>
         )}
       </main>
     </div>
   );
 }
+
+/** Vertical rhythm of the form: shrinks with the screen height so the page never scrolls. */
+const STACK = "space-y-[clamp(8px,1.8dvh,20px)]";
 
 const GHOST =
   "inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-[15px] font-semibold underline-offset-4 hover:underline";
@@ -289,7 +298,7 @@ function SubmitButton({ loading, label }: { loading: boolean; label: string }) {
         disabled={loading}
         aria-busy={loading}
         className={cn(
-          "tf-login-submit inline-flex h-[52px] cursor-pointer items-center justify-center overflow-hidden rounded-full bg-verde-profundo text-[15px] font-semibold text-lima-claro",
+          "tf-login-submit inline-flex h-[var(--tf-login-control)] cursor-pointer items-center justify-center overflow-hidden rounded-full bg-verde-profundo text-[15px] font-semibold text-lima-claro",
           loading ? "w-24" : "w-full",
         )}
       >
@@ -358,14 +367,14 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[14px] font-semibold">{label}</span>
+      <span className="mb-1 block text-[14px] font-semibold">{label}</span>
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
         required={required}
-        className="h-[52px] w-full rounded-2xl border border-verde-profundo/35 bg-white/45 px-4 text-[16px] text-verde-profundo outline-none transition-colors focus:border-verde-profundo focus:bg-white/70 focus-visible:ring-2 focus-visible:ring-verde-profundo/40"
+        className="h-[var(--tf-login-control)] w-full rounded-2xl border border-verde-profundo/35 bg-white/45 px-4 text-[16px] text-verde-profundo outline-none transition-colors focus:border-verde-profundo focus:bg-white/70 focus-visible:ring-2 focus-visible:ring-verde-profundo/40"
       />
     </label>
   );
