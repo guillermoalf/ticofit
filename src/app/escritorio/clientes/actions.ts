@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { staffForAction } from "@/lib/staff/context";
 import { can } from "@/lib/staff/permissions";
 import { todayCR } from "@/lib/clients/body";
-import { CLINICAL_GROUPS, MEASUREMENT_GROUPS, PROFILE_GROUPS } from "@/lib/clients/fields";
+import { CLINICAL_GROUPS, INTAKE_HEALTH_GROUP, MEASUREMENT_GROUPS, PROFILE_GROUPS } from "@/lib/clients/fields";
 import { inviteClient } from "@/lib/clients/invite";
 import { isDate, parseFields } from "@/lib/clients/parse";
 import type { SaveResult } from "@/lib/clients/result";
@@ -53,16 +53,28 @@ export async function createClientFileAction(form: FormData): Promise<SaveResult
   const input = profileValues(form, auth.staff.sede_ids);
   if (!input.ok) return input;
 
+  // Patologías and lesiones on the same form start the clinical history.
+  const health = can(auth.staff, "clinical.write") ? parseFields([INTAKE_HEALTH_GROUP], form) : null;
+  if (health && !health.ok) return health;
+
   const supabase = await createClient();
   const { data, error } = await supabase.from("clients").insert(input.values).select("id").single();
   if (error) return { ok: false, error: dbError(error) };
+  let healthWarning: string | null = null;
+  if (health?.ok && Object.values(health.values).some((v) => v !== null && v !== "")) {
+    const { error: clinicalError } = await supabase
+      .from("client_clinical_history")
+      .insert({ ...health.values, client_id: data.id });
+    if (clinicalError) healthWarning = "No se guardaron las patologías y lesiones: escribilas en Historia clínica.";
+  }
 
   // The file exists even if the email fails: the invitation can be retried from it.
-  const warning = input.values.email ? await inviteClient(data.id, auth.staff) : null;
+  const inviteWarning = input.values.email ? await inviteClient(data.id, auth.staff) : null;
+  const warning = [healthWarning, inviteWarning].filter(Boolean).join(" ") || null;
   revalidatePath("/escritorio/clientes");
   return {
     ok: true,
-    message: input.values.email && !warning ? "Cliente creado e invitado." : "Cliente creado.",
+    message: input.values.email && !inviteWarning ? "Cliente creado e invitado." : "Cliente creado.",
     warning: warning ?? undefined,
     // The sheet's order: history next, then the first measurement.
     href: can(auth.staff, "clinical.write")

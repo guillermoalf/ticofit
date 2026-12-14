@@ -89,17 +89,106 @@ export type Exercise = {
 
 export const EXERCISE_COLUMNS =
   "id, name, category, source, youtube_url, video_path, muscle_groups, equipment, level, instructions, archived";
+/** Same, without the instructions (the routine builder's picker never shows them). */
+export const BUILDER_COLUMNS =
+  "id, name, category, source, youtube_url, video_path, muscle_groups, equipment, level, archived";
 
 export const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** Accent-insensitive search over name, muscles (with synonyms) and equipment. */
+/**
+ * Spanish gym words → the English words in imported exercise names (the
+ * exercises-dataset library keeps its English names, as gyms here use them).
+ * Keys are accent-free and lowercase; a typed word matches when it starts one.
+ */
+const TERMS: Record<string, string[]> = {
+  sentadilla: ["squat"],
+  peso: ["deadlift"],
+  muerto: ["deadlift"],
+  zancada: ["lunge"],
+  desplante: ["lunge"],
+  estocada: ["lunge"],
+  dominada: ["pull-up", "chin-up", "pull up", "chin up"],
+  remo: ["row"],
+  jalon: ["pulldown", "pull-down"],
+  jalones: ["pulldown", "pull-down"],
+  press: ["press"],
+  banca: ["bench"],
+  banco: ["bench"],
+  inclinado: ["incline"],
+  declinado: ["decline"],
+  plancha: ["plank"],
+  abdominal: ["crunch", "sit-up", "sit up"],
+  abdominales: ["crunch", "sit-up", "sit up"],
+  elevacion: ["raise"],
+  elevaciones: ["raise"],
+  lateral: ["lateral"],
+  frontal: ["front"],
+  hip: ["hip"],
+  cadera: ["hip"],
+  puente: ["bridge"],
+  fondo: ["dip"],
+  fondos: ["dip"],
+  flexion: ["push-up", "push up", "curl"],
+  flexiones: ["push-up", "push up"],
+  lagartija: ["push-up", "push up"],
+  lagartijas: ["push-up", "push up"],
+  extension: ["extension"],
+  extensiones: ["extension"],
+  apertura: ["fly", "flye"],
+  aperturas: ["fly", "flye"],
+  encogimiento: ["shrug"],
+  encogimientos: ["shrug"],
+  patada: ["kick"],
+  zancadas: ["lunge"],
+  sentadillas: ["squat"],
+  estiramiento: ["stretch"],
+  salto: ["jump"],
+  saltos: ["jump"],
+  burpee: ["burpee"],
+  escalador: ["climber"],
+  giro: ["twist", "rotation"],
+  rotacion: ["rotation", "twist"],
+  pantorrilla: ["calf"],
+  gemelo: ["calf"],
+  martillo: ["hammer"],
+  predicador: ["preacher"],
+  frances: ["skull", "lying triceps"],
+  militar: ["military", "overhead press", "shoulder press"],
+  pullover: ["pullover"],
+  cruce: ["crossover", "cross over"],
+  polea: ["cable"],
+  maquina: ["machine", "lever"],
+  mancuerna: ["dumbbell"],
+  mancuernas: ["dumbbell"],
+  barra: ["barbell"],
+  pesa: ["kettlebell"],
+  rusa: ["kettlebell"],
+  banda: ["band"],
+  bandas: ["band"],
+  pelota: ["ball"],
+  balon: ["ball"],
+  unilateral: ["one arm", "single", "one leg"],
+  sentado: ["seated", "sitting"],
+  de: [],
+  con: [],
+  en: [],
+  y: [],
+};
+
+/** Accent-insensitive search over name, muscles (with synonyms), equipment and Spanish gym words. */
 export function matchesQuery(ex: Exercise, query: string): boolean {
   const words = plain(query).split(/\s+/).filter(Boolean);
   if (!words.length) return true;
   const hay = plain(
     [ex.name, ex.category, ...ex.muscle_groups.map((m) => `${m} ${MUSCLES[m]}`), ex.equipment ? EQUIPMENT[ex.equipment] : ""].join(" "),
   );
-  return words.every((w) => hay.includes(w) || (SYNONYMS[w] ?? []).some((m) => ex.muscle_groups.includes(m)));
+  return words.every((w) => {
+    if (hay.includes(w)) return true;
+    if ((SYNONYMS[w] ?? []).some((m) => ex.muscle_groups.includes(m))) return true;
+    const terms = TERMS[w];
+    if (terms && !terms.length) return true; // "de", "con": ignored
+    return (terms ?? []).some((t) => hay.includes(t));
+  });
 }
 
 export function videoFileUrl(path: string): string {

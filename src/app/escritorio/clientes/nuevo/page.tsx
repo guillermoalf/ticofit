@@ -1,6 +1,8 @@
 import { DeskPageHeader } from "@/components/desk/page-header";
 import { RecordForm } from "@/components/desk/record-form";
 import { todayCR } from "@/lib/clients/body";
+import { INTAKE_HEALTH_GROUP } from "@/lib/clients/fields";
+import { can } from "@/lib/staff/permissions";
 import { activeSedeIds, requireStaff } from "@/lib/staff/context";
 import { createClient } from "@/lib/supabase/server";
 import { createClientFileAction } from "../actions";
@@ -18,10 +20,13 @@ export default async function NuevoClientePage() {
     <>
       <DeskPageHeader
         title="Cliente nuevo"
-        description="Si le ponés correo, le llega la invitación al portal. Después siguen la historia clínica y la primera medición."
+        description="Si le ponés correo, le llega la invitación al portal. Patologías y lesiones quedan en su historia clínica (de uso restringido). Después sigue la primera medición."
       />
       <RecordForm
-        groups={profileFormGroups((sedes ?? []) as { id: string; name: string }[])}
+        groups={[
+          ...profileFormGroups((sedes ?? []) as { id: string; name: string }[]),
+          ...(can(staff, "clinical.write") ? [INTAKE_HEALTH_GROUP] : []),
+        ]}
         values={{ sede_id: active[0], join_date: todayCR() }}
         action={createClientFileAction}
         submitLabel="Crear cliente"

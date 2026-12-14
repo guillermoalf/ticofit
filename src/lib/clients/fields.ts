@@ -71,13 +71,25 @@ export const CLINICAL_GROUPS: FieldGroup[] = [
   {
     title: "Historia clínica",
     fields: [
-      { name: "pathological_history", label: "Antecedentes patológicos", type: "textarea", maxLength: 2000 },
+      { name: "pathological_history", label: "Patologías y enfermedades", type: "textarea", maxLength: 2000 },
       { name: "medications", label: "Medicamentos", type: "textarea", maxLength: 2000 },
-      { name: "sports_injuries", label: "Lesiones deportivas", type: "textarea", maxLength: 2000 },
+      { name: "sports_injuries", label: "Lesiones", type: "textarea", maxLength: 2000 },
       { name: "excluded_exercises", label: "Ejercicios no deseados", type: "textarea", maxLength: 2000 },
     ],
   },
 ];
+
+/**
+ * Asked as soon as a client is created (Jeremy, 2026-12): it starts the
+ * clinical history, so the coach sees it before the first session.
+ */
+export const INTAKE_HEALTH_GROUP: FieldGroup = {
+  title: "Salud",
+  fields: [
+    { name: "pathological_history", label: "Patologías y enfermedades", type: "textarea", maxLength: 2000 },
+    { name: "sports_injuries", label: "Lesiones", type: "textarea", maxLength: 2000 },
+  ],
+};
 
 const cm = (name: string, label: string, min = 5): Field => ({ name, label, type: "number", min, max: 300, unit: "cm" });
 

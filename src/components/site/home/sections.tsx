@@ -25,7 +25,7 @@ export function Hero() {
   const figuras = Object.fromEntries(
     home.hero.slides.map((slide) => [
       slide.id,
-      existsSync(path.join(process.cwd(), "public", slide.figura.src)),
+      !!slide.figura && existsSync(path.join(process.cwd(), "public", slide.figura.src)),
     ]),
   );
   return (

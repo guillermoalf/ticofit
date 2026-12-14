@@ -96,8 +96,11 @@ export function SedeSelector() {
         {servicios.map((s) => {
           const fila = (
             <>
-              <span className="min-w-0 flex-1 font-tf-serif text-[30px] leading-[1.1] md:text-[clamp(30px,3.4vw,46px)]">
-                {s.nombre}
+              <span className="min-w-0 flex-1">
+                <span className="font-tf-serif text-[30px] leading-[1.1] md:text-[clamp(30px,3.4vw,46px)]">{s.nombre}</span>
+                {s.incluye && (
+                  <span className="mt-1 block text-[14px] leading-snug text-musgo md:ml-3 md:inline md:text-[15px]">{s.incluye}</span>
+                )}
               </span>
               <span className="hidden text-right text-[15px] text-musgo sm:block">{s.detalle}</span>
               {s.href && <Flecha />}

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { DeskPageHeader } from "@/components/desk/page-header";
 import { formatMoment } from "@/lib/clients/body";
-import { EXERCISE_COLUMNS, type Exercise } from "@/lib/routines/library";
+import { loadLibrary } from "@/lib/routines/server";
 import { activeSedeIds, requireStaff } from "@/lib/staff/context";
 import { can } from "@/lib/staff/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -12,6 +12,7 @@ import { LibraryBrowser } from "./library-browser";
 export const dynamic = "force-dynamic";
 
 const button = "rounded-full bg-verde-profundo px-5 py-2.5 text-sm font-semibold text-crema-claro";
+const outline = "rounded-full border border-border-strong px-5 py-2.5 text-sm font-semibold hover:bg-surface-hover";
 
 export default async function EjerciciosPage({ searchParams }: { searchParams: Promise<{ vista?: string }> }) {
   const staff = await requireStaff("routines.write");
@@ -28,19 +29,24 @@ export default async function EjerciciosPage({ searchParams }: { searchParams: P
     <>
       <DeskPageHeader
         title="Ejercicios y rutinas"
-        description="Las rutinas de cada cliente se arman desde su expediente, en la pestaña Rutina."
+        description="Armá la rutina de un cliente, guardá plantillas para reusar y buscá en la biblioteca de ejercicios."
         action={
-          vista === "biblioteca"
-            ? canEdit && (
-                <Link href="/escritorio/ejercicios/nuevo" className={button}>
-                  Agregar ejercicio
-                </Link>
-              )
-            : (
-                <Link href="/escritorio/ejercicios/plantillas/nueva" className={button}>
-                  Nueva plantilla
-                </Link>
-              )
+          <div className="flex flex-wrap gap-2">
+            <Link href="/escritorio/ejercicios/rutina" className={button}>
+              Rutina para un cliente
+            </Link>
+            {vista === "biblioteca"
+              ? canEdit && (
+                  <Link href="/escritorio/ejercicios/nuevo" className={outline}>
+                    Agregar ejercicio
+                  </Link>
+                )
+              : (
+                  <Link href="/escritorio/ejercicios/plantillas/nueva" className={outline}>
+                    Nueva plantilla
+                  </Link>
+                )}
+          </div>
         }
       />
       <nav aria-label="Secciones" className="mb-6 flex flex-wrap gap-x-5 border-b border-border">
@@ -63,14 +69,14 @@ export default async function EjerciciosPage({ searchParams }: { searchParams: P
   );
 
   async function Library({ canEdit, staffId }: { canEdit: boolean; staffId: string }) {
-    const [{ data, error }, { data: favs }] = await Promise.all([
-      supabase.from("exercises").select(EXERCISE_COLUMNS).in("source", ["system", "staff"]).order("name"),
+    const [data, { data: favs }] = await Promise.all([
+      loadLibrary(supabase),
       supabase.from("staff_exercise_favorites").select("exercise_id").eq("staff_id", staffId),
     ]);
-    if (error) return <LoadError />;
+    if (!data) return <LoadError />;
     return (
       <LibraryBrowser
-        exercises={(data ?? []) as unknown as Exercise[]}
+        exercises={data}
         favoriteIds={(favs ?? []).map((f) => f.exercise_id as string)}
         canEdit={canEdit}
       />

@@ -10,9 +10,7 @@ import { WaitlistButton } from "../waitlist-modal";
 import { useHomeParams } from "./home-params";
 import { SedeUbicacion } from "./ubicacion";
 
-const { horario, hero, sedes } = landing.home;
-const NOMBRE: Record<string, string> = Object.fromEntries(hero.slides.map((s) => [s.id, s.nombre]));
-const SERVICIOS = horario.cafe.servicios.map((id) => ({ id, nombre: NOMBRE[id] ?? id }));
+const { horario, sedes } = landing.home;
 const TZ = "America/Costa_Rica";
 const DIAS = 7;
 
@@ -47,9 +45,10 @@ const horaLegible = (ts: string) =>
   new Intl.DateTimeFormat("es-CR", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(new Date(ts));
 
 /**
- * Public schedule for the sede picked under the hero (`?sede=`). Parque Bellavista is open gym with nothing
- * to book, so it shows hours and prices; Parque del Café shows the next 7
- * days for one class at a time (`?servicio=`). Dates are computed after mount
+ * Public schedule for the sede picked under the hero (`?sede=`). Open gym is
+ * never booked; ticofit geroma also shows its hours and prices. Each sede then
+ * shows the next 7 days of what is booked there, one service at a time
+ * (`?servicio=`). Dates are computed after mount
  * in Costa Rica time, so the statically built page never shows a stale "Hoy".
  */
 export function Horario() {
@@ -59,10 +58,11 @@ export function Horario() {
     <div>
       {sedes.lista.find((s) => s.id === sede)?.estado === "proximamente" ? (
         <Proximamente sede={sede} />
-      ) : sede === "bellavista" ? (
-        <Bellavista />
       ) : (
-        <Cafe servicio={servicio} onServicio={(id) => set({ sede: "cafe", servicio: id })} />
+        <>
+          {sede === "bellavista" && <Bellavista />}
+          <Clases key={sede} sede={sede} servicio={servicio} onServicio={(id) => set({ servicio: id })} />
+        </>
       )}
 
       <SedeUbicacion sede={sede} />
@@ -137,7 +137,9 @@ function Bellavista() {
   );
 }
 
-function Cafe({ servicio, onServicio }: { servicio: string; onServicio: (id: string) => void }) {
+function Clases({ sede, servicio, onServicio }: { sede: SedeId; servicio: string; onServicio: (id: string) => void }) {
+  const servicios = horario.servicios[sede];
+  const slugs = servicios.find((s) => s.id === servicio)?.slugs ?? [];
   const [dias, setDias] = useState<Dia[] | null>(null);
   const [clases, setClases] = useState<Clase[] | null>(null);
   const [fallo, setFallo] = useState(false);
@@ -147,15 +149,15 @@ function Cafe({ servicio, onServicio }: { servicio: string; onServicio: (id: str
     const d = proximosDias();
     setDias(d);
     createClient()
-      .rpc("public_schedule", { p_sede_id: "cafe", p_from: d[0].key, p_days: DIAS })
+      .rpc("public_schedule", { p_sede_id: sede, p_from: d[0].key, p_days: DIAS })
       .then(({ data, error }) => {
         if (error) setFallo(true);
         else setClases((data ?? []) as Clase[]);
       });
-  }, []);
+  }, [sede]);
 
   const dia = dias?.[diaIdx];
-  const filas = dia && clases ? clases.filter((c) => c.discipline_slug === servicio && diaCR(new Date(c.starts_at)) === dia.key) : [];
+  const filas = dia && clases ? clases.filter((c) => slugs.includes(c.discipline_slug) && diaCR(new Date(c.starts_at)) === dia.key) : [];
   const conCoach = filas.some((f) => f.coach_name);
 
   const onDiaKey = (e: React.KeyboardEvent, i: number) => {
@@ -182,9 +184,10 @@ function Cafe({ servicio, onServicio }: { servicio: string; onServicio: (id: str
 
   return (
     <>
-      {/* Class chips: one class at a time, no "all" list */}
+      <p className={cn("mb-4 text-[15px] text-musgo", sede === "bellavista" && "mt-12")}>{horario.sinReserva}</p>
+      {/* Class chips: one service at a time, no "all" list */}
       <div role="group" aria-label={horario.filtroLabel} className="flex flex-wrap gap-2">
-        {SERVICIOS.map((s) => {
+        {servicios.map((s) => {
           const selected = s.id === servicio;
           return (
             <button
@@ -272,7 +275,7 @@ function Cafe({ servicio, onServicio }: { servicio: string; onServicio: (id: str
                     <span className="col-span-2 text-[14px] font-semibold tracking-[0.4px] tabular-nums md:col-span-1 md:text-[16px]">
                       {horaLegible(f.starts_at)}
                     </span>
-                    <span className="font-tf-serif text-[26px] leading-tight md:text-[30px]">{NOMBRE[servicio] ?? f.discipline_name}</span>
+                    <span className="font-tf-serif text-[26px] leading-tight md:text-[30px]">{f.discipline_name}</span>
                     {conCoach && (
                       <span className="row-start-3 text-[14px] text-musgo md:row-start-auto md:text-[15px]">
                         <span className="sr-only">{horario.columnas.coach}: </span>

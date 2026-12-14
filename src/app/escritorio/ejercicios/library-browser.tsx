@@ -18,6 +18,14 @@ export function useLibraryFilter(exercises: Exercise[], favorites: Set<string>) 
   const [muscle, setMuscle] = useState<Muscle | "">("");
   const [equipment, setEquipment] = useState("");
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  // The library has over a thousand exercises: show them a page at a time.
+  const [limit, setLimit] = useState(PAGE);
+  const filterKey = [query, muscle, equipment, onlyFavorites].join("|");
+  const [lastKey, setLastKey] = useState(filterKey);
+  if (lastKey !== filterKey) {
+    setLastKey(filterKey);
+    setLimit(PAGE);
+  }
   const shown = exercises.filter(
     (e) =>
       matchesQuery(e, query) &&
@@ -71,8 +79,21 @@ export function useLibraryFilter(exercises: Exercise[], favorites: Set<string>) 
       </label>
     </div>
   );
-  return { shown, filters };
+  const visible = shown.slice(0, limit);
+  const more =
+    shown.length > limit ? (
+      <button
+        type="button"
+        onClick={() => setLimit((l) => l + PAGE)}
+        className="mx-auto my-3 block cursor-pointer rounded-full border border-border-strong px-5 py-2.5 text-sm font-semibold hover:bg-surface-hover"
+      >
+        Mostrar más ({shown.length - limit} más)
+      </button>
+    ) : null;
+  return { shown, visible, more, filters };
 }
+
+const PAGE = 60;
 
 export function FavoriteButton({
   id,
@@ -123,7 +144,7 @@ export function LibraryBrowser({
   const [favorites, setFavorites] = useState(() => new Set(favoriteIds));
   const [showArchived, setShowArchived] = useState(false);
   const pool = exercises.filter((e) => e.archived === showArchived);
-  const { shown, filters } = useLibraryFilter(pool, favorites);
+  const { shown, visible, more, filters } = useLibraryFilter(pool, favorites);
   const archivedCount = exercises.filter((e) => e.archived).length;
 
   const setFavorite = (id: string, on: boolean) =>
@@ -150,7 +171,7 @@ export function LibraryBrowser({
       </p>
       {shown.length ? (
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-          {shown.map((e) => (
+          {visible.map((e) => (
             <li key={e.id} className="flex items-start gap-1 px-2 py-1 sm:px-3">
               <FavoriteButton id={e.id} name={e.name} on={favorites.has(e.id)} onChange={(on) => setFavorite(e.id, on)} />
               <details className="group min-w-0 flex-1 py-2">
@@ -183,7 +204,9 @@ export function LibraryBrowser({
             </li>
           ))}
         </ul>
-      ) : (
+      ) : null}
+      {shown.length > 0 && more}
+      {shown.length ? null : (
         <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
           Ningún ejercicio coincide con la búsqueda.
         </p>
