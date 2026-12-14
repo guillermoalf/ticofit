@@ -26,7 +26,6 @@ export type StaffInput = {
   sede_ids: string[];
   phone: string;
   email: string;
-  can_manage_payroll: boolean;
 };
 
 export async function createStaffAction(input: StaffInput, pin: string): Promise<Result> {
@@ -45,7 +44,8 @@ export async function createStaffAction(input: StaffInput, pin: string): Promise
     p_pin: pin,
     p_phone: input.phone,
     p_email: input.email,
-    p_can_manage_payroll: input.can_manage_payroll,
+    // Payroll access follows the role (migration 0033): never chosen here.
+    p_can_manage_payroll: false,
   });
   if (error) return { ok: false, error: dbError(error.message) };
   const title = input.display_title.trim().replace(/\s+/g, " ");
@@ -72,8 +72,6 @@ export async function updateStaffAction(id: string, input: StaffInput & { active
       phone: input.phone.trim() || null,
       email: input.email.trim().toLowerCase() || null,
       active: input.active,
-      // Only someone who manages payroll may grant or revoke it.
-      ...(auth.staff.can_manage_payroll ? { can_manage_payroll: input.can_manage_payroll } : {}),
     })
     .eq("id", id)
     .select("id");
