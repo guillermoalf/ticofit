@@ -43,7 +43,6 @@ export default async function PersonalPage() {
         roles={((roles ?? []) as { id: string; label: string }[]).filter((r) => r.id !== "owner" || me.role_id === "owner")}
         sedes={(sedes ?? []) as { id: string; name: string }[]}
         meId={me.id}
-        canGrantPayroll={me.can_manage_payroll}
         canDelete={can(me, "data.delete")}
       />
     </>

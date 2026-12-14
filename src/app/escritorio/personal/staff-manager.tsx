@@ -30,14 +30,12 @@ export function StaffManager({
   roles,
   sedes,
   meId,
-  canGrantPayroll,
   canDelete,
 }: {
   rows: StaffRow[];
   roles: { id: string; label: string }[];
   sedes: { id: string; name: string }[];
   meId: string;
-  canGrantPayroll: boolean;
   /** Owners: may delete people. */
   canDelete?: boolean;
 }) {
@@ -113,7 +111,6 @@ export function StaffManager({
             row={editing.mode === "edit" ? editing.row : null}
             roles={roles}
             sedes={sedes}
-            canGrantPayroll={canGrantPayroll}
             onDone={() => setEditing(null)}
           />
         )}
@@ -130,13 +127,11 @@ function StaffForm({
   row,
   roles,
   sedes,
-  canGrantPayroll,
   onDone,
 }: {
   row: StaffRow | null;
   roles: { id: string; label: string }[];
   sedes: { id: string; name: string }[];
-  canGrantPayroll: boolean;
   onDone: () => void;
 }) {
   const router = useRouter();
@@ -147,14 +142,13 @@ function StaffForm({
   const [title, setTitle] = useState(row?.display_title ?? "");
   const [phone, setPhone] = useState(row?.phone ?? "");
   const [email, setEmail] = useState(row?.email ?? "");
-  const [payroll, setPayroll] = useState(row?.can_manage_payroll ?? false);
   const [active, setActive] = useState(row?.active ?? true);
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const input: StaffInput = { full_name: name, role_id: role, display_title: title, sede_ids: sedeIds, phone, email, can_manage_payroll: payroll };
+    const input: StaffInput = { full_name: name, role_id: role, display_title: title, sede_ids: sedeIds, phone, email };
     start(async () => {
       const res = row ? await updateStaffAction(row.id, { ...input, active }) : await createStaffAction(input, pin);
       if (!res.ok) return setError(res.error);
@@ -200,20 +194,7 @@ function StaffForm({
           required
         />
       )}
-      {canGrantPayroll && (
-        <label className="flex items-start gap-2 text-[15px]">
-          <input
-            type="checkbox"
-            checked={payroll}
-            onChange={(e) => setPayroll(e.target.checked)}
-            className="mt-1 size-4 accent-[var(--tf-verde-profundo)]"
-          />
-          <span>
-            Puede ver salarios y hacer planillas
-            <span className="block text-sm text-muted">Solo para quien maneja la planilla.</span>
-          </span>
-        </label>
-      )}
+      <p className="text-sm text-muted">Dueño y Administrador ven salarios y hacen planillas; Coach no.</p>
       {row && (
         <label className="flex items-center gap-2 text-[15px]">
           <input
