@@ -16,6 +16,8 @@ function undoError(message: string | undefined): string {
   if (message?.includes("NOT_FOUND")) return "Ya no existe o no es de tu sede.";
   if (message?.includes("NOT_SELF")) return "No podés borrarte a vos mismo.";
   if (message?.includes("LAST_OWNER")) return "Tiene que quedar al menos un dueño activo.";
+  if (message?.includes("LAST_SUPERADMIN")) return "Tiene que quedar al menos un administrador activo.";
+  if (message?.includes("ROLE_NOT_ALLOWED")) return "Tu rol no puede borrar a esta persona.";
   if (message?.includes("STAFF_IN_PAYROLL")) return "Aparece en una planilla. Borrá primero esa planilla.";
   return "No se pudo borrar. Intentá de nuevo.";
 }

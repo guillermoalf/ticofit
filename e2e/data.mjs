@@ -46,7 +46,7 @@ async function seed() {
   must(await admin.from("desk_sedes").insert({ desk_id: deskId, sede_id: SEDE }), "desk sede");
 
   const staff = must(
-    await admin.from("staff").insert({ full_name: STAFF_NAME, role_id: "admin", can_manage_payroll: true }).select("id").single(),
+    await admin.from("staff").insert({ full_name: STAFF_NAME, role_id: "owner" }).select("id").single(),
     "staff",
   );
   must(await admin.from("staff_sedes").insert({ staff_id: staff.id, sede_id: SEDE }), "staff sede");

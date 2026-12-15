@@ -186,15 +186,18 @@ data. Jeremy's account sees both and gets a sede switcher.
 
 **Access is invite-only.** No pre-authorized email, no access. Enforce server-side and in RLS.
 
-**Roles:**
-- **Dueño (Jeremy)** — everything, both sedes, with a sede switcher
-- **Admin (Mack)** — everything except the financial dashboard unless the owner grants it
-- **Empleado** — clients, agenda, routines, measurements, approve receipts. No finances.
-- **Pasante** — as empleado but cannot create routines or measurements. Shown with a visible
-  `P` next to their name wherever they appear.
-- **Profesional externo** (physio, nutritionist) — only their own patients; never prices or
-  finances
-- **Cliente** — only their own data
+**Roles (migration 0035, Guillermo 2026-12):** a hierarchy by `staff_roles.rank`.
+- **Administrador** (`superadmin`, 40) — Guillermo only. Every permission.
+- **Dueño** (`owner`, 30) — Jeremy and his wife. Every permission, both sedes, sede switcher.
+- **Encargado** (`admin`, 20) — senior employee (e.g. Mack): clients, receipts, cash,
+  memberships, schedule, bookings, clock corrections, coaches. No payroll, settings,
+  deleting or salones.
+- **Coach** (`coach`, 10) — clients, clinical history, measurements, routines, bookings.
+  No payments or memberships.
+- Administrador and Dueño manage anyone up to their own rank; Encargado only below it.
+  Payroll access follows the role (0033).
+- Not built yet: **Pasante** (visible `P`), **Profesional externo** (own patients only),
+  **Cliente** is a portal login, not staff.
 
 The inherited code has `admin / coach / client`. Changing the roles model is sensitive:
 present the plan and SQL first.
