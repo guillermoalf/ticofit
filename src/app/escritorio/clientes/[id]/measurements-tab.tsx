@@ -84,9 +84,7 @@ export async function MeasurementsTab({
     return (
       <>
         {back}
-        <p className="mb-4 text-[15px] text-muted">
-          Coach: {staff.full_name}.{tooSoon && ` La próxima medición toca el ${formatDate(next)}.`}
-        </p>
+        {tooSoon && <p className="mb-4 text-[15px] text-muted">La próxima medición toca el {formatDate(next)}.</p>}
         <RecordForm
           key={`nueva-${latest?.id ?? "primera"}`}
           groups={[session, ...MEASUREMENT_GROUPS]}
