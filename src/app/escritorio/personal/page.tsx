@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { DeskPageHeader } from "@/components/desk/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/staff/context";
@@ -36,6 +38,16 @@ export default async function PersonalPage() {
       <DeskPageHeader
         title="Personal"
         description="Cada persona entra con su nombre y un PIN de 4 números. El rol decide qué puede hacer."
+        action={
+          can(me, "data.delete") && (
+            <Link
+              href="/escritorio/personal/actividad"
+              className="rounded-full border border-border-strong px-5 py-2.5 text-sm font-semibold hover:bg-surface-hover"
+            >
+              Actividad del personal
+            </Link>
+          )
+        }
       />
       <StaffManager
         rows={rows}
