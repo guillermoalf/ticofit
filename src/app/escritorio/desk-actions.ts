@@ -75,23 +75,21 @@ export type ClockResult =
   | { ok: false; error: string; sedes?: string[] };
 
 /**
- * Time clock from the lock screen: name + PIN marks entry or exit. It never
- * opens a desk session. A person working in both sedes of this desk is asked
- * which one (`sedes` comes back with no entry made).
+ * Time clock inside the desk: marks entry or exit for the person whose PIN
+ * opened this session (no second PIN). Someone in two sedes of this desk is
+ * asked which one (`sedes` comes back with no entry made).
  */
-export async function clockAction(staffId: string, pin: string, sedeId?: string): Promise<ClockResult> {
-  if (!PIN_RE.test(pin)) return { ok: false, error: "El PIN tiene 4 números." };
+export async function clockSelfAction(sedeId?: string): Promise<ClockResult> {
+  if (!(await getStaff())) return { ok: false, error: "La sesión se bloqueó. Ingresá tu PIN de nuevo." };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("staff_clock", {
-    p_staff_id: staffId,
-    p_pin: pin,
-    p_sede_id: sedeId ?? null,
-  });
-  if (error) return { ok: false, error: friendly(error.message) };
+  const { data, error } = await supabase.rpc("staff_clock_self", { p_sede_id: sedeId ?? null });
+  if (error) {
+    if (error.message.includes("SEDE_NOT_ALLOWED")) return { ok: false, error: "No trabajás en esa sede." };
+    return { ok: false, error: friendly(error.message) };
+  }
   const r = data as { ok: boolean; action?: "in" | "out"; at?: string; since?: string; error?: string; sedes?: string[] };
-  revalidatePath("/bloqueo");
+  revalidatePath("/escritorio", "layout");
   if (r.ok && r.action && r.at) return { ok: true, action: r.action, at: r.at, since: r.since };
   if (r.error === "SEDE_REQUIRED") return { ok: false, error: "¿En cuál sede estás?", sedes: r.sedes ?? [] };
-  if (r.error === "WRONG_PIN") return { ok: false, error: "PIN incorrecto." };
   return { ok: false, error: friendly(r.error) };
 }

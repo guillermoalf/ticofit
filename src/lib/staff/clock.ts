@@ -65,3 +65,29 @@ export function clockError(error: { code?: string; message: string } | null | un
     return "Hay un valor fuera de rango. Revisalo.";
   return "No se pudo guardar. Intentá de nuevo.";
 }
+
+/**
+ * The acting employee's open time entry (if any) and the sede names, for the
+ * desk's "Tu jornada" card. Staff read their own entries under RLS.
+ */
+export async function myClock(
+  supabase: Awaited<ReturnType<typeof import("@/lib/supabase/server").createClient>>,
+  staffId: string,
+) {
+  const [{ data: open }, { data: sedes }] = await Promise.all([
+    supabase
+      .from("staff_time_entries")
+      .select("clock_in, sede_id")
+      .eq("staff_id", staffId)
+      .is("clock_out", null)
+      .order("clock_in", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase.from("sedes").select("id, name").order("sort_order"),
+  ]);
+  return {
+    openSince: (open?.clock_in as string | undefined) ?? null,
+    openSede: (open?.sede_id as string | undefined) ?? null,
+    sedes: (sedes ?? []) as { id: string; name: string }[],
+  };
+}
