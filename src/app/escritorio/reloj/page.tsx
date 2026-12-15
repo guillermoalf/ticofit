@@ -1,9 +1,10 @@
+import { ClockCard } from "@/components/desk/clock-card";
 import { DeskPageHeader } from "@/components/desk/page-header";
 import { AutoRefresh } from "@/components/schedule/auto-refresh";
 import { DayNav } from "@/components/schedule/day-nav";
 import { addDays, todayCR } from "@/lib/clients/body";
 import { crClock, crDate, crInstant, crTime, dayLabel, pickDay } from "@/lib/schedule";
-import { hoursBetween, hoursLabel, type TimeEntry } from "@/lib/staff/clock";
+import { hoursBetween, hoursLabel, myClock, type TimeEntry } from "@/lib/staff/clock";
 import { activeSedeIds, requireStaff } from "@/lib/staff/context";
 import { can } from "@/lib/staff/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -14,13 +15,14 @@ export const dynamic = "force-dynamic";
 const SELECT = "id, staff_id, sede_id, clock_in, clock_out, source, note, updated_by_staff";
 
 /**
- * Time clock. Marks are made on the lock screen with name + PIN. Here,
- * attendance.manage sees and corrects a day of marks for their sedes; everyone
- * else sees their own last two weeks.
+ * Time clock. Everyone marks their own entry and exit here or on Hoy ("Tu
+ * jornada"). attendance.manage also sees and corrects a day of marks for their
+ * sedes; everyone else sees their own last two weeks.
  */
 export default async function ClockPage({ searchParams }: { searchParams: Promise<{ dia?: string }> }) {
   const staff = await requireStaff();
   const supabase = await createClient();
+  const clock = await myClock(supabase, staff.id);
 
   if (!can(staff, "attendance.manage")) {
     const from = addDays(todayCR(), -13);
@@ -36,8 +38,9 @@ export default async function ClockPage({ searchParams }: { searchParams: Promis
       <>
         <DeskPageHeader
           title="Reloj"
-          description="Tus marcas de las últimas dos semanas. Para marcar entrada o salida, bloqueá la computadora y tocá «Marcar entrada o salida»."
+          description="Tus marcas de las últimas dos semanas."
         />
+        <ClockCard {...clock} />
         <p className="mb-4 text-[15px]">
           Total con salida marcada: <strong>{hoursLabel(total)}</strong>
         </p>
@@ -95,8 +98,9 @@ export default async function ClockPage({ searchParams }: { searchParams: Promis
       {isToday && <AutoRefresh seconds={60} />}
       <DeskPageHeader
         title="Reloj"
-        description="Las marcas se hacen en la pantalla de bloqueo con el nombre y el PIN. Acá se revisan y se corrigen; cada corrección queda a nombre de quien la hizo."
+        description="Cada persona marca su entrada y su salida desde su sesión. Acá se revisan y se corrigen; cada corrección queda a nombre de quien la hizo."
       />
+      <ClockCard {...clock} />
       <DayNav basePath="/escritorio/reloj" day={day} maxDay={todayCR()} />
       {sedeList.map((sede) => {
         const list = entries.filter((e) => e.sede_id === sede.id);

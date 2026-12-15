@@ -1,8 +1,10 @@
 import Link from "next/link";
 
+import { ClockCard } from "@/components/desk/clock-card";
 import { DeskPageHeader } from "@/components/desk/page-header";
 import { formatDate, todayCR } from "@/lib/clients/body";
 import { routineValidity } from "@/lib/routines/library";
+import { myClock } from "@/lib/staff/clock";
 import { activeSedeIds, requireStaff } from "@/lib/staff/context";
 import { can, type StaffContext } from "@/lib/staff/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -13,10 +15,12 @@ export default async function DeskHome() {
   const staff = await requireStaff();
   const first = staff.full_name.split(" ")[0];
   const modules = DESK_NAV.filter((l) => l.href !== "/escritorio" && (!l.needs || can(staff, l.needs)));
+  const clock = await myClock(await createClient(), staff.id);
 
   return (
     <>
       <DeskPageHeader title={`Hola, ${first}.`} description="Esto es lo que podés hacer desde esta computadora." />
+      <ClockCard {...clock} />
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {modules.map((m) => (
           <li key={m.href}>

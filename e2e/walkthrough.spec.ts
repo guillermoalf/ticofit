@@ -43,12 +43,10 @@ async function unlock(page: Page, a: Accounts) {
   await page.waitForURL(/\/escritorio$/);
 }
 
-async function clock(page: Page, a: Accounts, expected: RegExp) {
-  await page.goto("/bloqueo");
-  await page.getByRole("button", { name: "Marcar entrada o salida" }).click();
-  await page.getByRole("button", { name: new RegExp(`^${a.staffName}`) }).click();
-  await page.keyboard.type(a.pin);
-  await expect(page.getByRole("status")).toContainText(expected);
+async function clock(page: Page, button: "Marcar entrada" | "Marcar salida", expected: RegExp) {
+  await page.goto("/escritorio");
+  await page.getByRole("region", { name: "Tu jornada" }).getByRole("button", { name: button }).click();
+  await expect(page.getByRole("region", { name: "Tu jornada" }).getByRole("status")).toContainText(expected);
 }
 
 test.describe.serial("sistema interno", () => {
@@ -66,12 +64,12 @@ test.describe.serial("sistema interno", () => {
     client.on("dialog", (d) => d.accept());
   });
 
-  test("escritorio: login, marcar entrada y desbloquear con PIN", async () => {
+  test("escritorio: login, desbloquear con PIN y marcar entrada", async () => {
     await signIn(desk, a.deskEmail, a.password);
     await desk.waitForURL(/bloqueo|escritorio/);
-    await clock(desk, a, /Entrada marcada/);
     await unlock(desk, a);
     await expect(desk.getByRole("heading", { level: 1 })).toContainText("Hola");
+    await clock(desk, "Marcar entrada", /Entrada marcada a las/);
   });
 
   test("expediente: registrar una medición", async () => {
@@ -246,9 +244,10 @@ test.describe.serial("sistema interno", () => {
     expect(await res.text()).toContain(a.staffName);
   });
 
-  test("escritorio: bloquear y marcar salida", async () => {
+  test("escritorio: marcar salida y bloquear", async () => {
+    await clock(desk, "Marcar salida", /No has marcado entrada/);
     await desk.getByRole("button", { name: "Bloquear" }).first().click();
     await desk.waitForURL(/\/bloqueo/);
-    await clock(desk, a, /Salida marcada/);
+    await expect(desk.getByRole("button", { name: "Marcar entrada o salida" })).toHaveCount(0);
   });
 });
