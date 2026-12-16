@@ -232,7 +232,12 @@ test.describe.serial("sistema interno", () => {
     await desk.getByRole("button", { name: "Agregar video" }).click();
     const dialog = desk.getByRole("dialog");
     await dialog.getByRole("searchbox", { name: "Buscar ejercicio" }).fill("Bench press");
-    await dialog.getByRole("button", { name: "Agregar" }).first().click();
+    // The gym's own "Bench press (Barra)" has a video; most imported exercises don't.
+    await dialog
+      .getByRole("listitem")
+      .filter({ has: desk.getByText("Bench press (Barra)", { exact: true }) })
+      .getByRole("button", { name: "Agregar" })
+      .click();
     await expect(desk.getByText(/agregado al bloque/)).toBeVisible();
     await dialog.getByRole("button", { name: "Listo" }).click();
     await expect(desk.getByRole("button", { name: /Quitar .* del bloque/ })).toHaveCount(1);
@@ -242,7 +247,8 @@ test.describe.serial("sistema interno", () => {
     await client.goto("/portal/rutina");
     await expect(client.getByRole("heading", { level: 1 })).toHaveText("DEMO E2E Bloques");
     await expect(client.getByText("DEMO 3 rondas: 10 sentadillas / 30 s plancha")).toBeVisible();
-    await expect(client.getByRole("button", { name: /bench press/i })).toBeVisible();
+    await client.getByRole("button", { name: "Bench press (Barra)" }).click();
+    await expect(client.locator("iframe, video").first()).toBeVisible();
   });
 
   test("escritorio: aprobar el comprobante", async () => {

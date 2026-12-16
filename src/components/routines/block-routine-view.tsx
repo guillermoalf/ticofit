@@ -71,11 +71,19 @@ function BlockItem({ block, videos }: { block: Block; videos: BlockVideo[] }) {
         ) : (
           <p className="text-muted">Sin indicaciones para este bloque.</p>
         )}
-        {playable.length > 0 && (
+        {videos.length > 0 && (
           <>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {playable.map((v) => {
+              {videos.map((v) => {
                 const active = playing === v.id;
+                // No video yet: the name still tells the client which exercise it is.
+                if (!exerciseVideo(v.exercise)) {
+                  return (
+                    <li key={v.id} className="inline-flex min-h-9 items-center rounded-full border border-dashed border-border-strong px-3 text-sm text-muted">
+                      {v.exercise.name}
+                    </li>
+                  );
+                }
                 return (
                   <li key={v.id}>
                     <button
