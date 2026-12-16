@@ -235,11 +235,14 @@ export type Routine = {
   assigned_at: string | null;
   assigned_by_staff: string | null;
   updated_at: string;
+  /** 'ejercicios': days of exercises with sets/reps · 'bloques': free-text blocks (0036). */
+  structure: RoutineStructure;
   days: RoutineDay[];
 };
+export type RoutineStructure = "ejercicios" | "bloques";
 
 export const ROUTINE_SELECT =
-  "id, client_id, sede_id, name, notes, valid_from, valid_weeks, assigned_at, assigned_by_staff, updated_at, " +
+  "id, client_id, sede_id, name, notes, valid_from, valid_weeks, assigned_at, assigned_by_staff, updated_at, structure, " +
   "days:client_routine_days(id, position, title, items:client_routine_items(id, position, exercise_id, sets, reps, rest_seconds, load, notes, superset))";
 
 type RawRoutine = Omit<Routine, "days"> & {

@@ -1,0 +1,555 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { ArrowDown, ArrowUp, CalendarPlus, Check, ListPlus, Pencil, Plus, Trash2, Video, X } from "lucide-react";
+
+import { useLibraryFilter } from "@/app/escritorio/ejercicios/library-browser";
+import { ExerciseVideo } from "@/components/routines/exercise-video";
+import { describeExercise, exerciseVideo, type Exercise } from "@/lib/routines/library";
+import { groupBlocks, nextDayLabel, type Block, type BlockVideo } from "@/lib/routines/blocks";
+import { cn } from "@/lib/utils";
+
+/**
+ * PlanDays: the day-by-day block editor shared by block templates and block
+ * routines (migration 0036). The host binds the server actions in `actions`.
+ * A day holds blocks; a block is a name, ONE free text (saved when the field
+ * loses focus) and library exercises pinned to it as video chips.
+ */
+
+export type PlanResult = { ok: true; id?: string } | { ok: false; error: string };
+
+export type PlanBlockActions = {
+  createBlock: (dayLabel: string, name: string) => Promise<PlanResult>;
+  renameBlock: (blockId: string, name: string) => Promise<PlanResult>;
+  updateBlockText: (blockId: string, freeText: string) => Promise<PlanResult>;
+  deleteBlock: (blockId: string) => Promise<PlanResult>;
+  reorderBlocks: (dayLabel: string, ids: string[]) => Promise<PlanResult>;
+  renameDay: (oldLabel: string, newLabel: string) => Promise<PlanResult>;
+  attachVideo: (blockId: string, exerciseId: string) => Promise<PlanResult>;
+  detachVideo: (videoId: string) => Promise<PlanResult>;
+};
+
+const SMALL = "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong px-3 text-sm font-semibold hover:bg-surface-hover disabled:opacity-50";
+const ICON = "inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
+const FIELD = "rounded-xl border border-border-strong bg-surface px-3 py-2 text-[16px] text-ink outline-none focus:border-primary";
+const PLACEHOLDER = "Ej. 5 rotación externa / 10 shoulder taps / 40 s de plancha / x3";
+
+export function PlanDays({
+  blocks,
+  videos,
+  exercises,
+  favoriteIds,
+  suggestions,
+  actions,
+}: {
+  blocks: Block[];
+  videos: BlockVideo[];
+  exercises: Exercise[];
+  favoriteIds: string[];
+  suggestions: string[];
+  actions: PlanBlockActions;
+}) {
+  // A new day exists only here until its first block: the day is just a label on blocks.
+  const [extraDays, setExtraDays] = useState<string[]>([]);
+  const [picker, setPicker] = useState<{ blockId: string; label: string } | null>(null);
+  const [watching, setWatching] = useState<Exercise | null>(null);
+  const listId = useId();
+
+  const days = useMemo(() => {
+    const grouped = groupBlocks(blocks, videos);
+    const labels = new Set(grouped.map((d) => d.label));
+    const extras = extraDays.filter((l) => !labels.has(l)).map((label) => ({ label, blocks: [] as typeof grouped[number]["blocks"] }));
+    return [...grouped, ...extras];
+  }, [blocks, videos, extraDays]);
+  const labels = days.map((d) => d.label);
+
+  return (
+    <>
+      <datalist id={listId}>
+        {suggestions.map((s) => (
+          <option key={s} value={s} />
+        ))}
+      </datalist>
+
+      <div className="space-y-6">
+        {days.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
+            Todavía no hay días. Agregá el primero y escribí el trabajo en bloques.
+          </p>
+        )}
+        {days.map((day) => (
+          <DaySection
+            key={day.label}
+            label={day.label}
+            items={day.blocks}
+            otherLabels={labels.filter((l) => l !== day.label)}
+            listId={listId}
+            actions={actions}
+            onAddVideo={(blockId, label) => setPicker({ blockId, label })}
+            onWatch={setWatching}
+            onRenameEmpty={(next) => setExtraDays((prev) => prev.map((l) => (l === day.label ? next : l)))}
+            onRemoveEmpty={() => setExtraDays((prev) => prev.filter((l) => l !== day.label))}
+          />
+        ))}
+        <button type="button" onClick={() => setExtraDays((prev) => [...prev, nextDayLabel(labels)])} className={SMALL}>
+          <CalendarPlus size={16} aria-hidden="true" />
+          Agregar día
+        </button>
+      </div>
+
+      {picker && (
+        <ExercisePicker
+          exercises={exercises}
+          favoriteIds={favoriteIds}
+          label={picker.label}
+          onClose={() => setPicker(null)}
+          onPick={(exerciseId) => actions.attachVideo(picker.blockId, exerciseId)}
+        />
+      )}
+      {watching && <VideoDialog exercise={watching} onClose={() => setWatching(null)} />}
+    </>
+  );
+}
+
+// --- A day -------------------------------------------------------------------------------------
+
+function DaySection({
+  label,
+  items,
+  otherLabels,
+  listId,
+  actions,
+  onAddVideo,
+  onWatch,
+  onRenameEmpty,
+  onRemoveEmpty,
+}: {
+  label: string;
+  items: { block: Block; videos: BlockVideo[] }[];
+  otherLabels: string[];
+  listId: string;
+  actions: PlanBlockActions;
+  onAddVideo: (blockId: string, label: string) => void;
+  onWatch: (exercise: Exercise) => void;
+  onRenameEmpty: (next: string) => void;
+  onRemoveEmpty: () => void;
+}) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [renaming, setRenaming] = useState(false);
+  const [draft, setDraft] = useState(label);
+  const [adding, setAdding] = useState(false);
+  const [blockName, setBlockName] = useState("");
+  const empty = items.length === 0;
+
+  const run = (fn: () => Promise<PlanResult>, done?: () => void) =>
+    start(async () => {
+      const res = await fn();
+      if (!res.ok) return void toast.error(res.error);
+      done?.();
+      router.refresh();
+    });
+
+  const rename = (e: React.FormEvent) => {
+    e.preventDefault();
+    const next = draft.trim();
+    if (!next || next === label) return setRenaming(false);
+    if (empty) {
+      if (otherLabels.includes(next)) return void toast.error("Ya hay un día con ese nombre.");
+      onRenameEmpty(next);
+      return setRenaming(false);
+    }
+    run(() => actions.renameDay(label, next), () => setRenaming(false));
+  };
+
+  const move = (index: number, delta: -1 | 1) => {
+    const ids = items.map((i) => i.block.id);
+    [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]];
+    run(() => actions.reorderBlocks(label, ids));
+  };
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-border bg-surface">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+        {renaming ? (
+          <form onSubmit={rename} method="post" className="flex items-center gap-1.5">
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              autoFocus
+              maxLength={40}
+              aria-label="Nombre del día"
+              className={cn(FIELD, "w-44")}
+            />
+            <button type="submit" aria-label="Guardar nombre del día" className={ICON} disabled={pending}>
+              <Check size={16} />
+            </button>
+            <button type="button" aria-label="Cancelar" className={ICON} onClick={() => setRenaming(false)}>
+              <X size={16} />
+            </button>
+          </form>
+        ) : (
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold">{label}</h2>
+            <span className="text-sm text-muted">
+              {items.length} {items.length === 1 ? "bloque" : "bloques"}
+            </span>
+            <button
+              type="button"
+              aria-label={`Renombrar ${label}`}
+              className={ICON}
+              onClick={() => {
+                setDraft(label);
+                setRenaming(true);
+              }}
+            >
+              <Pencil size={14} />
+            </button>
+          </div>
+        )}
+        <div className="flex items-center gap-1.5">
+          {empty && (
+            <button type="button" aria-label={`Quitar ${label}`} className={ICON} onClick={onRemoveEmpty}>
+              <Trash2 size={15} />
+            </button>
+          )}
+          <button type="button" className={SMALL} onClick={() => setAdding((v) => !v)}>
+            <ListPlus size={15} aria-hidden="true" />
+            Agregar bloque
+          </button>
+        </div>
+      </header>
+
+      {adding && (
+        <form
+          method="post"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(() => actions.createBlock(label, blockName), () => {
+              setBlockName("");
+              setAdding(false);
+            });
+          }}
+          className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3"
+        >
+          <input
+            value={blockName}
+            onChange={(e) => setBlockName(e.target.value)}
+            list={listId}
+            autoFocus
+            maxLength={60}
+            placeholder="Ej. Calentamiento, Principal…"
+            aria-label={`Nombre del bloque nuevo en ${label}`}
+            className={cn(FIELD, "w-64")}
+          />
+          <button type="submit" disabled={pending} className={SMALL}>
+            <Plus size={14} aria-hidden="true" />
+            {pending ? "Creando…" : "Crear bloque"}
+          </button>
+          <button type="button" aria-label="Cancelar" className={ICON} onClick={() => setAdding(false)}>
+            <X size={16} />
+          </button>
+        </form>
+      )}
+
+      {empty ? (
+        <p className="px-5 py-8 text-center text-sm text-muted">Sin bloques todavía. Agregá el primero y escribí el trabajo del día.</p>
+      ) : (
+        items.map(({ block, videos }, index) => (
+          <BlockCard
+            key={block.id}
+            block={block}
+            videos={videos}
+            listId={listId}
+            actions={actions}
+            canUp={index > 0}
+            canDown={index < items.length - 1}
+            onMove={(delta) => move(index, delta)}
+            onAddVideo={() => onAddVideo(block.id, block.name.trim() ? `${label} · ${block.name}` : label)}
+            onWatch={onWatch}
+          />
+        ))
+      )}
+    </section>
+  );
+}
+
+// --- A block -------------------------------------------------------------------------------------
+
+function BlockCard({
+  block,
+  videos,
+  listId,
+  actions,
+  canUp,
+  canDown,
+  onMove,
+  onAddVideo,
+  onWatch,
+}: {
+  block: Block;
+  videos: BlockVideo[];
+  listId: string;
+  actions: PlanBlockActions;
+  canUp: boolean;
+  canDown: boolean;
+  onMove: (delta: -1 | 1) => void;
+  onAddVideo: () => void;
+  onWatch: (exercise: Exercise) => void;
+}) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [renaming, setRenaming] = useState(false);
+  const [draft, setDraft] = useState(block.name);
+  const [confirming, setConfirming] = useState(false);
+  const [text, setText] = useState(block.free_text ?? "");
+  const saved = useRef(block.free_text ?? "");
+  const textId = useId();
+  const title = block.name.trim() || "Bloque sin nombre";
+
+  // After a refresh, take the server's text unless there are unsaved edits.
+  useEffect(() => {
+    const next = block.free_text ?? "";
+    if (saved.current === next) return;
+    saved.current = next;
+    setText(next);
+  }, [block.free_text]);
+
+  const run = (fn: () => Promise<PlanResult>, done?: () => void) =>
+    start(async () => {
+      const res = await fn();
+      if (!res.ok) return void toast.error(res.error);
+      done?.();
+      router.refresh();
+    });
+
+  const saveText = () => {
+    if (text === saved.current) return;
+    const value = text;
+    start(async () => {
+      const res = await actions.updateBlockText(block.id, value);
+      if (!res.ok) return void toast.error(res.error);
+      saved.current = value.trim();
+    });
+  };
+
+  return (
+    <div className="border-t border-border first:border-t-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-hover/60 px-4 py-2">
+        {renaming ? (
+          <form
+            method="post"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run(() => actions.renameBlock(block.id, draft), () => setRenaming(false));
+            }}
+            className="flex items-center gap-1.5"
+          >
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              list={listId}
+              autoFocus
+              maxLength={60}
+              aria-label="Nombre del bloque"
+              className={cn(FIELD, "w-56")}
+            />
+            <button type="submit" aria-label="Guardar nombre del bloque" className={ICON} disabled={pending}>
+              <Check size={16} />
+            </button>
+            <button type="button" aria-label="Cancelar" className={ICON} onClick={() => setRenaming(false)}>
+              <X size={16} />
+            </button>
+          </form>
+        ) : (
+          <div className="flex items-center gap-1.5">
+            <h3 className={cn("font-semibold", !block.name.trim() && "text-muted")}>{title}</h3>
+            <button
+              type="button"
+              aria-label={`Renombrar bloque ${title}`}
+              className={ICON}
+              onClick={() => {
+                setDraft(block.name);
+                setRenaming(true);
+              }}
+            >
+              <Pencil size={14} />
+            </button>
+          </div>
+        )}
+        {confirming ? (
+          <span className="flex flex-wrap items-center gap-2 text-sm">
+            ¿Borrar {title} con su texto y videos?
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => run(() => actions.deleteBlock(block.id))}
+              className="cursor-pointer rounded-full bg-[var(--danger)] px-3 py-1.5 font-semibold text-white disabled:opacity-60"
+            >
+              Sí, borrar
+            </button>
+            <button type="button" onClick={() => setConfirming(false)} className="cursor-pointer font-semibold underline underline-offset-2">
+              No
+            </button>
+          </span>
+        ) : (
+          <div className="flex items-center gap-0.5">
+            <button type="button" aria-label={`Subir ${title}`} className={ICON} disabled={!canUp || pending} onClick={() => onMove(-1)}>
+              <ArrowUp size={15} />
+            </button>
+            <button type="button" aria-label={`Bajar ${title}`} className={ICON} disabled={!canDown || pending} onClick={() => onMove(1)}>
+              <ArrowDown size={15} />
+            </button>
+            <button type="button" aria-label={`Borrar ${title}`} className={ICON} onClick={() => setConfirming(true)}>
+              <Trash2 size={15} />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-3 px-4 py-3">
+        <label htmlFor={textId} className="sr-only">
+          Contenido del bloque {title}
+        </label>
+        <textarea
+          id={textId}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={saveText}
+          rows={4}
+          maxLength={5000}
+          placeholder={PLACEHOLDER}
+          className={cn(FIELD, "w-full resize-y leading-relaxed")}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          {videos.map((v) => (
+            <span key={v.id} className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface py-1 pr-1 pl-3 text-sm">
+              <button type="button" onClick={() => onWatch(v.exercise)} className="inline-flex cursor-pointer items-center gap-1.5">
+                <Video size={13} aria-hidden="true" className={exerciseVideo(v.exercise) ? "text-ink" : "text-muted"} />
+                <span className="max-w-[16rem] truncate">{v.exercise.name}</span>
+                {!exerciseVideo(v.exercise) && <span className="text-xs text-muted">(sin video)</span>}
+              </button>
+              <button
+                type="button"
+                aria-label={`Quitar ${v.exercise.name} del bloque`}
+                onClick={() => run(() => actions.detachVideo(v.id))}
+                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-ink"
+              >
+                <X size={13} />
+              </button>
+            </span>
+          ))}
+          <button
+            type="button"
+            onClick={onAddVideo}
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 text-sm text-muted hover:text-ink"
+          >
+            <Plus size={13} aria-hidden="true" />
+            Agregar video
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- Dialogs ---------------------------------------------------------------------------------------
+
+function useModal(onClose: () => void) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return { ref, onClose };
+}
+
+/** Library search (same filters as Ejercicios, muscle chips included) to pin a video. */
+function ExercisePicker({
+  exercises,
+  favoriteIds,
+  label,
+  onClose,
+  onPick,
+}: {
+  exercises: Exercise[];
+  favoriteIds: string[];
+  label: string;
+  onClose: () => void;
+  onPick: (exerciseId: string) => Promise<PlanResult>;
+}) {
+  const router = useRouter();
+  const { ref } = useModal(onClose);
+  const favorites = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const { visible, more, filters } = useLibraryFilter(exercises, favorites);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const pick = async (ex: Exercise) => {
+    setBusy(ex.id);
+    const res = await onPick(ex.id);
+    setBusy(null);
+    if (!res.ok) return void toast.error(res.error);
+    toast.success(`${ex.name} agregado al bloque.`);
+    router.refresh();
+  };
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-label={`Agregar video a ${label}`}
+      className="m-auto h-[min(48rem,92vh)] w-[min(48rem,94vw)] rounded-2xl border border-border bg-surface p-0 text-ink backdrop:bg-black/40"
+    >
+      <div className="flex h-full flex-col">
+        <div className="space-y-3 border-b border-border p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">Agregar video a {label}</h2>
+            <button type="button" onClick={() => ref.current?.close()} className="cursor-pointer rounded-full bg-verde-profundo px-4 py-2 text-sm font-semibold text-crema-claro">
+              Listo
+            </button>
+          </div>
+          {filters}
+        </div>
+        <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+          {visible.map((ex) => (
+            <li key={ex.id} className="flex items-center gap-3 px-4 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{ex.name}</p>
+                <p className="text-sm text-muted">
+                  {describeExercise(ex) || ex.category}
+                  {!exerciseVideo(ex) && " · sin video"}
+                </p>
+              </div>
+              <button type="button" disabled={busy !== null} onClick={() => pick(ex)} className={SMALL}>
+                {busy === ex.id ? "Agregando…" : "Agregar"}
+              </button>
+            </li>
+          ))}
+          {!visible.length && <li className="px-5 py-10 text-center text-muted">Ningún ejercicio coincide.</li>}
+          {more && <li>{more}</li>}
+        </ul>
+      </div>
+    </dialog>
+  );
+}
+
+function VideoDialog({ exercise, onClose }: { exercise: Exercise; onClose: () => void }) {
+  const { ref } = useModal(onClose);
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-label={exercise.name}
+      className="m-auto w-[min(44rem,94vw)] rounded-2xl border border-border bg-surface p-4 text-ink backdrop:bg-black/40"
+    >
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">{exercise.name}</h2>
+        <button type="button" aria-label="Cerrar" onClick={() => ref.current?.close()} className={ICON}>
+          <X size={18} />
+        </button>
+      </div>
+      <ExerciseVideo exercise={exercise} />
+    </dialog>
+  );
+}

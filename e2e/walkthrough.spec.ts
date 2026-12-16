@@ -131,8 +131,8 @@ test.describe.serial("sistema interno", () => {
     await desk.getByRole("link", { name: "Rutina para un cliente" }).click();
     await desk.getByLabel("Buscar cliente").fill("DEMO E2E Nuevo");
     await desk.getByRole("link", { name: /DEMO E2E Nuevo/ }).click();
-    await desk.waitForURL(/\/rutina\/nueva/);
-    await expect(desk.getByLabel("Nombre de la rutina")).toBeVisible();
+    await desk.waitForURL(/tab=rutina/);
+    await expect(desk.getByRole("radio", { name: "Por bloques" })).toBeVisible();
   });
 
   test("salones: clase de un solo cupo y lo ocupa otro cliente", async () => {
@@ -209,6 +209,46 @@ test.describe.serial("sistema interno", () => {
   test("cliente: no entra al escritorio ni a la planilla", async () => {
     await client.goto("/escritorio/planilla");
     await expect(client).toHaveURL(/\/portal/);
+  });
+
+  test("rutina por bloques: el escritorio la arma y el cliente la ve", async () => {
+    await desk.goto(`/escritorio/clientes/${a.clientId}?tab=rutina`);
+    await desk.getByRole("radio", { name: "Por bloques" }).check();
+    await desk.getByRole("button", { name: "Crear rutina" }).click();
+    await desk.waitForURL(/\/rutina\/[0-9a-f-]{36}$/);
+    await desk.getByLabel("Nombre de la rutina").fill("DEMO E2E Bloques");
+    await desk.getByRole("button", { name: "Guardar datos" }).click();
+    await expect(desk.getByText("Guardado.")).toBeVisible();
+
+    await desk.getByRole("button", { name: "Agregar día" }).click();
+    await desk.getByRole("button", { name: "Agregar bloque" }).click();
+    await desk.getByLabel("Nombre del bloque nuevo en Día 1").fill("Calentamiento");
+    await desk.getByRole("button", { name: "Crear bloque" }).click();
+    const text = desk.getByLabel("Contenido del bloque Calentamiento");
+    await text.fill("DEMO 3 rondas: 10 sentadillas / 30 s plancha");
+    await text.blur();
+    await expect(desk.getByRole("button", { name: "Agregar video" })).toBeEnabled();
+
+    await desk.getByRole("button", { name: "Agregar video" }).click();
+    const dialog = desk.getByRole("dialog");
+    await dialog.getByRole("searchbox", { name: "Buscar ejercicio" }).fill("Bench press");
+    // The gym's own "Bench press (Barra)" has a video; most imported exercises don't.
+    await dialog
+      .getByRole("listitem")
+      .filter({ has: desk.getByText("Bench press (Barra)", { exact: true }) })
+      .getByRole("button", { name: "Agregar" })
+      .click();
+    await expect(desk.getByText(/agregado al bloque/)).toBeVisible();
+    await dialog.getByRole("button", { name: "Listo" }).click();
+    await expect(desk.getByRole("button", { name: /Quitar .* del bloque/ })).toHaveCount(1);
+    await desk.reload();
+    await expect(desk.getByLabel("Contenido del bloque Calentamiento")).toHaveValue("DEMO 3 rondas: 10 sentadillas / 30 s plancha");
+
+    await client.goto("/portal/rutina");
+    await expect(client.getByRole("heading", { level: 1 })).toHaveText("DEMO E2E Bloques");
+    await expect(client.getByText("DEMO 3 rondas: 10 sentadillas / 30 s plancha")).toBeVisible();
+    await client.getByRole("button", { name: "Bench press (Barra)" }).click();
+    await expect(client.locator("iframe, video").first()).toBeVisible();
   });
 
   test("escritorio: aprobar el comprobante", async () => {
