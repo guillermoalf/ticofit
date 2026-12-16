@@ -1,7 +1,10 @@
 import Link from "next/link";
 
 import { OwnerDelete } from "@/components/desk/owner-delete";
+import { BlockRoutineView } from "@/components/routines/block-routine-view";
 import { RoutineView, ValidityNote } from "@/components/routines/routine-view";
+import { loadBlocks } from "@/lib/routines/blocks";
+import { startClientRoutineAction } from "../../ejercicios/bloques-actions";
 import { formatMoment, todayCR } from "@/lib/clients/body";
 import type { Client } from "@/lib/clients/types";
 import { ROUTINE_SELECT, normalizeRoutine, type Routine } from "@/lib/routines/library";
@@ -15,7 +18,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
   const supabase = await createClient();
   const [{ data, error }, { data: templates }, { data: people }] = await Promise.all([
     supabase.from("client_routines").select(ROUTINE_SELECT).eq("client_id", client.id).order("assigned_at", { ascending: false }).limit(20),
-    supabase.from("client_routines").select("id, name").is("client_id", null).eq("sede_id", client.sede_id).order("name"),
+    supabase.from("client_routines").select("id, name, structure").is("client_id", null).eq("sede_id", client.sede_id).order("name"),
     supabase.from("staff").select("id, full_name"),
   ]);
   if (error) {
@@ -33,22 +36,37 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
   const base = `/escritorio/clientes/${client.id}/rutina`;
 
   const startNew = canWrite && (
-    <form action={`${base}/nueva`} method="get" className="flex flex-wrap items-center gap-2">
-      <label className="sr-only" htmlFor="desde">
-        Empezar desde
-      </label>
-      <select id="desde" name="desde" defaultValue="" className="rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-[16px] text-ink">
-        <option value="">En blanco</option>
-        {current && <option value={current.id}>Copiar la actual: {current.name}</option>}
-        {(templates ?? []).map((t) => (
-          <option key={t.id} value={t.id}>
-            Plantilla: {t.name}
-          </option>
-        ))}
-      </select>
-      <button type="submit" className="cursor-pointer rounded-full bg-verde-profundo px-5 py-2.5 text-sm font-semibold text-crema-claro">
-        Nueva rutina
-      </button>
+    <form action={startClientRoutineAction.bind(null, client.id)} className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="desde">
+          Empezar desde
+        </label>
+        <select id="desde" name="desde" defaultValue="" className="rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-[16px] text-ink">
+          <option value="">En blanco</option>
+          {current && <option value={current.id}>Copiar la actual: {current.name}</option>}
+          {(templates ?? []).map((t) => (
+            <option key={t.id} value={t.id}>
+              Plantilla{t.structure === "bloques" ? " por bloques" : ""}: {t.name}
+            </option>
+          ))}
+        </select>
+        <button type="submit" className="cursor-pointer rounded-full bg-verde-profundo px-5 py-2.5 text-sm font-semibold text-crema-claro">
+          Crear rutina
+        </button>
+      </div>
+      <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
+        <legend className="sr-only">Estructura de la rutina en blanco</legend>
+        <span className="text-sm text-muted">En blanco:</span>
+        <label className="inline-flex cursor-pointer items-center gap-2">
+          <input type="radio" name="estructura" value="ejercicios" defaultChecked className="size-4 accent-[var(--tf-verde-profundo)]" />
+          Por ejercicios
+        </label>
+        <label className="inline-flex cursor-pointer items-center gap-2">
+          <input type="radio" name="estructura" value="bloques" className="size-4 accent-[var(--tf-verde-profundo)]" />
+          Por bloques
+        </label>
+        <span className="text-sm text-muted">Al copiar, se usa la estructura de la rutina o plantilla.</span>
+      </fieldset>
     </form>
   );
 
@@ -63,7 +81,11 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
     );
   }
 
-  const exercises = await routineExercises(supabase, current);
+  const isBlocks = current.structure === "bloques";
+  const [exercises, blockData] = await Promise.all([
+    isBlocks ? Promise.resolve(new Map()) : routineExercises(supabase, current),
+    isBlocks ? loadBlocks(supabase, current.id) : Promise.resolve(null),
+  ]);
   return (
     <div className="max-w-4xl space-y-8">
       <section className="space-y-4">
@@ -73,7 +95,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
             <p className="text-sm text-muted">
               Asignada {current.assigned_at && formatMoment(current.assigned_at)}
               {current.assigned_by_staff && names[current.assigned_by_staff] && ` por ${names[current.assigned_by_staff]}`}
-              {` · ${current.days.length} días`}
+              {isBlocks ? " · por bloques" : ` · ${current.days.length} días`}
             </p>
             <ValidityNote routine={current} today={todayCR()} audience="staff" />
           </div>
@@ -99,7 +121,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
             />
           )}
         </div>
-        <RoutineView routine={current} exercises={exercises} />
+        {blockData ? <BlockRoutineView {...blockData} notes={current.notes} /> : <RoutineView routine={current} exercises={exercises} />}
       </section>
 
       {startNew && (
@@ -121,9 +143,18 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
                   {r.assigned_at && formatMoment(r.assigned_at)}
                   {r.assigned_by_staff && names[r.assigned_by_staff] && ` · ${names[r.assigned_by_staff]}`}
                   {canWrite && (
-                    <Link href={`${base}/nueva?desde=${r.id}`} className="font-semibold text-ink underline underline-offset-2">
-                      Usar como base
-                    </Link>
+                    r.structure === "bloques" ? (
+                      <form action={startClientRoutineAction.bind(null, client.id)} className="inline">
+                        <input type="hidden" name="desde" value={r.id} />
+                        <button type="submit" className="cursor-pointer font-semibold text-ink underline underline-offset-2">
+                          Usar como base
+                        </button>
+                      </form>
+                    ) : (
+                      <Link href={`${base}/nueva?desde=${r.id}`} className="font-semibold text-ink underline underline-offset-2">
+                        Usar como base
+                      </Link>
+                    )
                   )}
                   {canDelete && (
                     <OwnerDelete kind="routine" id={r.id} label="Borrar" question={`¿Borrar «${r.name}»?`} done="Rutina borrada." />

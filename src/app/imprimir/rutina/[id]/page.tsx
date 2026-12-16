@@ -6,7 +6,8 @@ import { appCssVars } from "@/config/brand";
 import { formatDate, todayCR } from "@/lib/clients/body";
 import { displaySerif } from "@/lib/fonts";
 import { requireProfile } from "@/lib/portal";
-import { exerciseVideo } from "@/lib/routines/library";
+import { groupBlocks, loadBlocks, type Block, type BlockVideo } from "@/lib/routines/blocks";
+import { exerciseVideo, type Exercise } from "@/lib/routines/library";
 import { loadRoutine, routineExercises } from "@/lib/routines/server";
 import { getStaff, isDeskRole } from "@/lib/staff/context";
 import { createClient } from "@/lib/supabase/server";
@@ -55,8 +56,11 @@ export default async function PrintRoutinePage({
   if (!routine || !routine.client_id) notFound();
   if (isDeskRole(profile.role))
     back = `/escritorio/clientes/${routine.client_id}?tab=rutina`;
+  const blockData = routine.structure === "bloques" ? await loadBlocks(supabase, routine.id) : null;
   const [exercises, { data: client }] = await Promise.all([
-    routineExercises(supabase, routine),
+    blockData
+      ? Promise.resolve(new Map<string, Exercise>(blockData.videos.map((v) => [v.exercise.id, v.exercise])))
+      : routineExercises(supabase, routine),
     supabase
       .from("clients")
       .select("full_name")
@@ -105,8 +109,58 @@ export default async function PrintRoutinePage({
           </p>
           <ValidityNote routine={routine} today={todayCR()} audience="client" />
         </header>
-        <RoutineView routine={routine} exercises={exercises} qrs={qrs} print />
+        {blockData ? (
+          <PrintBlocks {...blockData} notes={routine.notes} qrs={qrs} />
+        ) : (
+          <RoutineView routine={routine} exercises={exercises} qrs={qrs} print />
+        )}
       </main>
+    </div>
+  );
+}
+
+/** A routine by blocks on paper: every day open, each block's text, a QR per video. */
+function PrintBlocks({
+  blocks,
+  videos,
+  notes,
+  qrs,
+}: {
+  blocks: Block[];
+  videos: BlockVideo[];
+  notes: string | null;
+  qrs: Map<string, string>;
+}) {
+  return (
+    <div className="space-y-6">
+      {notes && <p className="text-[15px] whitespace-pre-line">{notes}</p>}
+      {groupBlocks(blocks, videos).map((day) => (
+        <section key={day.label} className="break-inside-avoid-page">
+          <h2 className="mb-2 border-b border-border pb-1 text-xl font-semibold">{day.label}</h2>
+          {day.blocks.map(({ block, videos: vs }) => (
+            <div key={block.id} className="mb-4 break-inside-avoid">
+              {block.name.trim() && <h3 className="font-semibold">{block.name}</h3>}
+              {block.free_text?.trim() && <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{block.free_text}</p>}
+              {vs.length > 0 && (
+                <ul className="mt-2 flex flex-wrap gap-4">
+                  {vs.map((v) => (
+                    <li key={v.id} className="flex items-center gap-2 text-sm">
+                      {qrs.get(v.exercise.id) && (
+                        <span
+                          aria-hidden="true"
+                          className="block size-14 shrink-0 [&_svg]:h-full [&_svg]:w-full"
+                          dangerouslySetInnerHTML={{ __html: qrs.get(v.exercise.id)! }}
+                        />
+                      )}
+                      <span>{v.exercise.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </section>
+      ))}
     </div>
   );
 }

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DeskPageHeader } from "@/components/desk/page-header";
+import { BlockRoutineEditor } from "@/components/routines/block-routine-editor";
 import { RoutineBuilder } from "@/components/routines/routine-builder";
+import { blockNameSuggestions, loadBlocks } from "@/lib/routines/blocks";
 import { builderLibrary, loadRoutine } from "@/lib/routines/server";
 import { requireStaff } from "@/lib/staff/context";
 import { createClient } from "@/lib/supabase/server";
@@ -28,9 +30,20 @@ export default async function PlantillaPage({ params }: { params: Promise<{ id: 
       </Link>
       <DeskPageHeader
         title={template.name}
-        description="Para usarla, abrí el expediente del cliente → Rutina → Nueva rutina y elegí esta plantilla."
+        description={`${template.structure === "bloques" ? "Plantilla por bloques. " : ""}Para usarla, abrí el expediente del cliente → Rutina → Nueva rutina y elegí esta plantilla.`}
         action={<DeleteTemplateButton id={id} name={template.name} />}
       />
+      {template.structure === "bloques" ? (
+        <BlockRoutineEditor
+          routineId={id}
+          forClient={false}
+          initial={{ name: template.name, notes: template.notes ?? "", valid_weeks: 4 }}
+          {...(await loadBlocks(supabase, id))}
+          suggestions={await blockNameSuggestions(supabase)}
+          {...library}
+          doneHref={back}
+        />
+      ) : (
       <RoutineBuilder
         mode="template"
         routineId={id}
@@ -39,6 +52,7 @@ export default async function PlantillaPage({ params }: { params: Promise<{ id: 
         {...library}
         doneHref={back}
       />
+      )}
     </>
   );
 }

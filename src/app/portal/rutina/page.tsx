@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { BlockRoutineView } from "@/components/routines/block-routine-view";
 import { RoutineView, ValidityNote } from "@/components/routines/routine-view";
+import { loadBlocks } from "@/lib/routines/blocks";
 import { formatDate, todayCR } from "@/lib/clients/body";
 import { requireProfile } from "@/lib/portal";
 import { ROUTINE_SELECT, normalizeRoutine } from "@/lib/routines/library";
@@ -41,7 +43,8 @@ export default async function RutinaPage() {
 
   const { data } = await supabase.from("client_routines").select(ROUTINE_SELECT).limit(1).maybeSingle();
   const routine = data ? normalizeRoutine(data as never) : null;
-  const exercises = routine ? await routineExercises(supabase, routine) : new Map();
+  const blocks = routine?.structure === "bloques" ? await loadBlocks(supabase, routine.id) : null;
+  const exercises = routine && !blocks ? await routineExercises(supabase, routine) : new Map();
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-10 sm:px-6 sm:py-12">
@@ -60,7 +63,9 @@ export default async function RutinaPage() {
           </Link>
         )}
       </header>
-      {routine ? (
+      {routine && blocks ? (
+        <BlockRoutineView {...blocks} notes={routine.notes} />
+      ) : routine ? (
         <RoutineView routine={routine} exercises={exercises} />
       ) : (
         <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">

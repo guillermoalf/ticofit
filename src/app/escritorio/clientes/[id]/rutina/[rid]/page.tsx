@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DeskPageHeader } from "@/components/desk/page-header";
+import { BlockRoutineEditor } from "@/components/routines/block-routine-editor";
 import { RoutineBuilder } from "@/components/routines/routine-builder";
+import { blockNameSuggestions, loadBlocks } from "@/lib/routines/blocks";
 import { builderLibrary, loadRoutine } from "@/lib/routines/server";
 import { requireStaff } from "@/lib/staff/context";
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +23,28 @@ export default async function EditarRutinaPage({ params }: { params: Promise<{ i
   const { data: client } = await supabase.from("clients").select("full_name").eq("id", id).maybeSingle();
   const library = await builderLibrary(supabase, staff.id);
   const back = `/escritorio/clientes/${id}?tab=rutina`;
+
+  if (routine.structure === "bloques") {
+    const [{ blocks, videos }, suggestions] = await Promise.all([loadBlocks(supabase, rid), blockNameSuggestions(supabase)]);
+    return (
+      <>
+        <Link href={back} className="mb-3 inline-block text-sm text-muted hover:text-ink">
+          ← {client?.full_name ?? "Cliente"}
+        </Link>
+        <DeskPageHeader title="Rutina por bloques" description="Los cambios se ven de inmediato en el portal del cliente." />
+        <BlockRoutineEditor
+          routineId={rid}
+          forClient
+          initial={{ name: routine.name, notes: routine.notes ?? "", valid_weeks: routine.valid_weeks ?? 4 }}
+          blocks={blocks}
+          videos={videos}
+          suggestions={suggestions}
+          {...library}
+          doneHref={back}
+        />
+      </>
+    );
+  }
 
   return (
     <>

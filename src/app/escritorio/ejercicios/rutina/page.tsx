@@ -39,7 +39,7 @@ export default async function RutinaParaClientePage() {
       </Link>
       <DeskPageHeader
         title="Rutina para un cliente"
-        description="Elegí a quién. La rutina se arma con la biblioteca y queda en su expediente, en la pestaña Rutina."
+        description="Elegí a quién: se abre su pestaña Rutina, donde elegís si va por ejercicios o por bloques."
       />
       {failed ? (
         <p role="alert" className="font-semibold text-[var(--danger)]">
@@ -49,7 +49,7 @@ export default async function RutinaParaClientePage() {
         <ClientList
           rows={rows}
           sedes={Object.fromEntries((sedes ?? []).map((s) => [s.id, s.name as string]))}
-          hrefSuffix="/rutina/nueva?desde="
+          hrefSuffix="?tab=rutina"
         />
       )}
     </>
