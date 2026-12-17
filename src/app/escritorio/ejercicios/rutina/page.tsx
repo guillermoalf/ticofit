@@ -39,7 +39,7 @@ export default async function RutinaParaClientePage() {
       </Link>
       <DeskPageHeader
         title="Rutina para un cliente"
-        description="Elegí a quién: se abre su pestaña Rutina, donde elegís si va por ejercicios o por bloques."
+        description="Elegí a quién: se abre su pestaña Rutina para crearla en blanco o desde una plantilla."
       />
       {failed ? (
         <p role="alert" className="font-semibold text-[var(--danger)]">

@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, CalendarPlus, Check, ListPlus, Pencil, Plus, Trash2, Video, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarPlus, Check, ChevronDown, ListPlus, Pencil, Plus, Trash2, Video, X } from "lucide-react";
 
 import { useLibraryFilter } from "@/app/escritorio/ejercicios/library-browser";
 import { ExerciseVideo } from "@/components/routines/exercise-video";
@@ -80,12 +80,14 @@ export function PlanDays({
       <div className="space-y-6">
         {days.length === 0 && (
           <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
-            Todavía no hay días. Agregá el primero y escribí el trabajo en bloques.
+            Sin días todavía.
           </p>
         )}
-        {days.map((day) => (
+        {days.map((day, i) => (
           <DaySection
             key={day.label}
+            defaultOpen={days.length <= 2 || i === days.length - 1}
+            suggestions={suggestions}
             label={day.label}
             items={day.blocks}
             otherLabels={labels.filter((l) => l !== day.label)}
@@ -101,8 +103,8 @@ export function PlanDays({
           <CalendarPlus size={16} aria-hidden="true" />
           Agregar día
         </button>
-        <VolumePanel {...volume} />
       </div>
+      <VolumePanel {...volume} className="mt-6" />
 
       {picker && (
         <ExercisePicker
@@ -121,6 +123,8 @@ export function PlanDays({
 // --- A day -------------------------------------------------------------------------------------
 
 function DaySection({
+  defaultOpen,
+  suggestions,
   label,
   items,
   otherLabels,
@@ -140,13 +144,14 @@ function DaySection({
   onWatch: (exercise: Exercise) => void;
   onRenameEmpty: (next: string) => void;
   onRemoveEmpty: () => void;
+  defaultOpen: boolean;
+  suggestions: string[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [open, setOpen] = useState(defaultOpen);
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(label);
-  const [adding, setAdding] = useState(false);
-  const [blockName, setBlockName] = useState("");
   const empty = items.length === 0;
 
   const run = (fn: () => Promise<PlanResult>, done?: () => void) =>
@@ -177,7 +182,7 @@ function DaySection({
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-surface">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+      <header className={cn("flex flex-wrap items-center justify-between gap-2 px-4 py-2", open && "border-b border-border")}>
         {renaming ? (
           <form onSubmit={rename} method="post" className="flex items-center gap-1.5">
             <input
@@ -196,11 +201,19 @@ function DaySection({
             </button>
           </form>
         ) : (
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{label}</h2>
-            <span className="text-sm text-muted">
-              {items.length} {items.length === 1 ? "bloque" : "bloques"}
-            </span>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 pr-1 text-left"
+            >
+              <ChevronDown size={18} aria-hidden="true" className={cn("shrink-0 text-muted transition-transform", !open && "-rotate-90")} />
+              <h2 className="text-lg font-semibold">{label}</h2>
+              <span className="text-sm text-muted">
+                {items.length} {items.length === 1 ? "bloque" : "bloques"}
+              </span>
+            </button>
             <button
               type="button"
               aria-label={`Renombrar ${label}`}
@@ -220,47 +233,19 @@ function DaySection({
               <Trash2 size={15} />
             </button>
           )}
-          <button type="button" className={SMALL} onClick={() => setAdding((v) => !v)}>
-            <ListPlus size={15} aria-hidden="true" />
-            Agregar bloque
-          </button>
+          <AddBlockMenu
+            day={label}
+            suggestions={suggestions}
+            disabled={pending}
+            onPick={(name) =>
+              run(() => actions.createBlock(label, name), () => setOpen(true))
+            }
+          />
         </div>
       </header>
 
-      {adding && (
-        <form
-          method="post"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(() => actions.createBlock(label, blockName), () => {
-              setBlockName("");
-              setAdding(false);
-            });
-          }}
-          className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3"
-        >
-          <input
-            value={blockName}
-            onChange={(e) => setBlockName(e.target.value)}
-            list={listId}
-            autoFocus
-            maxLength={60}
-            placeholder="Ej. Calentamiento, Principal…"
-            aria-label={`Nombre del bloque nuevo en ${label}`}
-            className={cn(FIELD, "w-64")}
-          />
-          <button type="submit" disabled={pending} className={SMALL}>
-            <Plus size={14} aria-hidden="true" />
-            {pending ? "Creando…" : "Crear bloque"}
-          </button>
-          <button type="button" aria-label="Cancelar" className={ICON} onClick={() => setAdding(false)}>
-            <X size={16} />
-          </button>
-        </form>
-      )}
-
-      {empty ? (
-        <p className="px-5 py-8 text-center text-sm text-muted">Sin bloques todavía. Agregá el primero y escribí el trabajo del día.</p>
+      {!open ? null : empty ? (
+        <p className="px-5 py-6 text-center text-sm text-muted">Sin bloques todavía.</p>
       ) : (
         items.map(({ block, videos }, index) => (
           <BlockCard
@@ -278,6 +263,88 @@ function DaySection({
         ))
       )}
     </section>
+  );
+}
+
+/**
+ * "Agregar bloque": one click opens the types, a second click on a type creates
+ * the block. A name not in the list is typed at the bottom (Enter creates it).
+ */
+function AddBlockMenu({
+  day,
+  suggestions,
+  disabled,
+  onPick,
+}: {
+  day: string;
+  suggestions: string[];
+  disabled: boolean;
+  onPick: (name: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [custom, setCustom] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  const pick = (name: string) => {
+    setOpen(false);
+    setCustom("");
+    onPick(name);
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" className={SMALL} disabled={disabled} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <ListPlus size={15} aria-hidden="true" />
+        Agregar bloque
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label={`Tipo de bloque para ${day}`}
+          className="absolute right-0 z-20 mt-1 w-64 overflow-hidden rounded-xl border border-border-strong bg-surface shadow-lg"
+        >
+          <ul className="max-h-72 overflow-y-auto py-1">
+            {suggestions.map((name) => (
+              <li key={name}>
+                <button type="button" role="menuitem" onClick={() => pick(name)} className="w-full cursor-pointer px-4 py-2 text-left text-[15px] hover:bg-surface-hover">
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form
+            method="post"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (custom.trim()) pick(custom.trim());
+            }}
+            className="border-t border-border p-2"
+          >
+            <input
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              maxLength={60}
+              placeholder="Otro nombre + Enter"
+              aria-label={`Otro tipo de bloque para ${day}`}
+              className={cn(FIELD, "w-full py-1.5")}
+            />
+          </form>
+        </div>
+      )}
+    </div>
   );
 }
 

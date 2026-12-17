@@ -132,7 +132,7 @@ test.describe.serial("sistema interno", () => {
     await desk.getByLabel("Buscar cliente").fill("DEMO E2E Nuevo");
     await desk.getByRole("link", { name: /DEMO E2E Nuevo/ }).click();
     await desk.waitForURL(/tab=rutina/);
-    await expect(desk.getByRole("radio", { name: "Por bloques" })).toBeVisible();
+    await expect(desk.getByLabel("Nueva rutina")).toBeVisible();
   });
 
   test("salones: clase de un solo cupo y lo ocupa otro cliente", async () => {
@@ -213,17 +213,16 @@ test.describe.serial("sistema interno", () => {
 
   test("rutina por bloques: el escritorio la arma y el cliente la ve", async () => {
     await desk.goto(`/escritorio/clientes/${a.clientId}?tab=rutina`);
-    await desk.getByRole("radio", { name: "Por bloques" }).check();
-    await desk.getByRole("button", { name: "Crear rutina" }).click();
+    await desk.getByRole("button", { name: "Crear", exact: true }).click();
     await desk.waitForURL(/\/rutina\/[0-9a-f-]{36}$/);
     await desk.getByLabel("Nombre de la rutina").fill("DEMO E2E Bloques");
     await desk.getByRole("button", { name: "Guardar datos" }).click();
     await expect(desk.getByText("Guardado.")).toBeVisible();
 
     await desk.getByRole("button", { name: "Agregar día" }).click();
+    // One click opens the types, one click on a type creates the block.
     await desk.getByRole("button", { name: "Agregar bloque" }).click();
-    await desk.getByLabel("Nombre del bloque nuevo en Día 1").fill("Calentamiento");
-    await desk.getByRole("button", { name: "Crear bloque" }).click();
+    await desk.getByRole("menuitem", { name: "Calentamiento" }).click();
     const text = desk.getByLabel("Contenido del bloque Calentamiento");
     await text.fill("DEMO 3 rondas: 10 sentadillas / 30 s plancha");
     await text.blur();
@@ -245,8 +244,9 @@ test.describe.serial("sistema interno", () => {
     const sets = desk.getByLabel("Series de Bench press (Barra)");
     await sets.fill("4");
     await sets.blur();
-    const volume = desk.getByRole("region", { name: "Volumen semanal por músculo" });
-    await expect(volume.getByRole("listitem").filter({ hasText: "Pectoral" })).toContainText("4 · ▼ Subóptimo");
+    await expect(desk.getByText(/Falta: Pectoral/)).toBeVisible();
+    await desk.getByText("Volumen semanal").click();
+    await expect(desk.getByRole("meter", { name: "Pectoral: 4 series" })).toBeVisible();
     await desk.reload();
     await expect(desk.getByLabel("Contenido del bloque Calentamiento")).toHaveValue("DEMO 3 rondas: 10 sentadillas / 30 s plancha");
 

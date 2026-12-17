@@ -13,13 +13,31 @@ import { cn } from "@/lib/utils";
  * Days fold so the phone view stays short; the first day starts open. Each
  * block shows its name, the coach's text as written and its videos as chips.
  */
-export function BlockRoutineView({ blocks, videos, notes }: { blocks: Block[]; videos: BlockVideo[]; notes?: string | null }) {
+export function BlockRoutineView({
+  blocks,
+  videos,
+  notes,
+  startClosed = false,
+}: {
+  blocks: Block[];
+  videos: BlockVideo[];
+  notes?: string | null;
+  /** Desk: every day starts folded, so a long history stays short. */
+  startClosed?: boolean;
+}) {
   const days = groupBlocks(blocks, videos);
-  const [open, setOpen] = useState<string | null>(days[0]?.label ?? null);
+  const [open, setOpen] = useState<Set<string>>(() => new Set(startClosed || !days[0] ? [] : [days[0].label]));
+  const toggle = (label: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
+      return next;
+    });
   if (!days.length) {
     return (
       <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
-        Esta rutina todavía no tiene bloques.
+        Sin bloques todavía.
       </p>
     );
   }
@@ -27,12 +45,12 @@ export function BlockRoutineView({ blocks, videos, notes }: { blocks: Block[]; v
     <div className="space-y-4">
       {notes && <p className="text-[15px] whitespace-pre-line">{notes}</p>}
       {days.map((day) => {
-        const isOpen = open === day.label;
+        const isOpen = open.has(day.label);
         return (
           <section key={day.label} className="overflow-hidden rounded-2xl border border-border bg-surface">
             <button
               type="button"
-              onClick={() => setOpen(isOpen ? null : day.label)}
+              onClick={() => toggle(day.label)}
               aria-expanded={isOpen}
               className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left"
             >
