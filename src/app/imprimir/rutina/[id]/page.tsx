@@ -1,14 +1,14 @@
 import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 
-import { RoutineView, ValidityNote } from "@/components/routines/routine-view";
+import { ValidityNote } from "@/components/routines/validity-note";
 import { appCssVars } from "@/config/brand";
 import { formatDate, todayCR } from "@/lib/clients/body";
 import { displaySerif } from "@/lib/fonts";
 import { requireProfile } from "@/lib/portal";
 import { groupBlocks, loadBlocks, type Block, type BlockVideo } from "@/lib/routines/blocks";
 import { exerciseVideo, type Exercise } from "@/lib/routines/library";
-import { loadRoutine, routineExercises } from "@/lib/routines/server";
+import { loadRoutine } from "@/lib/routines/server";
 import { getStaff, isDeskRole } from "@/lib/staff/context";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "./print-button";
@@ -56,17 +56,16 @@ export default async function PrintRoutinePage({
   if (!routine || !routine.client_id) notFound();
   if (isDeskRole(profile.role))
     back = `/escritorio/clientes/${routine.client_id}?tab=rutina`;
-  const blockData = routine.structure === "bloques" ? await loadBlocks(supabase, routine.id) : null;
-  const [exercises, { data: client }] = await Promise.all([
-    blockData
-      ? Promise.resolve(new Map<string, Exercise>(blockData.videos.map((v) => [v.exercise.id, v.exercise])))
-      : routineExercises(supabase, routine),
+  const [blockData, { data: client }] = await Promise.all([
+    loadBlocks(supabase, routine.id),
     supabase
       .from("clients")
       .select("full_name")
       .eq("id", routine.client_id)
       .maybeSingle(),
   ]);
+
+  const exercises = new Map<string, Exercise>(blockData.videos.map((v) => [v.exercise.id, v.exercise]));
 
   // One QR per exercise video, so the paper routine still links to the demo.
   const qrs = new Map<string, string>();
@@ -109,11 +108,7 @@ export default async function PrintRoutinePage({
           </p>
           <ValidityNote routine={routine} today={todayCR()} audience="client" />
         </header>
-        {blockData ? (
-          <PrintBlocks {...blockData} notes={routine.notes} qrs={qrs} />
-        ) : (
-          <RoutineView routine={routine} exercises={exercises} qrs={qrs} print />
-        )}
+        <PrintBlocks {...blockData} notes={routine.notes} qrs={qrs} />
       </main>
     </div>
   );

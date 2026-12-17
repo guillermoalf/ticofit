@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
 import { extractYouTubeId } from "@/components/portal/youtube-embed";
-import { EQUIPMENT, LEVELS, MAX_VIDEO_MB, MUSCLES, type RoutineDay } from "@/lib/routines/library";
+import { EQUIPMENT, LEVELS, MAX_VIDEO_MB, MUSCLES } from "@/lib/routines/library";
 import { staffForAction } from "@/lib/staff/context";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -108,51 +108,6 @@ export async function toggleFavoriteAction(exerciseId: string, on: boolean): Pro
     : await supabase.from("staff_exercise_favorites").delete().eq("staff_id", auth.staff.id).eq("exercise_id", exerciseId);
   if (error) return { ok: false, error: "No se pudo guardar el favorito." };
   return { ok: true };
-}
-
-export type RoutineInput = {
-  client_id?: string | null;
-  sede_id?: string | null;
-  name: string;
-  notes: string;
-  valid_from?: string | null;
-  valid_weeks?: number | null;
-  days: RoutineDay[];
-};
-
-/** Saves a routine whole through routine_save(), which checks everything again. */
-export async function saveRoutineAction(id: string | null, input: RoutineInput): Promise<Result<{ id: string }>> {
-  const auth = await staffForAction("routines.write");
-  if (!auth.staff) return { ok: false, error: auth.error };
-  if (input.name.trim().length < 2) return { ok: false, error: "Poné un nombre a la rutina." };
-  if (input.days.some((d) => !d.items.length)) return { ok: false, error: "Cada día necesita al menos un ejercicio." };
-
-  const payload = {
-    client_id: input.client_id ?? null,
-    sede_id: input.sede_id ?? null,
-    name: input.name.trim(),
-    notes: input.notes,
-    valid_from: input.valid_from || null,
-    valid_weeks: input.valid_weeks ?? null,
-    days: input.days.map((d) => ({
-      title: d.title,
-      items: d.items.map((i) => ({
-        exercise_id: i.exercise_id,
-        sets: i.sets,
-        reps: i.reps,
-        rest_seconds: i.rest_seconds,
-        load: i.load,
-        notes: i.notes,
-        superset: i.superset,
-      })),
-    })),
-  };
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("routine_save", { p_id: id, p_routine: payload });
-  if (error || !data) return { ok: false, error: error ? dbError(error) : "No se pudo guardar." };
-  revalidatePath("/escritorio/ejercicios");
-  if (input.client_id) revalidatePath(`/escritorio/clientes/${input.client_id}`);
-  return { ok: true, id: data as string, message: input.client_id && !id ? "Rutina asignada." : "Rutina guardada." };
 }
 
 export async function deleteTemplateAction(id: string): Promise<Result> {

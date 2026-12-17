@@ -3,15 +3,14 @@ import { ChevronDown } from "lucide-react";
 
 import { OwnerDelete } from "@/components/desk/owner-delete";
 import { BlockRoutineView } from "@/components/routines/block-routine-view";
-import { RoutineView, ValidityNote } from "@/components/routines/routine-view";
+import { ValidityNote } from "@/components/routines/validity-note";
 import { VolumePanel } from "@/components/routines/volume-panel";
 import { loadBlocks } from "@/lib/routines/blocks";
 import { weeklyVolume } from "@/lib/routines/volume";
 import { startClientRoutineAction } from "../../ejercicios/bloques-actions";
 import { formatMoment, todayCR } from "@/lib/clients/body";
 import type { Client } from "@/lib/clients/types";
-import { ROUTINE_SELECT, normalizeRoutine, type Routine } from "@/lib/routines/library";
-import { routineExercises } from "@/lib/routines/server";
+import { ROUTINE_SELECT, type Routine } from "@/lib/routines/library";
 import { can, type StaffContext } from "@/lib/staff/permissions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,7 +20,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
   const supabase = await createClient();
   const [{ data, error }, { data: templates }, { data: people }] = await Promise.all([
     supabase.from("client_routines").select(ROUTINE_SELECT).eq("client_id", client.id).order("assigned_at", { ascending: false }).limit(20),
-    supabase.from("client_routines").select("id, name, structure").is("client_id", null).eq("sede_id", client.sede_id).order("name"),
+    supabase.from("client_routines").select("id, name").is("client_id", null).eq("sede_id", client.sede_id).order("name"),
     supabase.from("staff").select("id, full_name"),
   ]);
   if (error) {
@@ -31,7 +30,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
       </p>
     );
   }
-  const routines = ((data ?? []) as never[]).map(normalizeRoutine) as Routine[];
+  const routines = (data ?? []) as Routine[];
   const [current, ...past] = routines;
   const names = Object.fromEntries((people ?? []).map((p) => [p.id as string, p.full_name as string]));
   const canWrite = can(staff, "routines.write");
@@ -39,10 +38,8 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
   const base = `/escritorio/clientes/${client.id}/rutina`;
 
   const blockSources = [
-    ...(current?.structure === "bloques" ? [{ id: current.id, label: `Copiar la actual: ${current.name}` }] : []),
-    ...((templates ?? []) as { id: string; name: string; structure: string }[])
-      .filter((t) => t.structure === "bloques")
-      .map((t) => ({ id: t.id, label: `Plantilla: ${t.name}` })),
+    ...(current ? [{ id: current.id, label: `Copiar la actual: ${current.name}` }] : []),
+    ...((templates ?? []) as { id: string; name: string }[]).map((t) => ({ id: t.id, label: `Plantilla: ${t.name}` })),
   ];
 
   // One line: where the new routine starts from, and create. It becomes the
@@ -79,17 +76,9 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
     );
   }
 
-  const isBlocks = current.structure === "bloques";
-  const [exercises, blockData] = await Promise.all([
-    isBlocks ? Promise.resolve(new Map()) : routineExercises(supabase, current),
-    isBlocks ? loadBlocks(supabase, current.id) : Promise.resolve(null),
-  ]);
-  const dayCount = blockData ? new Set(blockData.blocks.map((b) => b.day_label)).size : current.days.length;
-  const volume = weeklyVolume(
-    blockData
-      ? blockData.videos.map((v) => ({ exercise: v.exercise, sets: v.sets }))
-      : current.days.flatMap((d) => d.items.map((i) => ({ exercise: exercises.get(i.exercise_id), sets: i.sets }))),
-  );
+  const blockData = await loadBlocks(supabase, current.id);
+  const dayCount = new Set(blockData.blocks.map((b) => b.day_label)).size;
+  const volume = weeklyVolume(blockData.videos.map((v) => ({ exercise: v.exercise, sets: v.sets })));
 
   return (
     <div className="max-w-4xl space-y-5">
@@ -132,11 +121,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
             )}
           </div>
           <VolumePanel {...volume} />
-          {blockData ? (
-            <BlockRoutineView {...blockData} notes={current.notes} startClosed />
-          ) : (
-            <RoutineView routine={current} exercises={exercises} />
-          )}
+          <BlockRoutineView {...blockData} notes={current.notes} startClosed />
         </div>
       </details>
 
@@ -158,7 +143,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
                   <Link href={`/imprimir/rutina/${r.id}`} className="font-semibold text-ink underline underline-offset-2">
                     Ver
                   </Link>
-                  {canWrite && r.structure === "bloques" && (
+                  {canWrite && (
                     <form action={startClientRoutineAction.bind(null, client.id)} className="inline">
                       <input type="hidden" name="desde" value={r.id} />
                       <button type="submit" className="cursor-pointer font-semibold text-ink underline underline-offset-2">

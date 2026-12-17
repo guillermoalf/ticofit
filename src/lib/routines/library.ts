@@ -215,17 +215,6 @@ export function describeExercise(ex: Pick<Exercise, "muscle_groups" | "equipment
 
 // Routines ----------------------------------------------------------------------------------
 
-export type RoutineItem = {
-  id?: string;
-  exercise_id: string;
-  sets: number | null;
-  reps: string | null;
-  rest_seconds: number | null;
-  load: string | null;
-  notes: string | null;
-  superset: number | null;
-};
-export type RoutineDay = { id?: string; title: string; items: RoutineItem[] };
 export type Routine = {
   id: string;
   client_id: string | null;
@@ -237,29 +226,10 @@ export type Routine = {
   assigned_at: string | null;
   assigned_by_staff: string | null;
   updated_at: string;
-  /** 'ejercicios': days of exercises with sets/reps · 'bloques': free-text blocks (0036). */
-  structure: RoutineStructure;
-  days: RoutineDay[];
-};
-export type RoutineStructure = "ejercicios" | "bloques";
-
-export const ROUTINE_SELECT =
-  "id, client_id, sede_id, name, notes, valid_from, valid_weeks, assigned_at, assigned_by_staff, updated_at, structure, " +
-  "days:client_routine_days(id, position, title, items:client_routine_items(id, position, exercise_id, sets, reps, rest_seconds, load, notes, superset))";
-
-type RawRoutine = Omit<Routine, "days"> & {
-  days: (RoutineDay & { position: number; items: (RoutineItem & { position: number })[] })[];
 };
 
-/** Orders days and items by position (PostgREST embeds come back unordered). */
-export function normalizeRoutine(raw: RawRoutine): Routine {
-  return {
-    ...raw,
-    days: [...raw.days]
-      .sort((a, b) => a.position - b.position)
-      .map((d) => ({ id: d.id, title: d.title, items: [...d.items].sort((a, b) => a.position - b.position) })),
-  };
-}
+/** A routine's own fields; its days and blocks load with loadBlocks() (0036). */
+export const ROUTINE_SELECT = "id, client_id, sede_id, name, notes, valid_from, valid_weeks, assigned_at, assigned_by_staff, updated_at";
 
 /** Last day the routine is meant for, and whether it is time to renew it. */
 export function routineValidity(r: Pick<Routine, "valid_from" | "valid_weeks">, today: string) {
@@ -267,19 +237,4 @@ export function routineValidity(r: Pick<Routine, "valid_from" | "valid_weeks">, 
   const ends = addDays(r.valid_from, r.valid_weeks * 7 - 1);
   const daysLeft = Math.round((Date.parse(ends) - Date.parse(today)) / 86_400_000);
   return { ends, daysLeft, state: daysLeft < 0 ? "expired" : daysLeft <= 7 ? "soon" : "ok" } as const;
-}
-
-export function formatRest(seconds: number | null): string | null {
-  if (seconds === null) return null;
-  if (seconds < 60) return `${seconds} s`;
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return s ? `${m} min ${s} s` : `${m} min`;
-}
-
-/** "3 × 10-12 · 60 kg · descanso 1 min" */
-export function prescription(i: RoutineItem): string {
-  const sr = i.sets && i.reps ? `${i.sets} × ${i.reps}` : i.sets ? `${i.sets} series` : i.reps ? `${i.reps} reps` : null;
-  const rest = formatRest(i.rest_seconds);
-  return [sr, i.load, rest && `descanso ${rest}`].filter(Boolean).join(" · ");
 }
