@@ -40,7 +40,7 @@ export function VolumePanel({
         .join(" · ");
 
   return (
-    <details open={defaultOpen} className={cn("group rounded-2xl border border-border bg-surface", className)}>
+    <details open={defaultOpen} className={cn("group/vol rounded-2xl border border-border bg-surface", className)}>
       <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
@@ -59,7 +59,7 @@ export function VolumePanel({
             {summary}
           </span>
         </span>
-        <ChevronDown size={20} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+        <ChevronDown size={20} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open/vol:rotate-180" />
       </summary>
 
       <div className="border-t border-border px-4 py-3">

@@ -95,7 +95,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
     <div className="max-w-4xl space-y-5">
       {startNew}
 
-      <details open className="group rounded-2xl border border-border bg-surface">
+      <details open className="group/actual rounded-2xl border border-border bg-surface">
         <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
           <div className="min-w-0">
             <p className="text-xs font-semibold tracking-[1.2px] text-muted uppercase">Rutina actual</p>
@@ -107,7 +107,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
             </p>
             <ValidityNote routine={current} today={todayCR()} audience="staff" />
           </div>
-          <ChevronDown size={22} aria-hidden="true" className="mt-1 shrink-0 text-muted transition-transform group-open:rotate-180" />
+          <ChevronDown size={22} aria-hidden="true" className="mt-1 shrink-0 text-muted transition-transform group-open/actual:rotate-180" />
         </summary>
         <div className="space-y-4 border-t border-border px-5 py-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -141,12 +141,12 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
       </details>
 
       {!!past.length && (
-        <details className="group rounded-2xl border border-border bg-surface">
+        <details className="group/past rounded-2xl border border-border bg-surface">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
             <h2 className="text-lg font-semibold">
               Rutinas anteriores <span className="font-normal text-muted">({past.length})</span>
             </h2>
-            <ChevronDown size={20} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+            <ChevronDown size={20} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open/past:rotate-180" />
           </summary>
           <ul className="divide-y divide-border border-t border-border">
             {past.map((r) => (
