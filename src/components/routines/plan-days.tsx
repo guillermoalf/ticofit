@@ -9,7 +9,9 @@ import { useLibraryFilter } from "@/app/escritorio/ejercicios/library-browser";
 import { ExerciseVideo } from "@/components/routines/exercise-video";
 import { describeExercise, exerciseVideo, type Exercise } from "@/lib/routines/library";
 import { groupBlocks, nextDayLabel, type Block, type BlockVideo } from "@/lib/routines/blocks";
+import { weeklyVolume } from "@/lib/routines/volume";
 import { cn } from "@/lib/utils";
+import { VolumePanel } from "./volume-panel";
 
 /**
  * PlanDays: the day-by-day block editor shared by block templates and block
@@ -29,6 +31,7 @@ export type PlanBlockActions = {
   renameDay: (oldLabel: string, newLabel: string) => Promise<PlanResult>;
   attachVideo: (blockId: string, exerciseId: string) => Promise<PlanResult>;
   detachVideo: (videoId: string) => Promise<PlanResult>;
+  setVideoSets: (videoId: string, sets: number | null) => Promise<PlanResult>;
 };
 
 const SMALL = "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong px-3 text-sm font-semibold hover:bg-surface-hover disabled:opacity-50";
@@ -64,6 +67,7 @@ export function PlanDays({
     return [...grouped, ...extras];
   }, [blocks, videos, extraDays]);
   const labels = days.map((d) => d.label);
+  const volume = weeklyVolume(videos.map((v) => ({ exercise: v.exercise, sets: v.sets })));
 
   return (
     <>
@@ -97,6 +101,7 @@ export function PlanDays({
           <CalendarPlus size={16} aria-hidden="true" />
           Agregar día
         </button>
+        <VolumePanel {...volume} />
       </div>
 
       {picker && (
@@ -431,6 +436,7 @@ function BlockCard({
                 <span className="max-w-[16rem] truncate">{v.exercise.name}</span>
                 {!exerciseVideo(v.exercise) && <span className="text-xs text-muted">(sin video)</span>}
               </button>
+              <SetsInput video={v} onSave={(sets) => actions.setVideoSets(v.id, sets)} />
               <button
                 type="button"
                 aria-label={`Quitar ${v.exercise.name} del bloque`}
@@ -452,6 +458,37 @@ function BlockCard({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Sets of a pinned exercise, saved when the field loses focus (empty clears it). */
+function SetsInput({ video, onSave }: { video: BlockVideo; onSave: (sets: number | null) => Promise<PlanResult> }) {
+  const router = useRouter();
+  const [value, setValue] = useState(video.sets?.toString() ?? "");
+  const saved = useRef(video.sets?.toString() ?? "");
+  return (
+    <label className="inline-flex items-center gap-1 text-xs text-muted">
+      <input
+        type="text"
+        inputMode="numeric"
+        value={value}
+        onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 2))}
+        onBlur={async () => {
+          if (value === saved.current) return;
+          const res = await onSave(value ? Number(value) : null);
+          if (!res.ok) {
+            setValue(saved.current);
+            return void toast.error(res.error);
+          }
+          saved.current = value;
+          router.refresh();
+        }}
+        aria-label={`Series de ${video.exercise.name}`}
+        placeholder="–"
+        className="w-8 rounded-md border border-border-strong bg-surface px-1 py-0.5 text-center text-[16px] text-ink outline-none focus:border-primary"
+      />
+      series
+    </label>
   );
 }
 

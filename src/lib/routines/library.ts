@@ -5,6 +5,7 @@ import { extractYouTubeId } from "@/components/portal/youtube-embed";
 export const MUSCLES = {
   pecho: "Pecho",
   espalda: "Espalda",
+  trapecios: "Trapecios",
   hombros: "Hombros",
   biceps: "Bíceps",
   triceps: "Tríceps",
@@ -52,7 +53,8 @@ const SYNONYMS: Record<string, Muscle[]> = {
   pectorales: ["pecho"],
   dorsal: ["espalda"],
   dorsales: ["espalda"],
-  trapecio: ["espalda", "hombros"],
+  trapecio: ["trapecios", "espalda"],
+  trapecios: ["trapecios"],
   lumbar: ["espalda", "core"],
   lumbares: ["espalda", "core"],
   deltoides: ["hombros"],

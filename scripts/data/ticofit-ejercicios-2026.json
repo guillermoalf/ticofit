@@ -1,0 +1,2654 @@
+[
+ {
+  "name": "Press banco plano barra",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press banco plano mancuerna",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press banco plano polea",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "polea"
+ },
+ {
+  "name": "Press banco plano estrecho invertido barra",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press banco inclinado barra",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press banco inclinado estrecho invertido barra",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press banco inclinado mancuerna",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press banco inclinado mancuerna neutro",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press banco inclinado polea",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "polea"
+ },
+ {
+  "name": "Press banco plano alterno mancuerna",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press banco inclinado alterno mancuerna",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press + puente mancuernas",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press around polea",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "polea"
+ },
+ {
+  "name": "Aperturas mancuernas banco plano",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Aperturas mancuernas alterno banco plano",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Aperturas mancuernas banco inclinado",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Aperturas mancuernas alterno banco inclinado",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Aperturas máquina",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Apertura máquina 1 brazo",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Apertura máquina alterno",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Cross over en polea",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "polea"
+ },
+ {
+  "name": "Cross over con liga",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "banda"
+ },
+ {
+  "name": "Chest fly liga",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "banda"
+ },
+ {
+  "name": "Press de pecho con liga",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "banda"
+ },
+ {
+  "name": "Push ups",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Push ups rodillas flexionadas",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Push ups inclinado",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Push ups declinado",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Push ups en TRX",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "otro"
+ },
+ {
+  "name": "Clap push up",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Pull over mancuerna",
+  "grupo": "Pectoral",
+  "muscle": "pecho",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press militar barra reclinado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press militar mancuernas reclinado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press militar barra de pie",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press militar mancuerna de pie",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press militar cerrado barra de pie",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press militar abierto barra de pie",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press militar cerrado mancuerna de pie",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press militar abierto mancuerna de pie",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press militar cerrado barra reclinado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press militar abierto barra reclinado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press militar barra sentado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press militar mancuerna sentado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press militar abierto mancuerna reclinado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press militar cerrado mancuerna reclinado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press militar de pie máquina \"Smith\"",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "smith"
+ },
+ {
+  "name": "Press militar con liga de pie",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "banda"
+ },
+ {
+  "name": "Press de hombro sentado 1 KTB",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Press de hombro 1 brazo de pie KTB",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Press de hombro sentado 1 brazo mancuerna",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press de hombro de pie 1 brazo mancuerna",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press hombro 3 puntos mancuerna",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press hombro 3 puntos KTB",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Press hombro 3 puntos landmine",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Elevación frontal suspensión TRX",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "otro"
+ },
+ {
+  "name": "Elevación frontal supinación mancuerna",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación frontal pronación mancuerna",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación frontal disco",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "otro"
+ },
+ {
+  "name": "Elevación frontal pronación polea",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "polea"
+ },
+ {
+  "name": "Elevación frontal supinación polea",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "polea"
+ },
+ {
+  "name": "Elevación frontal individual pronación polea",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "polea"
+ },
+ {
+  "name": "Elevación frontal individual supinación polea",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "polea"
+ },
+ {
+  "name": "Elevación frontal supinación barra",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Elevación frontal pronación barra",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "barra"
+ },
+ {
+  "name": "Elevacion lateral con liga",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "banda"
+ },
+ {
+  "name": "Elevación lateral mancuerna",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación lateral mancuerna sentado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación lateral polea",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "polea"
+ },
+ {
+  "name": "Elevacion lateral banco 45¨",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación lateral parcial mancuerna",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación lateral parcial polea",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "polea"
+ },
+ {
+  "name": "Elevación lateral W mancuerna",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación lateral mancuerna banco inclinado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación posterior en polea individual",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "polea"
+ },
+ {
+  "name": "Press arnold",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Face pull polea",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "polea"
+ },
+ {
+  "name": "Face pull liga",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "banda"
+ },
+ {
+  "name": "Pájaros / Flys (banco)",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Pájaros / Flys (de pie)",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Pájaros / Flys (máquina)",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Pájaros / Flys (polea)",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "polea"
+ },
+ {
+  "name": "\"Y\" raise de pie mancuerna",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "\"Y\" raise mancuerna banco inclinado",
+  "grupo": "Deltoides",
+  "muscle": "hombros",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Fondos en máquina",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Fondos en banca",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Press francés barra",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press francés barra romana",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press francés mancuerna",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press francés polea",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Press francés inclinado barra",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press francés inclinado mancuerna",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Press francés inclinado romana",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Press California barra",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Press California mancuernas",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "JM Press barra \"Z\"",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Push ups diamante",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Extensión codo polea barra",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Extensión de codo barra inverso",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Extensión codo polea mecate",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Extensión codo polea fajas",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Extensión de codo individual",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Extensión de codo individual inverso",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Patada mula \"tríceps\" mancuerna",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Patada mula \"tríceps\" polea",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Extensión de codo superior",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Extensión de codo superior individual",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Extensión de codo suspension TRX",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "otro"
+ },
+ {
+  "name": "Copa barra",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Copa mancuerna",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Copa mancuerna individual",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Copa polea barra",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Copa polea mecate",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Copa polea fajas",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Copa polea individual",
+  "grupo": "Tríceps",
+  "muscle": "triceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo cerrado libre barra \"pendlay\"",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo cerrado libre barra \"pendlay\" supino",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo cerrado libre mancuerna",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Remo cerrado libre mancuerna supino",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Remo cerrado libre mancuerna neutro",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Remo cerrado libre barra",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo cerrado polea neutro fajas",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo cerrado polea neutro mecate",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo cerrado polea supino barra",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo cerrado polea agarre triángulo",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo cerrado polea supino",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo cerrado máquina agarre triángulo",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Remo máquina neutro cerrado",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Remo máquina neutro medio",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Remo máquina prono",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Remo máquina supino",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Remo ind polea de pie",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo ind polea 3 pts",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo ind máquina",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Remo con liga cerrado",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "banda"
+ },
+ {
+  "name": "Remo con liga 45°",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "banda"
+ },
+ {
+  "name": "Remo TRX",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "otro"
+ },
+ {
+  "name": "Remo TRX cerrado",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "otro"
+ },
+ {
+  "name": "Remo mancuerna unilateral",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Remo cerrado mancuerna banco inclinado",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Remo cerrado barra banco inclinado",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo landmine agarre triangulo",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo cerrado liga individual",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "banda"
+ },
+ {
+  "name": "Remo gorila KTB",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Remo gorila mancuerna",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Dominada",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Dominada asistida",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Dominada negativa",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Dominada abierta",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Dominada abierta asistida",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Dominada abierta negativa",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Dominada australiana",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Chin ups",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Chin ups asistidas",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Chin ups negativas",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Keenan flaps de pie (plano frontal)",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Keenan flaps sentado en el suelo (plano frontal)",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Jalón vertical prono (ultra abierto) máquina",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Jalón vertical prono (abierto) máquina",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Jalón vertical neutro (abierto) máquina",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Jalón vertical neutro (medio) máquina",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Jalón vertical neutro (cerrado) máquina",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Jalón vertical cerrado máquina",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Jalón vertical triángulo máquina",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Jalón individual máquina",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Jalón individual 3 pts",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Jalón vertical abierto polea hincado",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Jalón vertical neutro polea hincado",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Jalón vertical cerrado polea hincado",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Pull over polea mecate",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Pull over polea fajas",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Pull over polea barra",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "barra"
+ },
+ {
+  "name": "Pull over individual polea",
+  "grupo": "Dorsal",
+  "muscle": "espalda",
+  "equipment": "polea"
+ },
+ {
+  "name": "Curl barra",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl barra invertido",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl estricto barra",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl estricto mancuerna",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Biceps hold",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Spider curls mancuerna",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Spider curls barra",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl de bicep suspensión TRX",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "otro"
+ },
+ {
+  "name": "Curl mancuerna de pie alterno",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl mancuerna de pie simultáneo",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl mancuerna + supinación sentado",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl mancuerna + supinación de pie",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl mancuerna sentado alterno",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl mancuerna sentado simultáneo",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl mancuerna sentado soporte codo",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl martillo de pie alterno",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl martillo de pie simultáneo",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl martillo sentado alterno",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl martillo sentado simultáneo",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl martillo sentado soporte codos",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl mancuerna reclinado",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl martillo banco inclinado",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl concentrado mancuerna",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl polea barra",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl polea mecate",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Bayesian curl con liga",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "banda"
+ },
+ {
+  "name": "Bayesian curl individual",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Bayesian curl bilateral",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Drag curl mancuerna",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Drag curl mancuerna reclinado",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Drag curl barra",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl polea individual",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Curl polea invertido individual",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Curl polea frente",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Curl banco \"Scott\" barra",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl banco \"Scott\" mancuerna",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl banco \"Scott\" barra romana",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl banco \"Scott\" polea martillo",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "polea"
+ },
+ {
+  "name": "Curl banco \"Scott\" mancuerna individual",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl banco \"Scott\" martillo individual",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl banco \"Scott\" barra invertido",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl martillo barra romana",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Curl martillo diagonal",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Curl predicador mancuerna en banco inclinado",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Waiter curl",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Zottman curl",
+  "grupo": "Bíceps",
+  "muscle": "biceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Hip thrust",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Hip thrust con banda en rodillas",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "banda"
+ },
+ {
+  "name": "Hip thrust barra olímpica",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Hip thrust barra semiolímpica",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Hip thrust mancuerna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Hip thrust máquina",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Hip thrust 1 pierna máquina",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Hip thrust a 1 pierna mancuerna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Hip thrust a 1 pierna barra",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Hip thrust a 1 pierna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Kas glute bridge máquina",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Kas glute bridge barra",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Kas glute bridge mancuerna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Peso muerto tradicional barra",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto tradicional barra \"Z\"",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto tradicional mancuerna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Peso muerto tradicional máquina \"Smith\"",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "smith"
+ },
+ {
+  "name": "Peso muerto tradicional KTB",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto sumo barra",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto sumo mancuerna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Peso muerto sumo máquina \"Smith\"",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "smith"
+ },
+ {
+  "name": "Peso muerto sumo KTB",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto sumo con déficit KTB",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto búlgaro mancuerna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Puente glúteo",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Puente glúteo barra",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Puente glúteo mancuerna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Puente a 1 pierna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Puente pies sobre step",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "otro"
+ },
+ {
+  "name": "Puente glúteo de lado",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Puente glúteo de lado mancuerna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Pull through polea",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "polea"
+ },
+ {
+  "name": "Pull through liga",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "banda"
+ },
+ {
+  "name": "Sentadilla barra baja",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla parcial baja con barra",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla barra baja máquina \"Smith\"",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla parcial baja maquina \"Smith\"",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "smith"
+ },
+ {
+  "name": "Extensión cadera polea",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "polea"
+ },
+ {
+  "name": "Extensión cadera patada polea",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "polea"
+ },
+ {
+  "name": "Frog pump",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Kettlebell swing",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Hyper reverse",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Hiperextensión en banco romano",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Hiperextensión en banco romano liga en cuello",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "banda"
+ },
+ {
+  "name": "Hiperextensión en banco romano liga verde en cuello",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "banda"
+ },
+ {
+  "name": "Hiperextensión en banco romano liga amarilla en cuello",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "banda"
+ },
+ {
+  "name": "Hiperextensión en banco romano liga rosada en cuello",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "banda"
+ },
+ {
+  "name": "Abducción cadera polea de pie",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "polea"
+ },
+ {
+  "name": "Abducción cadera máquina",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Abducción cadera máquina + liga",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Abducción cadera mancuerna",
+  "grupo": "Glúteos",
+  "muscle": "gluteos",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Aductor en máquina",
+  "grupo": "Aductores",
+  "muscle": "aductores",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Aductor en polea",
+  "grupo": "Aductores",
+  "muscle": "aductores",
+  "equipment": "polea"
+ },
+ {
+  "name": "Aductor con liga",
+  "grupo": "Aductores",
+  "muscle": "aductores",
+  "equipment": "banda"
+ },
+ {
+  "name": "Plancha Copenhague",
+  "grupo": "Aductores",
+  "muscle": "aductores",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Aductor isométrico con bola",
+  "grupo": "Aductores",
+  "muscle": "aductores",
+  "equipment": "otro"
+ },
+ {
+  "name": "Sentadilla peso corporal",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Sentadilla cajón",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Sentadilla de puntillas",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Sentadilla con barra",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla con barra cuñas medias",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla con barra cuñas altas",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla barra alta",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla barra alta cuñas medias",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla barra alta cuñas altas",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla profunda con barra",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla profunda con barra cuñas medias",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla profunda con barra cuñas altas",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla profunda barra alta",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla profunda barra alta cuñas medias",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla profunda barra alta cuñas altas",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla con barra \"hexagonal\"",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla mancuernas hombros",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Sentadilla máquina \"Smith\"",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla máquina \"Smith\" cuñas medias",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla máquina \"Smith\" cuñas altas",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla profunda máquina \"Smith\"",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla profunda máquina \"Smith\" cuñas medias",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla profunda máquina \"Smith\" cuñas altas",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla máquina \"Smith\" pies adelantados",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla frontal con barra",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla frontal con barra con cuñas medias",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla frontal con barra con cuñas altas",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla frontal máquina \"Smith\"",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla goblet (KTB)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Sentadilla goblet (KTB) con cuñas medias",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Sentadilla goblet (KTB) con cuñas altas",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Sentadilla sissy en Smith",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla sissy (en máquina)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Sentadilla sissy (libre)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Sentadilla con salto",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Sentadilla crossac",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Sentadilla B-stance",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Sentadilla pistol",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Sentadilla pistol TRX",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "otro"
+ },
+ {
+  "name": "Sentadilla landmine",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Sentadilla búlgara doble mancuerna",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Sentadilla búlgara mancuerna (3 puntos de apoyo)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Sentadilla búlgara \"Smith\"",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla búlgara profunda doble mancuerna",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Sentadilla búlgara profunda mancuerna (3 puntos de apoyo)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Sentadilla búlgara profunda \"Smith\"",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Sentadilla búlgara con salto",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Sentadilla sumo KTB",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Sentadilla sumo mancuerna",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Sentadilla sumo + déficit",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Press de pierna (pies abajo)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Press de pierna (pies arriba)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Press de pierna individual",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Press de pierna individual (pies abajo)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Press de pierna individual (pies arriba)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Press de pierna profundo (pies abajo)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Press de pierna profundo (pies arriba)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Press de pierna profundo individual",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Press de pierna profundo individual (pies abajo)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Press de pierna profundo individual (pies arriba)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Desplante estatico con liga",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "banda"
+ },
+ {
+  "name": "Desplante estático mancuerna",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Desplante estático + déficit mancuerna",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Desplante estático KTB",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Desplante estático TRX",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "otro"
+ },
+ {
+  "name": "Desplante estático máquina \"Smith\"",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Desplante estático + déficit máquina \"Smith\"",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Desplante saltando alterno",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Desplante alterno",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Desplante anterior KTB",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Desplante anterior mancuerna",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Desplante anterior barra Z",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Desplante posterior KTB",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Desplante posterior mancuerna",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Desplante posterior barra Z",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "barra"
+ },
+ {
+  "name": "Desplante lateral",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Extensión de rodilla máquina",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Extensión de rodilla individual",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Extension de rodilla individual+simultaneo",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Step up (altura baja)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "otro"
+ },
+ {
+  "name": "Step up (altura media)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "otro"
+ },
+ {
+  "name": "Step up (altura completa)",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "otro"
+ },
+ {
+  "name": "Step up máquina Smith",
+  "grupo": "Cuádriceps",
+  "muscle": "cuadriceps",
+  "equipment": "smith"
+ },
+ {
+  "name": "Peso muerto semisumo barra",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto semisumo con défict barra",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto semisumo KTB",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto semisumo con déficit KTB",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto rumano barra",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto rumano con défict barra",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto rumano barra \"hexagonal\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto rumano barra \"Z\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto rumano mancuerna",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Peso muerto rumano con déficit mancuerna",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Peso muerto rumano máquina \"Smith\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "smith"
+ },
+ {
+  "name": "Peso muerto rumano con déficit \"Smith\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "smith"
+ },
+ {
+  "name": "Peso muerto rumano KTB",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto rumano con déficit KTB",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto rumano KTB suitcase",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto rumano doble KTB",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto pierna rígida mancuerna",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Peso muerto pierna rígida con déficit mancuerna",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Peso muerto pierna rígida KTB",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto pierna rígida con déficit KTB",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Peso muerto pierna rígida barra",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto pierna rigida barra \"Z\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto pierna rígida con déficit barra",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto pierna rígida \"Smith\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "smith"
+ },
+ {
+  "name": "Peso muerto pierna rígida con déficit \"Smith\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "smith"
+ },
+ {
+  "name": "Peso muerto piernas rígidas barra \"hexagonal\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto piernas rígidas con déficit barra \"hexagonal\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Peso muerto rumano b-stance",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Peso muerto rumano con liga",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "banda"
+ },
+ {
+  "name": "Peso muerto piernas rígidas con liga",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "banda"
+ },
+ {
+  "name": "Curl nordico",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Curl nordico asistido liga",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "banda"
+ },
+ {
+  "name": "Buenos días \"Smith\"",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "smith"
+ },
+ {
+  "name": "Buenos días barra libre",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "barra"
+ },
+ {
+  "name": "Flexión rodilla máquina acostado",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Flexión rodilla máquina acostado 1 pierna",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Flexión rodilla máquina sentado",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Flexión rodilla máquina sentado 1 pierna",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Flexión rodilla mancuerna",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Flexión rodilla polea",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "polea"
+ },
+ {
+  "name": "Flexión rodilla TRX",
+  "grupo": "Isquiotibial",
+  "muscle": "isquiotibiales",
+  "equipment": "otro"
+ },
+ {
+  "name": "Elevación de talón con desnivel",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Elevación de talón con desnivel a 1 pie",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Elevación talón de pie barra",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "barra"
+ },
+ {
+  "name": "Elevación talón de pie mancuerna",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación talón de pie \"Smith\" unilateral",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "smith"
+ },
+ {
+  "name": "Elevación talón de pie \"Smith\" con desnivel",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "smith"
+ },
+ {
+  "name": "Elevación talón de pie \"Smith\" con desnivel unilateral",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "smith"
+ },
+ {
+  "name": "Elevación talón de pie \"Smith\"",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "smith"
+ },
+ {
+  "name": "Elevación talón de pie unilateral barra",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "barra"
+ },
+ {
+  "name": "Elevación talón de pie unilateral mancuerna",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Elevación talón sentado peso libre",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Elevación talón sentado máquina (soleos)",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Pantorrilla en press de pierna",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Pantorrilla en press de pierna unilateral",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Pogo Pumps",
+  "grupo": "Pantorrilla",
+  "muscle": "pantorrillas",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Remo abierto libre barra \"pendlay\"",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo abierto libre mancuerna",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Remo abierto libre barra",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo abierto polea",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo abierto máquina prono",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Remo abierto máquina neutro",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Remo abierto liga individual",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "banda"
+ },
+ {
+  "name": "Remo abierto mancuerna banco inclinado",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Remo abierto barra banco inclinado",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo al cuello barra",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo al cuello mancuerna",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Remo al cuello polea",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo al cuello máquina \"Smith\"",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "smith"
+ },
+ {
+  "name": "Remo Meadows (landmine)",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "barra"
+ },
+ {
+  "name": "Remo alto KTB",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Remo alto unilateral KTB",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "kettlebell"
+ },
+ {
+  "name": "Remo alto unilateral mancuerna",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Remo abierto 1 brazo polea 3 pts",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo abierto 1 brazo polea",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "polea"
+ },
+ {
+  "name": "Remo TRX abierto",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "otro"
+ },
+ {
+  "name": "Rack chins",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "peso_corporal"
+ },
+ {
+  "name": "Encogimiento de hombro mancuerna",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Encogimiento de hombro \"Smith\"",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "smith"
+ },
+ {
+  "name": "Encogimiento de hombro barra",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "barra"
+ },
+ {
+  "name": "Encogimiento de hombro mancuerna en banco",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Kelso shrugs máquina",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "maquina"
+ },
+ {
+  "name": "Kelso shrugs de pie polea",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "polea"
+ },
+ {
+  "name": "Kelso shrugs mancuernas de pie",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "mancuerna"
+ },
+ {
+  "name": "Kelso shrugs mancuernas banco",
+  "grupo": "Trapecios",
+  "muscle": "trapecios",
+  "equipment": "mancuerna"
+ }
+]

@@ -20,6 +20,8 @@ export type BlockVideo = {
   id: string;
   block_id: string;
   position: number;
+  /** Optional sets (0037): what the weekly-volume check counts. */
+  sets: number | null;
   exercise: Exercise;
 };
 
@@ -67,7 +69,7 @@ export async function loadBlocks(supabase: Supabase, routineId: string): Promise
   if (!list.length) return { blocks: [], videos: [] };
   const { data: videos } = await supabase
     .from("client_routine_block_videos")
-    .select(`id, block_id, position, exercise:exercises(${BUILDER_COLUMNS})`)
+    .select(`id, block_id, position, sets, exercise:exercises(${BUILDER_COLUMNS})`)
     .in(
       "block_id",
       list.map((b) => b.id),
