@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 
 import { DeskPageHeader } from "@/components/desk/page-header";
 import { BlockRoutineEditor } from "@/components/routines/block-routine-editor";
-import { RoutineBuilder } from "@/components/routines/routine-builder";
 import { blockNameSuggestions, loadBlocks } from "@/lib/routines/blocks";
 import { builderLibrary, loadRoutine } from "@/lib/routines/server";
 import { requireStaff } from "@/lib/staff/context";
@@ -24,14 +23,13 @@ export default async function EditarRutinaPage({ params }: { params: Promise<{ i
   const library = await builderLibrary(supabase, staff.id);
   const back = `/escritorio/clientes/${id}?tab=rutina`;
 
-  if (routine.structure === "bloques") {
     const [{ blocks, videos }, suggestions] = await Promise.all([loadBlocks(supabase, rid), blockNameSuggestions(supabase)]);
     return (
       <>
         <Link href={back} className="mb-3 inline-block text-sm text-muted hover:text-ink">
           ← {client?.full_name ?? "Cliente"}
         </Link>
-        <DeskPageHeader title="Rutina por bloques" description="Los cambios se ven de inmediato en el portal del cliente." />
+        <DeskPageHeader title="Editar rutina" description="Los cambios se ven de inmediato en el portal del cliente." />
         <BlockRoutineEditor
           routineId={rid}
           forClient
@@ -44,28 +42,4 @@ export default async function EditarRutinaPage({ params }: { params: Promise<{ i
         />
       </>
     );
-  }
-
-  return (
-    <>
-      <Link href={back} className="mb-3 inline-block text-sm text-muted hover:text-ink">
-        ← {client?.full_name ?? "Cliente"}
-      </Link>
-      <DeskPageHeader title="Editar rutina" description="Los cambios se ven de inmediato en el portal del cliente." />
-      <RoutineBuilder
-        mode="client"
-        routineId={rid}
-        clientId={id}
-        initial={{
-          name: routine.name,
-          notes: routine.notes ?? "",
-          valid_from: routine.valid_from ?? "",
-          valid_weeks: routine.valid_weeks ?? 4,
-          days: routine.days,
-        }}
-        {...library}
-        doneHref={back}
-      />
-    </>
-  );
 }

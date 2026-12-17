@@ -43,9 +43,8 @@ async function rpc(fn: string, args: Record<string, unknown>): Promise<BlockResu
 // --- Starting a routine ------------------------------------------------------------------------
 
 /**
- * The client file's "Nueva rutina" form. Every new routine is by blocks: blank,
- * or a copy of a block template / one of the client's block routines. (Routines
- * by exercises made before 0036 are still shown and edited, never created.)
+ * The client file's "Nueva rutina" form: blank, or a copy of a template or of
+ * one of the client's routines. Every routine is by blocks (0038).
  */
 export async function startClientRoutineAction(clientId: string, form: FormData) {
   const auth = await staffForAction("routines.write");
@@ -55,13 +54,10 @@ export async function startClientRoutineAction(clientId: string, form: FormData)
   const supabase = await createClient();
 
   if (UUID_RE.test(desde)) {
-    const { data: source } = await supabase.from("client_routines").select("structure").eq("id", desde).maybeSingle();
-    if (source?.structure === "bloques") {
-      const { data: id, error } = await supabase.rpc("routine_blocks_copy", { p_source_id: desde, p_client_id: clientId });
-      if (error || !id) redirect(`${base}?tab=rutina&error=copia`);
-      refresh();
-      redirect(`${base}/rutina/${id}`);
-    }
+    const { data: id, error } = await supabase.rpc("routine_blocks_copy", { p_source_id: desde, p_client_id: clientId });
+    if (error || !id) redirect(`${base}?tab=rutina&error=copia`);
+    refresh();
+    redirect(`${base}/rutina/${id}`);
   }
 
   const { data: client } = await supabase.from("clients").select("full_name").eq("id", clientId).maybeSingle();

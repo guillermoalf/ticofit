@@ -86,7 +86,7 @@ export default async function EjerciciosPage({ searchParams }: { searchParams: P
   async function Templates({ sedeIds }: { sedeIds: string[] }) {
     const { data, error } = await supabase
       .from("client_routines")
-      .select("id, name, updated_at, structure, days:client_routine_days(id), blocks:client_routine_blocks(id)")
+      .select("id, name, updated_at, blocks:client_routine_blocks(id)")
       .is("client_id", null)
       .in("sede_id", sedeIds)
       .order("name");
@@ -108,9 +108,7 @@ export default async function EjerciciosPage({ searchParams }: { searchParams: P
             >
               <span className="font-semibold">{t.name}</span>
               <span className="text-sm text-muted">
-                {t.structure === "bloques"
-                  ? `Por bloques · ${t.blocks.length} ${t.blocks.length === 1 ? "bloque" : "bloques"}`
-                  : `${t.days.length} ${t.days.length === 1 ? "día" : "días"}`}{" "}
+                {t.blocks.length} {t.blocks.length === 1 ? "bloque" : "bloques"}{" "}
                 · editada {formatMoment(t.updated_at)}
               </span>
             </Link>

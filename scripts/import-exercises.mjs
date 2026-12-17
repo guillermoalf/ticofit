@@ -111,12 +111,10 @@ async function main() {
   const mode = process.argv[2] ?? "--dry-run";
 
   if (mode === "--remove") {
-    const { data: used, error: usedErr } = await admin.from("client_routine_items").select("exercise_id");
-    if (usedErr) throw new Error(usedErr.message);
-    // Exercises pinned to blocks (0036) are kept too: their FK refuses the delete.
+    // Exercises pinned to a routine's blocks are kept: their FK refuses the delete.
     const { data: pinned, error: pinnedErr } = await admin.from("client_routine_block_videos").select("exercise_id");
     if (pinnedErr) throw new Error(pinnedErr.message);
-    const keep = new Set([...used, ...pinned].map((u) => u.exercise_id));
+    const keep = new Set(pinned.map((u) => u.exercise_id));
     const { data: rows, error } = await admin.from("exercises").select("id").like("slug", `${SLUG_PREFIX}%`);
     if (error) throw new Error(error.message);
     const ids = rows.map((r) => r.id).filter((id) => !keep.has(id));

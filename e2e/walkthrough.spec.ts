@@ -87,21 +87,32 @@ test.describe.serial("sistema interno", () => {
   });
 
   test("expediente: armar y asignar una rutina de 2 días", async () => {
-    await desk.goto(`/escritorio/clientes/${a.clientId}/rutina/nueva?desde=`);
+    await desk.goto(`/escritorio/clientes/${a.clientId}?tab=rutina`);
+    await desk.getByRole("button", { name: "Crear", exact: true }).click();
+    await desk.waitForURL(/\/rutina\/[0-9a-f-]{36}$/);
     await desk.getByLabel("Nombre de la rutina").fill("DEMO E2E Rutina");
-    const addExercise = async (dayIndex: number, query: string) => {
-      await desk.getByRole("button", { name: "+ Agregar ejercicio" }).nth(dayIndex).click();
-      const dialog = desk.getByRole("dialog");
-      await dialog.getByRole("searchbox", { name: "Buscar ejercicio" }).fill(query);
-      await dialog.getByRole("button", { name: "Agregar" }).first().click();
-      await dialog.getByRole("button", { name: "Listo" }).click();
-    };
-    await addExercise(0, "Bench press");
-    await desk.getByRole("button", { name: "+ Agregar día" }).click();
-    await addExercise(1, "Curl Femoral");
-    await desk.getByRole("button", { name: "Asignar rutina" }).click();
-    await desk.waitForURL(/tab=rutina/);
-    await expect(desk.getByText("DEMO E2E Rutina").first()).toBeVisible();
+    await desk.getByRole("button", { name: "Guardar datos" }).click();
+    await expect(desk.getByText("Guardado.")).toBeVisible();
+    for (const day of ["Día 1", "Día 2"]) {
+      await desk.getByRole("button", { name: "Agregar día" }).click();
+      const section = desk.locator("section").filter({ has: desk.getByRole("heading", { name: day, exact: true }) });
+      await section.getByRole("button", { name: "Agregar bloque" }).click();
+      await desk.getByRole("menuitem", { name: "Principal" }).click();
+      await expect(section.getByRole("heading", { name: "Principal", exact: true })).toBeVisible();
+    }
+    await desk.getByRole("button", { name: "Agregar video" }).first().click();
+    const dialog = desk.getByRole("dialog");
+    await dialog.getByRole("searchbox", { name: "Buscar ejercicio" }).fill("Bench press");
+    await dialog
+      .getByRole("listitem")
+      .filter({ has: desk.getByText("Bench press (Barra)", { exact: true }) })
+      .getByRole("button", { name: "Agregar" })
+      .click();
+    await expect(desk.getByText(/agregado al bloque/)).toBeVisible();
+    await dialog.getByRole("button", { name: "Listo" }).click();
+    await desk.goto(`/escritorio/clientes/${a.clientId}?tab=rutina`);
+    await expect(desk.getByRole("heading", { name: "DEMO E2E Rutina" })).toBeVisible();
+    await expect(desk.getByText(/^2 días/)).toBeVisible();
   });
 
   test("membresía: pago en efectivo", async () => {
