@@ -43,15 +43,14 @@ async function rpc(fn: string, args: Record<string, unknown>): Promise<BlockResu
 // --- Starting a routine ------------------------------------------------------------------------
 
 /**
- * The client file's "Nueva rutina" form. A source routine decides the structure
- * (a block template is copied straight to the client); a blank start uses the
- * structure picked in the form.
+ * The client file's "Nueva rutina" form. Every new routine is by blocks: blank,
+ * or a copy of a block template / one of the client's block routines. (Routines
+ * by exercises made before 0036 are still shown and edited, never created.)
  */
 export async function startClientRoutineAction(clientId: string, form: FormData) {
   const auth = await staffForAction("routines.write");
   if (!auth.staff || !UUID_RE.test(clientId)) redirect(`/escritorio/clientes/${clientId}?tab=rutina`);
   const desde = String(form.get("desde") ?? "");
-  const estructura = String(form.get("estructura") ?? "ejercicios");
   const base = `/escritorio/clientes/${clientId}`;
   const supabase = await createClient();
 
@@ -63,22 +62,18 @@ export async function startClientRoutineAction(clientId: string, form: FormData)
       refresh();
       redirect(`${base}/rutina/${id}`);
     }
-    redirect(`${base}/rutina/nueva?desde=${desde}`);
   }
 
-  if (estructura === "bloques") {
-    const { data: client } = await supabase.from("clients").select("full_name").eq("id", clientId).maybeSingle();
-    const { data: id, error } = await supabase.rpc("routine_blocks_create", {
-      p_data: { client_id: clientId, name: `Rutina de ${client?.full_name?.split(" ")[0] ?? "cliente"}` },
-    });
-    if (error || !id) redirect(`${base}?tab=rutina&error=crear`);
-    refresh();
-    redirect(`${base}/rutina/${id}`);
-  }
-  redirect(`${base}/rutina/nueva?desde=`);
+  const { data: client } = await supabase.from("clients").select("full_name").eq("id", clientId).maybeSingle();
+  const { data: id, error } = await supabase.rpc("routine_blocks_create", {
+    p_data: { client_id: clientId, name: `Rutina de ${client?.full_name?.split(" ")[0] ?? "cliente"}` },
+  });
+  if (error || !id) redirect(`${base}?tab=rutina&error=crear`);
+  refresh();
+  redirect(`${base}/rutina/${id}`);
 }
 
-/** "Nueva plantilla" → "Por bloques": a named, empty block template. */
+/** "Nueva plantilla": a named, empty block template. */
 export async function createBlockTemplateAction(form: FormData): Promise<BlockResult> {
   const auth = await staffForAction("routines.write");
   if (!auth.staff) return { ok: false, error: auth.error };

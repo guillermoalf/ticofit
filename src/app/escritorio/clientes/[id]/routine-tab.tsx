@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 
 import { OwnerDelete } from "@/components/desk/owner-delete";
 import { BlockRoutineView } from "@/components/routines/block-routine-view";
@@ -37,48 +38,43 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
   const canDelete = can(staff, "data.delete");
   const base = `/escritorio/clientes/${client.id}/rutina`;
 
+  const blockSources = [
+    ...(current?.structure === "bloques" ? [{ id: current.id, label: `Copiar la actual: ${current.name}` }] : []),
+    ...((templates ?? []) as { id: string; name: string; structure: string }[])
+      .filter((t) => t.structure === "bloques")
+      .map((t) => ({ id: t.id, label: `Plantilla: ${t.name}` })),
+  ];
+
+  // One line: where the new routine starts from, and create. It becomes the
+  // current one; the previous stays in the history below.
   const startNew = canWrite && (
-    <form action={startClientRoutineAction.bind(null, client.id)} className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="sr-only" htmlFor="desde">
-          Empezar desde
-        </label>
-        <select id="desde" name="desde" defaultValue="" className="rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-[16px] text-ink">
-          <option value="">En blanco</option>
-          {current && <option value={current.id}>Copiar la actual: {current.name}</option>}
-          {(templates ?? []).map((t) => (
-            <option key={t.id} value={t.id}>
-              Plantilla{t.structure === "bloques" ? " por bloques" : ""}: {t.name}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className="cursor-pointer rounded-full bg-verde-profundo px-5 py-2.5 text-sm font-semibold text-crema-claro">
-          Crear rutina
-        </button>
-      </div>
-      <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
-        <legend className="sr-only">Estructura de la rutina en blanco</legend>
-        <span className="text-sm text-muted">En blanco:</span>
-        <label className="inline-flex cursor-pointer items-center gap-2">
-          <input type="radio" name="estructura" value="ejercicios" defaultChecked className="size-4 accent-[var(--tf-verde-profundo)]" />
-          Por ejercicios
-        </label>
-        <label className="inline-flex cursor-pointer items-center gap-2">
-          <input type="radio" name="estructura" value="bloques" className="size-4 accent-[var(--tf-verde-profundo)]" />
-          Por bloques
-        </label>
-        <span className="text-sm text-muted">Al copiar, se usa la estructura de la rutina o plantilla.</span>
-      </fieldset>
+    <form
+      action={startClientRoutineAction.bind(null, client.id)}
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-surface px-4 py-3"
+    >
+      <label htmlFor="desde" className="text-[15px] font-semibold">
+        Nueva rutina
+      </label>
+      <select id="desde" name="desde" defaultValue="" className="min-w-0 flex-1 rounded-xl border border-border-strong bg-surface px-3 py-2 text-[16px] text-ink sm:max-w-xs">
+        <option value="">En blanco</option>
+        {blockSources.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <button type="submit" className="cursor-pointer rounded-full bg-verde-profundo px-5 py-2 text-sm font-semibold text-crema-claro">
+        Crear
+      </button>
+      {current && <span className="basis-full text-sm text-muted">Pasa a ser la rutina actual; la de ahora queda en el historial.</span>}
     </form>
   );
 
   if (!current) {
     return (
       <div className="max-w-4xl space-y-4">
-        <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
-          Todavía no tiene rutina asignada.
-        </p>
         {startNew}
+        <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-8 text-center text-muted">Sin rutina todavía.</p>
       </div>
     );
   }
@@ -88,20 +84,33 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
     isBlocks ? Promise.resolve(new Map()) : routineExercises(supabase, current),
     isBlocks ? loadBlocks(supabase, current.id) : Promise.resolve(null),
   ]);
+  const dayCount = blockData ? new Set(blockData.blocks.map((b) => b.day_label)).size : current.days.length;
+  const volume = weeklyVolume(
+    blockData
+      ? blockData.videos.map((v) => ({ exercise: v.exercise, sets: v.sets }))
+      : current.days.flatMap((d) => d.items.map((i) => ({ exercise: exercises.get(i.exercise_id), sets: i.sets }))),
+  );
+
   return (
-    <div className="max-w-4xl space-y-8">
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+    <div className="max-w-4xl space-y-5">
+      {startNew}
+
+      <details open className="group rounded-2xl border border-border bg-surface">
+        <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold tracking-[1.2px] text-muted uppercase">Rutina actual</p>
             <h2 className="text-2xl font-semibold">{current.name}</h2>
             <p className="text-sm text-muted">
-              Asignada {current.assigned_at && formatMoment(current.assigned_at)}
+              {dayCount} {dayCount === 1 ? "día" : "días"}
+              {current.assigned_at && ` · asignada ${formatMoment(current.assigned_at)}`}
               {current.assigned_by_staff && names[current.assigned_by_staff] && ` por ${names[current.assigned_by_staff]}`}
-              {isBlocks ? " · por bloques" : ` · ${current.days.length} días`}
             </p>
             <ValidityNote routine={current} today={todayCR()} audience="staff" />
           </div>
-          <div className="flex flex-wrap gap-2">
+          <ChevronDown size={22} aria-hidden="true" className="mt-1 shrink-0 text-muted transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="space-y-4 border-t border-border px-5 py-4">
+          <div className="flex flex-wrap items-center gap-2">
             {canWrite && (
               <Link href={`${base}/${current.id}`} className={pill}>
                 Editar
@@ -110,60 +119,52 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
             <Link href={`/imprimir/rutina/${current.id}`} className={pill}>
               Imprimir o PDF
             </Link>
+            {canDelete && (
+              <OwnerDelete
+                key={current.id}
+                kind="routine"
+                id={current.id}
+                label="Borrar"
+                question={past.length ? "¿Borrar esta rutina? La anterior vuelve a ser la actual." : "¿Borrar esta rutina?"}
+                done="Rutina borrada."
+                className="ml-auto"
+              />
+            )}
           </div>
-          {canDelete && (
-            <OwnerDelete
-              key={current.id}
-              kind="routine"
-              id={current.id}
-              label="Borrar esta rutina"
-              question={past.length ? "¿Borrar esta rutina? La anterior vuelve a ser la actual." : "¿Borrar esta rutina?"}
-              done="Rutina borrada."
-              className="basis-full"
-            />
+          <VolumePanel {...volume} />
+          {blockData ? (
+            <BlockRoutineView {...blockData} notes={current.notes} startClosed />
+          ) : (
+            <RoutineView routine={current} exercises={exercises} />
           )}
         </div>
-        {blockData ? <BlockRoutineView {...blockData} notes={current.notes} /> : <RoutineView routine={current} exercises={exercises} />}
-        <VolumePanel
-          {...weeklyVolume(
-            blockData
-              ? blockData.videos.map((v) => ({ exercise: v.exercise, sets: v.sets }))
-              : current.days.flatMap((d) => d.items.map((i) => ({ exercise: exercises.get(i.exercise_id), sets: i.sets }))),
-          )}
-        />
-      </section>
-
-      {startNew && (
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">Asignar otra rutina</h2>
-          <p className="mb-3 text-[15px] text-muted">La nueva reemplaza a la actual en el portal del cliente. La actual queda en el historial.</p>
-          {startNew}
-        </section>
-      )}
+      </details>
 
       {!!past.length && (
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">Rutinas anteriores</h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+        <details className="group rounded-2xl border border-border bg-surface">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+            <h2 className="text-lg font-semibold">
+              Rutinas anteriores <span className="font-normal text-muted">({past.length})</span>
+            </h2>
+            <ChevronDown size={20} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+          </summary>
+          <ul className="divide-y divide-border border-t border-border">
             {past.map((r) => (
               <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3">
                 <span className="font-semibold">{r.name}</span>
-                <span className="flex flex-wrap gap-x-4 text-sm text-muted">
+                <span className="flex flex-wrap items-baseline gap-x-4 text-sm text-muted">
                   {r.assigned_at && formatMoment(r.assigned_at)}
                   {r.assigned_by_staff && names[r.assigned_by_staff] && ` · ${names[r.assigned_by_staff]}`}
-                  {canWrite && (
-                    r.structure === "bloques" ? (
-                      <form action={startClientRoutineAction.bind(null, client.id)} className="inline">
-                        <input type="hidden" name="desde" value={r.id} />
-                        <button type="submit" className="cursor-pointer font-semibold text-ink underline underline-offset-2">
-                          Usar como base
-                        </button>
-                      </form>
-                    ) : (
-                      <Link href={`${base}/nueva?desde=${r.id}`} className="font-semibold text-ink underline underline-offset-2">
+                  <Link href={`/imprimir/rutina/${r.id}`} className="font-semibold text-ink underline underline-offset-2">
+                    Ver
+                  </Link>
+                  {canWrite && r.structure === "bloques" && (
+                    <form action={startClientRoutineAction.bind(null, client.id)} className="inline">
+                      <input type="hidden" name="desde" value={r.id} />
+                      <button type="submit" className="cursor-pointer font-semibold text-ink underline underline-offset-2">
                         Usar como base
-                      </Link>
-                    )
+                      </button>
+                    </form>
                   )}
                   {canDelete && (
                     <OwnerDelete kind="routine" id={r.id} label="Borrar" question={`¿Borrar «${r.name}»?`} done="Rutina borrada." />
@@ -172,7 +173,7 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       )}
     </div>
   );
