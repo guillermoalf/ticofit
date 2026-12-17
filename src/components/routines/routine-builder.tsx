@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { FavoriteButton, useLibraryFilter } from "@/app/escritorio/ejercicios/library-browser";
+import { VolumePanel } from "@/components/routines/volume-panel";
+import { weeklyVolume } from "@/lib/routines/volume";
 import { saveRoutineAction } from "@/app/escritorio/ejercicios/actions";
 import { describeExercise, type Exercise, type RoutineDay } from "@/lib/routines/library";
 import { cn } from "@/lib/utils";
@@ -81,6 +83,10 @@ export function RoutineBuilder({ mode, routineId, clientId, sedeId, initial, exe
   useEffect(() => setReady(true), []);
 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
+  // The Excel's weekly check, live while the routine is built.
+  const volume = weeklyVolume(
+    days.flatMap((d) => d.items.map((i) => ({ exercise: byId.get(i.exercise_id), sets: Number(i.sets) || null }))),
+  );
   const minDays = mode === "client" ? 2 : 1;
 
   const updateDay = (k: string, fn: (d: DayDraft) => DayDraft) => setDays((ds) => ds.map((d) => (d.key === k ? fn(d) : d)));
@@ -265,6 +271,8 @@ export function RoutineBuilder({ mode, routineId, clientId, sedeId, initial, exe
           </li>
         ))}
       </ol>
+
+      <VolumePanel {...volume} />
 
       <div className="flex flex-wrap items-center gap-3">
         <button

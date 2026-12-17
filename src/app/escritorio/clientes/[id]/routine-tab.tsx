@@ -3,7 +3,9 @@ import Link from "next/link";
 import { OwnerDelete } from "@/components/desk/owner-delete";
 import { BlockRoutineView } from "@/components/routines/block-routine-view";
 import { RoutineView, ValidityNote } from "@/components/routines/routine-view";
+import { VolumePanel } from "@/components/routines/volume-panel";
 import { loadBlocks } from "@/lib/routines/blocks";
+import { weeklyVolume } from "@/lib/routines/volume";
 import { startClientRoutineAction } from "../../ejercicios/bloques-actions";
 import { formatMoment, todayCR } from "@/lib/clients/body";
 import type { Client } from "@/lib/clients/types";
@@ -122,6 +124,13 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
           )}
         </div>
         {blockData ? <BlockRoutineView {...blockData} notes={current.notes} /> : <RoutineView routine={current} exercises={exercises} />}
+        <VolumePanel
+          {...weeklyVolume(
+            blockData
+              ? blockData.videos.map((v) => ({ exercise: v.exercise, sets: v.sets }))
+              : current.days.flatMap((d) => d.items.map((i) => ({ exercise: exercises.get(i.exercise_id), sets: i.sets }))),
+          )}
+        />
       </section>
 
       {startNew && (

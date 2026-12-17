@@ -14,6 +14,7 @@ import {
   renameDayAction,
   reorderBlocksAction,
   saveBlockRoutineMetaAction,
+  setVideoSetsAction,
   updateBlockTextAction,
 } from "@/app/escritorio/ejercicios/bloques-actions";
 import type { Block, BlockVideo } from "@/lib/routines/blocks";
@@ -61,6 +62,7 @@ export function BlockRoutineEditor({
     renameDay: (oldLabel, newLabel) => renameDayAction(routineId, oldLabel, newLabel),
     attachVideo: attachVideoAction,
     detachVideo: detachVideoAction,
+    setVideoSets: setVideoSetsAction,
   };
 
   return (

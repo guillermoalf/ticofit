@@ -19,6 +19,7 @@ function blockError(message: string | undefined): string {
   if (message?.includes("NAME_REQUIRED")) return "Poné un nombre de 2 a 80 letras.";
   if (message?.includes("DAY_REQUIRED")) return "El día necesita un nombre.";
   if (message?.includes("VIDEO_ALREADY_THERE")) return "Ese ejercicio ya está en el bloque.";
+  if (message?.includes("SETS_OUT_OF_RANGE")) return "Las series van de 1 a 30.";
   if (message?.includes("EXERCISE_NOT_AVAILABLE")) return "Ese ejercicio ya no está en la biblioteca.";
   if (message?.includes("NOT_ALLOWED")) return "Tu rol no permite hacer esto.";
   return "No se pudo guardar. Intentá de nuevo.";
@@ -130,4 +131,8 @@ export async function attachVideoAction(blockId: string, exerciseId: string): Pr
 
 export async function detachVideoAction(videoId: string): Promise<BlockResult> {
   return rpc("routine_block_video_remove", { p_video_id: videoId });
+}
+
+export async function setVideoSetsAction(videoId: string, sets: number | null): Promise<BlockResult> {
+  return rpc("routine_block_video_sets", { p_video_id: videoId, p_sets: sets });
 }

@@ -241,6 +241,12 @@ test.describe.serial("sistema interno", () => {
     await expect(desk.getByText(/agregado al bloque/)).toBeVisible();
     await dialog.getByRole("button", { name: "Listo" }).click();
     await expect(desk.getByRole("button", { name: /Quitar .* del bloque/ })).toHaveCount(1);
+    // Sets on the pinned exercise feed the Excel's weekly volume check.
+    const sets = desk.getByLabel("Series de Bench press (Barra)");
+    await sets.fill("4");
+    await sets.blur();
+    const volume = desk.getByRole("region", { name: "Volumen semanal por músculo" });
+    await expect(volume.getByRole("listitem").filter({ hasText: "Pectoral" })).toContainText("4 · ▼ Subóptimo");
     await desk.reload();
     await expect(desk.getByLabel("Contenido del bloque Calentamiento")).toHaveValue("DEMO 3 rondas: 10 sentadillas / 30 s plancha");
 
