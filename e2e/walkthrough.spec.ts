@@ -88,7 +88,7 @@ test.describe.serial("sistema interno", () => {
 
   test("expediente: armar y asignar una rutina de 2 días", async () => {
     await desk.goto(`/escritorio/clientes/${a.clientId}?tab=rutina`);
-    await desk.getByRole("button", { name: "Crear", exact: true }).click();
+    await desk.getByRole("button", { name: "Nueva rutina" }).click();
     await desk.waitForURL(/\/rutina\/[0-9a-f-]{36}$/);
     await desk.getByLabel("Nombre de la rutina").fill("DEMO E2E Rutina");
     await desk.getByRole("button", { name: "Guardar datos" }).click();
@@ -120,7 +120,7 @@ test.describe.serial("sistema interno", () => {
     const assign = desk.getByRole("button", { name: "Asignar plan" });
     if (await assign.isVisible()) await assign.click();
     await desk.getByRole("button", { name: "Registrar pago" }).click();
-    await expect(desk.getByRole("heading", { name: "Pagos" }).locator("..")).toContainText("40.000");
+    await expect(desk.getByRole("heading", { name: "Pagos", exact: true }).locator("..")).toContainText("40.000");
   });
 
   test("cliente nuevo con patologías y lesiones; rutina desde Ejercicios", async () => {
@@ -143,7 +143,7 @@ test.describe.serial("sistema interno", () => {
     await desk.getByLabel("Buscar cliente").fill("DEMO E2E Nuevo");
     await desk.getByRole("link", { name: /DEMO E2E Nuevo/ }).click();
     await desk.waitForURL(/tab=rutina/);
-    await expect(desk.getByLabel("Nueva rutina")).toBeVisible();
+    await expect(desk.getByRole("button", { name: "Nueva rutina" })).toBeVisible();
   });
 
   test("salones: clase de un solo cupo y lo ocupa otro cliente", async () => {
@@ -224,7 +224,7 @@ test.describe.serial("sistema interno", () => {
 
   test("rutina por bloques: el escritorio la arma y el cliente la ve", async () => {
     await desk.goto(`/escritorio/clientes/${a.clientId}?tab=rutina`);
-    await desk.getByRole("button", { name: "Crear", exact: true }).click();
+    await desk.getByRole("button", { name: "Nueva rutina" }).click();
     await desk.waitForURL(/\/rutina\/[0-9a-f-]{36}$/);
     await desk.getByLabel("Nombre de la rutina").fill("DEMO E2E Bloques");
     await desk.getByRole("button", { name: "Guardar datos" }).click();
