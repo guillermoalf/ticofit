@@ -63,7 +63,6 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
       <button type="submit" className="cursor-pointer rounded-full bg-verde-profundo px-5 py-2 text-sm font-semibold text-crema-claro">
         Crear
       </button>
-      {current && <span className="basis-full text-sm text-muted">Pasa a ser la rutina actual; la de ahora queda en el historial.</span>}
     </form>
   );
 
