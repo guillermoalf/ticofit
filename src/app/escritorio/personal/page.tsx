@@ -44,7 +44,7 @@ export default async function PersonalPage() {
     <>
       <DeskPageHeader
         title="Personal"
-        description="Cada persona entra con su nombre y un PIN de 4 números. El rol decide qué puede hacer."
+        info="Cada persona entra con su nombre y un PIN de 4 números. El rol decide qué puede hacer."
         action={
           can(me, "data.delete") && (
             <Link

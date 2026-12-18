@@ -13,6 +13,22 @@
 
 ---
 
+# ⚠️ UI — MINIMAL, NO HELPER TEXT (Guillermo, 2026-12-17)
+
+Every screen must be as simple and minimal as possible, so anyone understands it at a glance.
+
+1. **No helper text.** No explanatory paragraphs, subtitles that explain a page, hints under
+   fields or buttons ("se guarda solo al salir del campo", "pasa a ser la actual…"), legends.
+   Labels, titles, buttons and real data only.
+2. **If an explanation is truly needed**, it goes in an `InfoTip` (ⓘ icon, shows on hover and
+   focus — `src/components/ui/info-tip.tsx`), never as visible text.
+3. **One way to do a thing.** No option pickers for what has an obvious default
+   (e.g. a new routine always starts blank).
+4. Empty states are a few words ("Sin bloques todavía."), never instructions.
+5. Errors and confirmations stay visible (toasts, alerts): they are not helper text.
+
+---
+
 # ⚠️ HOW TO REPLY — READ FIRST, NO EXCEPTIONS
 
 The user does not read long replies. Every token spent on text they won't read is wasted.

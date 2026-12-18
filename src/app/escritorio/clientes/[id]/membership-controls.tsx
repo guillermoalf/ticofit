@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { formatCRC, type Overview, type Plan } from "@/lib/billing/types";
 import { assignPlanAction, reactivateAction, recordCashAction } from "../../pagos-actions";
+import { InfoTip } from "@/components/ui/info-tip";
 
 // Never `text-base`: in this theme it is a colour (--color-base).
 const CONTROL =
@@ -143,8 +144,9 @@ export function MembershipControls({
           }}
           className="space-y-3 rounded-2xl border border-border bg-surface p-4 md:col-span-2"
         >
-          <h3 className="font-semibold">Reactivar mientras paga</h3>
-          <p className="text-sm text-muted">Le devuelve el acceso por los días de gracia. Queda registrado quién lo hizo.</p>
+          <h3 className="font-semibold">
+            Reactivar mientras paga <InfoTip text="Le devuelve el acceso por los días de gracia. Queda registrado quién lo hizo." />
+          </h3>
           <div>
             <label htmlFor={`${id}-note`} className="mb-1.5 block text-sm text-muted">
               Nota (opcional)

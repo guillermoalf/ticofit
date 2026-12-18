@@ -111,7 +111,7 @@ export function BlockRoutineEditor({
         )}
         <div className="sm:col-span-2">
           <label htmlFor={`${id}-o`} className="mb-1.5 block text-sm text-muted">
-            Notas para el cliente (opcional)
+            Notas para el cliente
           </label>
           <textarea id={`${id}-o`} value={meta.notes} onChange={(e) => setMeta({ ...meta, notes: e.target.value })} rows={2} maxLength={2000} className={FIELD} />
         </div>
@@ -122,7 +122,6 @@ export function BlockRoutineEditor({
           <Link href={doneHref} className="text-sm font-semibold underline underline-offset-2">
             Listo
           </Link>
-          <span className="text-sm text-muted">El texto de cada bloque se guarda solo al salir del campo.</span>
         </div>
       </form>
 

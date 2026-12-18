@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ClassForm } from "../../class-form";
 import { CancelClass, Roster, type RosterRow } from "../../roster";
 import { scheduleOptions } from "../../staff-data";
+import { InfoTip } from "@/components/ui/info-tip";
 
 export const dynamic = "force-dynamic";
 
@@ -126,8 +127,9 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
 
       {canSchedule && options && (
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Cambiar esta clase</h2>
-          <p className="text-sm text-muted">Cambia solo esta fecha. Para cambiar todas las semanas, usá el horario semanal.</p>
+          <h2 className="text-lg font-semibold">
+            Cambiar esta clase <InfoTip text="Cambia solo esta fecha. Para todas las semanas, usá el horario semanal." />
+          </h2>
           <div className="rounded-2xl border border-border bg-surface p-4">
             <ClassForm
               classId={c.id}

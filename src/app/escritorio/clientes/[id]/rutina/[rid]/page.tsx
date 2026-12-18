@@ -29,7 +29,7 @@ export default async function EditarRutinaPage({ params }: { params: Promise<{ i
         <Link href={back} className="mb-3 inline-block text-sm text-muted hover:text-ink">
           ← {client?.full_name ?? "Cliente"}
         </Link>
-        <DeskPageHeader title="Editar rutina" description="Los cambios se ven de inmediato en el portal del cliente." />
+        <DeskPageHeader title="Editar rutina" />
         <BlockRoutineEditor
           routineId={rid}
           forClient

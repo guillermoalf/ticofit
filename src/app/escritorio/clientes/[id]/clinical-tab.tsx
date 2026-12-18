@@ -34,7 +34,7 @@ export async function ClinicalTab({ client, staff }: { client: Client; staff: St
   return (
     <div className="max-w-5xl">
       <p className="mb-4 text-sm text-muted">
-        Datos de salud, de uso restringido. {current ? `Última versión: ${byline(current)}.` : "Todavía sin llenar."}
+        {current ? `Última versión: ${byline(current)}.` : "Sin llenar."}
         {current && canDelete && (
           <>
             {" "}

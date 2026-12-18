@@ -38,7 +38,6 @@ export default async function ClockPage({ searchParams }: { searchParams: Promis
       <>
         <DeskPageHeader
           title="Reloj"
-          description="Tus marcas de las últimas dos semanas."
         />
         <ClockCard {...clock} />
         <p className="mb-4 text-[15px]">
@@ -98,7 +97,7 @@ export default async function ClockPage({ searchParams }: { searchParams: Promis
       {isToday && <AutoRefresh seconds={60} />}
       <DeskPageHeader
         title="Reloj"
-        description="Cada persona marca su entrada y su salida desde su sesión. Acá se revisan y se corrigen; cada corrección queda a nombre de quien la hizo."
+        info="Cada persona marca su entrada y su salida desde su sesión. Acá se revisan y se corrigen; cada corrección queda a nombre de quien la hizo."
       />
       <ClockCard {...clock} />
       <DayNav basePath="/escritorio/reloj" day={day} maxDay={todayCR()} />

@@ -34,7 +34,6 @@ export function BlockTemplateForm() {
           onChange={(e) => setName(e.target.value)}
           required
           maxLength={80}
-          placeholder="Ej. Funcional principiantes"
           className="w-full rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-[16px] text-ink outline-none focus:border-primary"
         />
       </div>

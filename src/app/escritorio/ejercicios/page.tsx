@@ -29,7 +29,6 @@ export default async function EjerciciosPage({ searchParams }: { searchParams: P
     <>
       <DeskPageHeader
         title="Ejercicios y rutinas"
-        description="Armá la rutina de un cliente, guardá plantillas para reusar y buscá en la biblioteca de ejercicios."
         action={
           <div className="flex flex-wrap gap-2">
             <Link href="/escritorio/ejercicios/rutina" className={button}>
@@ -94,7 +93,7 @@ export default async function EjerciciosPage({ searchParams }: { searchParams: P
     if (!data?.length) {
       return (
         <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
-          Todavía no hay plantillas. Una plantilla es una rutina base que después se copia y se ajusta para cada cliente.
+          Sin plantillas todavía.
         </p>
       );
     }

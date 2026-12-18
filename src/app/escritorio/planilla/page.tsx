@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { NewRun } from "./new-run";
 import { PersonRow, type Vacation } from "./people";
 import { RatesForm } from "./rates";
+import { InfoTip } from "@/components/ui/info-tip";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
     <>
       <DeskPageHeader
         title="Planilla"
-        description="Solo la ven quienes tienen permiso de planilla. Las horas salen del reloj y las clases del horario; el aguinaldo y las vacaciones se calculan solos y no se pagan automáticamente."
+        info="Solo la ven quienes tienen permiso de planilla. Las horas salen del reloj y las clases del horario; el aguinaldo y las vacaciones se calculan solos y no se pagan automáticamente."
       />
       <nav aria-label="Planilla" className="mb-6 flex flex-wrap gap-x-5 border-b border-border">
         {TABS.map((t) => (
@@ -144,7 +145,7 @@ async function People() {
   return (
     <>
       <p className="mb-4 text-[15px] text-muted">
-        Aguinaldo acumulado del {range}: lo ganado en planillas aprobadas o pagadas, entre 12. Se agregan personas desde Personal.
+        Aguinaldo del {range} <InfoTip text="Lo ganado en planillas aprobadas o pagadas, entre 12. Las personas se agregan desde Personal." />
       </p>
       <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
         {list.map((p) => {

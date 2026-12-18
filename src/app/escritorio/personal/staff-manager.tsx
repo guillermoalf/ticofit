@@ -194,7 +194,6 @@ function StaffForm({
           required
         />
       )}
-      <p className="text-sm text-muted">Dueño y Administrador ven salarios y hacen planillas; Coach no.</p>
       {row && (
         <label className="flex items-center gap-2 text-[15px]">
           <input
@@ -240,8 +239,7 @@ function PinForm({ row, onDone }: { row: StaffRow; onDone: () => void }) {
   return (
     <form onSubmit={submit} method="post" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-5">
       <p className="text-[15px] text-muted">
-        Nuevo PIN para <strong className="text-ink">{row.full_name}</strong>. También desbloquea a quien se quedó bloqueado por
-        intentos fallidos.
+        Nuevo PIN para <strong className="text-ink">{row.full_name}</strong>.
       </p>
       <TextField
         label="PIN de 4 números"

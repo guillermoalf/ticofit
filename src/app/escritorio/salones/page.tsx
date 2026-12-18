@@ -54,7 +54,7 @@ export default async function SalonesPage() {
   return (
     <>
       <AutoRefresh seconds={30} />
-      <DeskPageHeader title="Salones y clases" description="Tocá un salón para ver sus clases del día. La ocupación se actualiza sola." action={actions} />
+      <DeskPageHeader title="Salones y clases" action={actions} />
       {perSede.map(({ sede, occupancy, slots }) => {
         const rooms = ((salones ?? []) as Salon[]).filter((s) => s.sede_id === sede.id);
         const now = occupancy.reduce((n, o) => n + o.booked, 0);
@@ -62,8 +62,8 @@ export default async function SalonesPage() {
           <section key={sede.id} className="mb-10">
             {perSede.length > 1 && <h2 className="mb-1 text-lg font-semibold">{sede.name}</h2>}
             <p className="mb-4 text-[15px] text-muted">
-              Ahora: <span className="font-semibold text-ink tabular-nums">{now}</span> de {sede.building_capacity} personas en el edificio, según las reservas.
-              {sede.status !== "open" && " Esta sede todavía no recibe reservas de clientes."}
+              Ahora: <span className="font-semibold text-ink tabular-nums">{now}</span> de {sede.building_capacity} personas
+              {sede.status !== "open" && " · sin reservas de clientes todavía"}
             </p>
             {rooms.length ? (
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

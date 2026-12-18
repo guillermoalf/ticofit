@@ -20,6 +20,7 @@ import { MeasurementsTab } from "./measurements-tab";
 import { MembershipTab } from "./membership-tab";
 import { ReservationsTab } from "./reservations-tab";
 import { RoutineTab } from "./routine-tab";
+import { InfoTip } from "@/components/ui/info-tip";
 
 export const dynamic = "force-dynamic";
 
@@ -105,10 +106,10 @@ export default async function ClientPage({
         ))}
       {tab === "perfil" && can(staff, "data.delete") && (
         <section className="mt-12 max-w-3xl border-t border-border pt-6">
-          <h2 className="mb-2 text-lg font-semibold">Borrar cliente</h2>
-          <p className="mb-3 text-[15px] text-muted">
-            Borra el expediente completo: mediciones, historia clínica, rutinas, membresía, pagos, comprobantes, reservas y su acceso al portal.
-          </p>
+          <h2 className="mb-3 text-lg font-semibold">
+            Borrar cliente{" "}
+            <InfoTip text="Borra el expediente completo: mediciones, historia clínica, rutinas, membresía, pagos, comprobantes, reservas y su acceso al portal." />
+          </h2>
           <OwnerDelete
             kind="client"
             id={client.id}

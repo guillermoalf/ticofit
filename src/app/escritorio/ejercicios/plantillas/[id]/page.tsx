@@ -29,7 +29,6 @@ export default async function PlantillaPage({ params }: { params: Promise<{ id: 
       </Link>
       <DeskPageHeader
         title={template.name}
-        description={`Para usarla, abrí el expediente del cliente → Rutina → Nueva rutina y elegí esta plantilla.`}
         action={<DeleteTemplateButton id={id} name={template.name} />}
       />
         <BlockRoutineEditor
