@@ -295,6 +295,18 @@ test.describe.serial("sistema interno", () => {
     await expect(desk.getByRole("heading", { name: "AMRAP", exact: true })).toBeVisible();
   });
 
+  test("expediente: cambiar el correo de un cliente con acceso al portal", async () => {
+    const perfil = `/escritorio/clientes/${a.clientId}`;
+    for (const email of ["e2e-cliente-2@ticofit.test", a.clientEmail]) {
+      await desk.goto(perfil);
+      await desk.getByLabel("Correo").fill(email);
+      await desk.getByRole("button", { name: "Guardar perfil" }).click();
+      await expect(desk.getByText("Perfil guardado.")).toBeVisible();
+      await desk.goto(perfil);
+      await expect(desk.getByLabel("Correo")).toHaveValue(email);
+    }
+  });
+
   test("escritorio: aprobar el comprobante", async () => {
     await desk.goto("/escritorio/comprobantes");
     await expect(desk.getByText("DEMO E2E Cliente").first()).toBeVisible();
