@@ -21,19 +21,12 @@ export default async function LockPage() {
   if (await getStaff()) redirect("/escritorio");
 
   const supabase = await createClient();
-  const [{ data: list }, { data: sedes }, { data: deskSedes }] = await Promise.all([
-    supabase.rpc("desk_staff_list"),
-    supabase.from("sedes").select("id, name").order("sort_order"),
-    supabase.from("desk_sedes").select("sede_id").eq("desk_id", profile.id),
-  ]);
-  const here = new Set((deskSedes ?? []).map((d) => d.sede_id as string));
-  const deskSedeList = ((sedes ?? []) as { id: string; name: string }[]).filter((s) => here.has(s.id));
+  const { data: list } = await supabase.rpc("desk_staff_list");
 
   return (
     <div style={appCssVars()} className={`${displaySerif.variable} min-h-screen bg-base text-ink`}>
       <DeskLock
         deskName={profile.full_name ?? "Computadora"}
-        sedeNames={deskSedeList.map((s) => s.name)}
         staff={(list ?? []) as DeskLockStaff[]}
       />
     </div>

@@ -19,11 +19,9 @@ export type DeskLockStaff = { id: string; full_name: string; role_label: string;
  */
 export function DeskLock({
   deskName,
-  sedeNames,
   staff,
 }: {
   deskName: string;
-  sedeNames: string[];
   staff: DeskLockStaff[];
 }) {
   const router = useRouter();
@@ -31,9 +29,8 @@ export function DeskLock({
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col px-5 py-8 sm:py-12">
-      <header className="flex items-center justify-between gap-4">
-        <TicofitLogo className="h-9 w-auto text-verde-profundo" />
-        <p className="text-right text-sm text-muted">{sedeNames.join(" · ") || deskName}</p>
+      <header className="flex justify-center pt-4">
+        <TicofitLogo className="h-16 w-auto text-verde-profundo sm:h-20" />
       </header>
 
       <div className="flex flex-1 flex-col justify-center py-10">
@@ -53,8 +50,8 @@ export function DeskLock({
           />
         ) : (
           <>
-            <h1 className="font-tf-serif text-[40px] leading-tight sm:text-[52px]">¿Quién está trabajando?</h1>
-            <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <h1 className="sr-only">¿Quién está trabajando?</h1>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {staff.map((s) => (
                 <li key={s.id}>
                   <button
