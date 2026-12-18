@@ -468,7 +468,7 @@ function BlockCard({
         )}
       </div>
 
-      <div className="space-y-3 px-4 py-3">
+      <div className="@container space-y-3 px-4 py-3">
         <label htmlFor={textId} className="sr-only">
           Contenido del bloque {title}
         </label>
@@ -485,20 +485,20 @@ function BlockCard({
         {shown.length > 0 && (
           // A table without lines: name · series · reps · remove, aligned; two
           // columns where they fit.
-          <ul className="grid gap-x-8 gap-y-1.5 lg:grid-cols-2">
+          <ul className="grid gap-x-8 gap-y-3 @lg:gap-y-1.5 @4xl:grid-cols-2">
             {shown.map((v) => (
-              <li key={v.id} className="grid grid-cols-[minmax(0,1fr)_3.5rem_4.5rem_2rem] items-center gap-2">
+              <li key={v.id} className="grid grid-cols-[3.5rem_4.5rem_2rem] items-center gap-2 @lg:grid-cols-[minmax(0,1fr)_3.5rem_4.5rem_2rem]">
                 <button
                   type="button"
                   onClick={() => onWatch(v.exercise)}
-                  className="inline-flex min-w-0 cursor-pointer items-center gap-2 text-left text-[15px] hover:underline"
+                  className="col-span-full inline-flex min-w-0 cursor-pointer items-center gap-2 text-left text-[15px] hover:underline @lg:col-span-1"
                 >
                   {exerciseVideo(v.exercise) ? (
                     <Video size={15} aria-label="Con video" className="shrink-0 text-ink" />
                   ) : (
                     <VideoOff size={15} aria-label="Sin video" className="shrink-0 text-muted" />
                   )}
-                  <span className="truncate">{v.exercise.name}</span>
+                  <span className="@lg:truncate">{v.exercise.name}</span>
                 </button>
                 <DoseInput
                   label={`Series de ${v.exercise.name}`}
