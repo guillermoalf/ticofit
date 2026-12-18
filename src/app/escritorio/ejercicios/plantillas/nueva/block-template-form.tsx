@@ -38,7 +38,7 @@ export function BlockTemplateForm() {
         />
       </div>
       <button type="submit" disabled={pending} className="cursor-pointer rounded-full bg-verde-profundo px-5 py-2.5 text-sm font-semibold text-crema-claro disabled:opacity-60">
-        {pending ? "Creando…" : "Crear y armar bloques"}
+        {pending ? "Creando…" : "Crear plantilla"}
       </button>
     </form>
   );

@@ -6,7 +6,7 @@ import { appCssVars } from "@/config/brand";
 import { formatDate, todayCR } from "@/lib/clients/body";
 import { displaySerif } from "@/lib/fonts";
 import { requireProfile } from "@/lib/portal";
-import { groupBlocks, loadBlocks, type Block, type BlockVideo } from "@/lib/routines/blocks";
+import { groupBlocks, dose, loadBlocks, type Block, type BlockVideo } from "@/lib/routines/blocks";
 import { exerciseVideo, type Exercise } from "@/lib/routines/library";
 import { loadRoutine } from "@/lib/routines/server";
 import { getStaff, isDeskRole } from "@/lib/staff/context";
@@ -147,7 +147,10 @@ function PrintBlocks({
                           dangerouslySetInnerHTML={{ __html: qrs.get(v.exercise.id)! }}
                         />
                       )}
-                      <span>{v.exercise.name}</span>
+                      <span>
+                        {v.exercise.name}
+                        {dose(v) && <strong className="ml-1.5 font-semibold">{dose(v)}</strong>}
+                      </span>
                     </li>
                   ))}
                 </ul>

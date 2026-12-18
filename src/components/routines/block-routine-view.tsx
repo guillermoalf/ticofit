@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Video } from "lucide-react";
+import { ChevronDown, Video, VideoOff } from "lucide-react";
 
 import { ExerciseVideo } from "@/components/routines/exercise-video";
-import { groupBlocks, type Block, type BlockVideo } from "@/lib/routines/blocks";
+import { dose, groupBlocks, type Block, type BlockVideo } from "@/lib/routines/blocks";
 import { exerciseVideo } from "@/lib/routines/library";
 import { cn } from "@/lib/utils";
 
@@ -83,35 +83,37 @@ function BlockItem({ block, videos }: { block: Block; videos: BlockVideo[] }) {
   return (
     <div className="border-t border-border first:border-t-0">
       {block.name.trim() && <h3 className="bg-surface-hover/60 px-5 py-2.5 font-semibold">{block.name}</h3>}
-      <div className="px-5 py-4">
+      <div className="@container px-5 py-4">
         {block.free_text?.trim() && <p className="text-[16px] leading-relaxed whitespace-pre-wrap">{block.free_text}</p>}
         {videos.length > 0 && (
           <>
-            <ul className="mt-4 flex flex-wrap gap-2">
+            <ul className="mt-4 grid gap-x-8 gap-y-1 @3xl:grid-cols-2">
               {videos.map((v) => {
                 const active = playing === v.id;
-                // No video yet: the name still tells the client which exercise it is.
-                if (!exerciseVideo(v.exercise)) {
-                  return (
-                    <li key={v.id} className="inline-flex min-h-9 items-center rounded-full border border-dashed border-border-strong px-3 text-sm text-muted">
-                      {v.exercise.name}
-                    </li>
-                  );
-                }
+                const has = Boolean(exerciseVideo(v.exercise));
                 return (
-                  <li key={v.id}>
-                    <button
-                      type="button"
-                      aria-expanded={active}
-                      onClick={() => setPlaying(active ? null : v.id)}
-                      className={cn(
-                        "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm",
-                        active ? "border-verde-profundo bg-verde-profundo text-crema-claro" : "border-border-strong hover:bg-surface-hover",
-                      )}
-                    >
-                      <Video size={13} aria-hidden="true" />
-                      <span className="max-w-[16rem] truncate">{v.exercise.name}</span>
-                    </button>
+                  <li key={v.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-[15px]">
+                    {has ? (
+                      <button
+                        type="button"
+                        aria-expanded={active}
+                        onClick={() => setPlaying(active ? null : v.id)}
+                        className={cn(
+                          "inline-flex min-h-9 min-w-0 cursor-pointer items-center gap-2 text-left hover:underline",
+                          active && "font-semibold",
+                        )}
+                      >
+                        <Video size={15} aria-hidden="true" className="shrink-0" />
+                        <span className="truncate">{v.exercise.name}</span>
+                      </button>
+                    ) : (
+                      // No video yet: the name still tells the client which exercise it is.
+                      <span className="inline-flex min-h-9 min-w-0 items-center gap-2">
+                        <VideoOff size={15} aria-hidden="true" className="shrink-0 text-muted" />
+                        <span className="truncate">{v.exercise.name}</span>
+                      </span>
+                    )}
+                    <span className="font-semibold tabular-nums">{dose(v)}</span>
                   </li>
                 );
               })}

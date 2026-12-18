@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, CalendarPlus, Check, ChevronDown, ListPlus, Pencil, Plus, Trash2, Video, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarPlus, ChevronDown, ListPlus, Pencil, Plus, Trash2, Video, VideoOff, X } from "lucide-react";
 
 import { useLibraryFilter } from "@/app/escritorio/ejercicios/library-browser";
 import { ExerciseVideo } from "@/components/routines/exercise-video";
@@ -32,6 +32,7 @@ export type PlanBlockActions = {
   attachVideo: (blockId: string, exerciseId: string) => Promise<PlanResult>;
   detachVideo: (videoId: string) => Promise<PlanResult>;
   setVideoSets: (videoId: string, sets: number | null) => Promise<PlanResult>;
+  setVideoReps: (videoId: string, reps: string | null) => Promise<PlanResult>;
 };
 
 const SMALL = "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong px-3 text-sm font-semibold hover:bg-surface-hover disabled:opacity-50";
@@ -151,7 +152,6 @@ function DaySection({
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(defaultOpen);
   const [renaming, setRenaming] = useState(false);
-  const [draft, setDraft] = useState(label);
   const empty = items.length === 0;
 
   const run = (fn: () => Promise<PlanResult>, done?: () => void) =>
@@ -162,9 +162,8 @@ function DaySection({
       router.refresh();
     });
 
-  const rename = (e: React.FormEvent) => {
-    e.preventDefault();
-    const next = draft.trim();
+  const rename = (value: string) => {
+    const next = value.trim();
     if (!next || next === label) return setRenaming(false);
     if (empty) {
       if (otherLabels.includes(next)) return void toast.error("Ya hay un día con ese nombre.");
@@ -181,25 +180,10 @@ function DaySection({
   };
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-surface">
+    <section className="rounded-2xl border border-border bg-surface">
       <header className={cn("flex flex-wrap items-center justify-between gap-2 px-4 py-2", open && "border-b border-border")}>
         {renaming ? (
-          <form onSubmit={rename} method="post" className="flex items-center gap-1.5">
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              autoFocus
-              maxLength={40}
-              aria-label="Nombre del día"
-              className={cn(FIELD, "w-44")}
-            />
-            <button type="submit" aria-label="Guardar nombre del día" className={ICON} disabled={pending}>
-              <Check size={16} />
-            </button>
-            <button type="button" aria-label="Cancelar" className={ICON} onClick={() => setRenaming(false)}>
-              <X size={16} />
-            </button>
-          </form>
+          <BlurInput initial={label} maxLength={40} label="Nombre del día" className="w-44" onDone={rename} />
         ) : (
           <div className="flex items-center gap-1">
             <button
@@ -219,7 +203,6 @@ function DaySection({
               aria-label={`Renombrar ${label}`}
               className={ICON}
               onClick={() => {
-                setDraft(label);
                 setRenaming(true);
               }}
             >
@@ -374,7 +357,6 @@ function BlockCard({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [renaming, setRenaming] = useState(false);
-  const [draft, setDraft] = useState(block.name);
   const [confirming, setConfirming] = useState(false);
   const [text, setText] = useState(block.free_text ?? "");
   const saved = useRef(block.free_text ?? "");
@@ -397,6 +379,25 @@ function BlockCard({
       router.refresh();
     });
 
+  // Taken off at once, so a second click can't ask to remove it again.
+  const [removed, setRemoved] = useState<Set<string>>(new Set());
+  const shown = videos.filter((v) => !removed.has(v.id));
+  const remove = (videoId: string) => {
+    setRemoved((prev) => new Set(prev).add(videoId));
+    start(async () => {
+      const res = await actions.detachVideo(videoId);
+      if (!res.ok) {
+        setRemoved((prev) => {
+          const next = new Set(prev);
+          next.delete(videoId);
+          return next;
+        });
+        return void toast.error(res.error);
+      }
+      router.refresh();
+    });
+  };
+
   const saveText = () => {
     if (text === saved.current) return;
     const value = text;
@@ -411,30 +412,17 @@ function BlockCard({
     <div className="border-t border-border first:border-t-0">
       <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-hover/60 px-4 py-2">
         {renaming ? (
-          <form
-            method="post"
-            onSubmit={(e) => {
-              e.preventDefault();
-              run(() => actions.renameBlock(block.id, draft), () => setRenaming(false));
+          <BlurInput
+            initial={block.name}
+            list={listId}
+            maxLength={60}
+            label="Nombre del bloque"
+            className="w-56"
+            onDone={(next) => {
+              setRenaming(false);
+              if (next !== block.name.trim()) run(() => actions.renameBlock(block.id, next));
             }}
-            className="flex items-center gap-1.5"
-          >
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              list={listId}
-              autoFocus
-              maxLength={60}
-              aria-label="Nombre del bloque"
-              className={cn(FIELD, "w-56")}
-            />
-            <button type="submit" aria-label="Guardar nombre del bloque" className={ICON} disabled={pending}>
-              <Check size={16} />
-            </button>
-            <button type="button" aria-label="Cancelar" className={ICON} onClick={() => setRenaming(false)}>
-              <X size={16} />
-            </button>
-          </form>
+          />
         ) : (
           <div className="flex items-center gap-1.5">
             <h3 className={cn("font-semibold", !block.name.trim() && "text-muted")}>{title}</h3>
@@ -443,7 +431,6 @@ function BlockCard({
               aria-label={`Renombrar bloque ${title}`}
               className={ICON}
               onClick={() => {
-                setDraft(block.name);
                 setRenaming(true);
               }}
             >
@@ -481,7 +468,7 @@ function BlockCard({
         )}
       </div>
 
-      <div className="space-y-3 px-4 py-3">
+      <div className="@container space-y-3 px-4 py-3">
         <label htmlFor={textId} className="sr-only">
           Contenido del bloque {title}
         </label>
@@ -495,67 +482,145 @@ function BlockCard({
           placeholder={PLACEHOLDER}
           className={cn(FIELD, "w-full resize-y leading-relaxed")}
         />
-        <div className="flex flex-wrap items-center gap-2">
-          {videos.map((v) => (
-            <span key={v.id} className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface py-1 pr-1 pl-3 text-sm">
-              <button type="button" onClick={() => onWatch(v.exercise)} className="inline-flex cursor-pointer items-center gap-1.5">
-                <Video size={13} aria-hidden="true" className={exerciseVideo(v.exercise) ? "text-ink" : "text-muted"} />
-                <span className="max-w-[16rem] truncate">{v.exercise.name}</span>
-                {!exerciseVideo(v.exercise) && <span className="text-xs text-muted">(sin video)</span>}
-              </button>
-              <SetsInput video={v} onSave={(sets) => actions.setVideoSets(v.id, sets)} />
-              <button
-                type="button"
-                aria-label={`Quitar ${v.exercise.name} del bloque`}
-                onClick={() => run(() => actions.detachVideo(v.id))}
-                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-ink"
-              >
-                <X size={13} />
-              </button>
-            </span>
-          ))}
-          <button
-            type="button"
-            onClick={onAddVideo}
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 text-sm text-muted hover:text-ink"
-          >
-            <Plus size={13} aria-hidden="true" />
-            Agregar video
-          </button>
-        </div>
+        {shown.length > 0 && (
+          // A table without lines: name · series · reps · remove, aligned; two
+          // columns where they fit.
+          <ul className="grid gap-x-8 gap-y-3 @lg:gap-y-1.5 @4xl:grid-cols-2">
+            {shown.map((v) => (
+              <li key={v.id} className="grid grid-cols-[3.5rem_4.5rem_2rem] items-center gap-2 @lg:grid-cols-[minmax(0,1fr)_3.5rem_4.5rem_2rem]">
+                <button
+                  type="button"
+                  onClick={() => onWatch(v.exercise)}
+                  className="col-span-full inline-flex min-w-0 cursor-pointer items-center gap-2 text-left text-[15px] hover:underline @lg:col-span-1"
+                >
+                  {exerciseVideo(v.exercise) ? (
+                    <Video size={15} aria-label="Con video" className="shrink-0 text-ink" />
+                  ) : (
+                    <VideoOff size={15} aria-label="Sin video" className="shrink-0 text-muted" />
+                  )}
+                  <span className="@lg:truncate">{v.exercise.name}</span>
+                </button>
+                <DoseInput
+                  label={`Series de ${v.exercise.name}`}
+                  placeholder="series"
+                  initial={v.sets?.toString() ?? ""}
+                  clean={(x) => x.replace(/\D/g, "").slice(0, 2)}
+                  inputMode="numeric"
+                  onSave={(x) => actions.setVideoSets(v.id, x ? Number(x) : null)}
+                />
+                <DoseInput
+                  label={`Repeticiones de ${v.exercise.name}`}
+                  placeholder="reps"
+                  initial={v.reps ?? ""}
+                  clean={(x) => x.slice(0, 20)}
+                  onSave={(x) => actions.setVideoReps(v.id, x.trim() || null)}
+                />
+                <button
+                  type="button"
+                  aria-label={`Quitar ${v.exercise.name} del bloque`}
+                  onClick={() => remove(v.id)}
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-ink"
+                >
+                  <X size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          onClick={onAddVideo}
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 text-sm text-muted hover:text-ink"
+        >
+          <Plus size={13} aria-hidden="true" />
+          Agregar video
+        </button>
       </div>
     </div>
   );
 }
 
-/** Sets of a pinned exercise, saved when the field loses focus (empty clears it). */
-function SetsInput({ video, onSave }: { video: BlockVideo; onSave: (sets: number | null) => Promise<PlanResult> }) {
+/** Series or reps of a pinned exercise, saved when the field loses focus (empty clears it). */
+function DoseInput({
+  label,
+  placeholder,
+  initial,
+  clean,
+  inputMode,
+  onSave,
+}: {
+  label: string;
+  placeholder: string;
+  initial: string;
+  clean: (value: string) => string;
+  inputMode?: "numeric";
+  onSave: (value: string) => Promise<PlanResult>;
+}) {
   const router = useRouter();
-  const [value, setValue] = useState(video.sets?.toString() ?? "");
-  const saved = useRef(video.sets?.toString() ?? "");
+  const [value, setValue] = useState(initial);
+  const saved = useRef(initial);
   return (
-    <label className="inline-flex items-center gap-1 text-xs text-muted">
-      <input
-        type="text"
-        inputMode="numeric"
-        value={value}
-        onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 2))}
-        onBlur={async () => {
-          if (value === saved.current) return;
-          const res = await onSave(value ? Number(value) : null);
-          if (!res.ok) {
-            setValue(saved.current);
-            return void toast.error(res.error);
-          }
-          saved.current = value;
-          router.refresh();
-        }}
-        aria-label={`Series de ${video.exercise.name}`}
-        placeholder="–"
-        className="w-8 rounded-md border border-border-strong bg-surface px-1 py-0.5 text-center text-[16px] text-ink outline-none focus:border-primary"
-      />
-      series
-    </label>
+    <input
+      type="text"
+      inputMode={inputMode}
+      value={value}
+      onChange={(e) => setValue(clean(e.target.value))}
+      onBlur={async () => {
+        if (value === saved.current) return;
+        const res = await onSave(value);
+        if (!res.ok) {
+          setValue(saved.current);
+          return void toast.error(res.error);
+        }
+        saved.current = value;
+        router.refresh();
+      }}
+      aria-label={label}
+      placeholder={placeholder}
+      className="w-full rounded-lg border border-border-strong bg-surface px-2 py-1 text-center text-[16px] text-ink outline-none placeholder:text-sm placeholder:text-muted focus:border-primary"
+    />
+  );
+}
+
+/**
+ * A name edited in place: Enter or clicking away saves, Escape leaves it as it
+ * was. No save/cancel buttons (CLAUDE.md: minimal UI).
+ */
+function BlurInput({
+  initial,
+  label,
+  maxLength,
+  list,
+  className,
+  onDone,
+}: {
+  initial: string;
+  label: string;
+  maxLength: number;
+  list?: string;
+  className?: string;
+  onDone: (value: string) => void;
+}) {
+  const [value, setValue] = useState(initial);
+  const cancelled = useRef(false);
+  return (
+    <input
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Escape") {
+          cancelled.current = true;
+          e.currentTarget.blur();
+        }
+      }}
+      onBlur={() => onDone(cancelled.current ? initial : value)}
+      list={list}
+      autoFocus
+      maxLength={maxLength}
+      aria-label={label}
+      className={cn(FIELD, className)}
+    />
   );
 }
 

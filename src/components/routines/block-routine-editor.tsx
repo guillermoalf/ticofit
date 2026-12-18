@@ -14,6 +14,7 @@ import {
   renameDayAction,
   reorderBlocksAction,
   saveBlockRoutineMetaAction,
+  setVideoRepsAction,
   setVideoSetsAction,
   updateBlockTextAction,
 } from "@/app/escritorio/ejercicios/bloques-actions";
@@ -63,6 +64,7 @@ export function BlockRoutineEditor({
     attachVideo: attachVideoAction,
     detachVideo: detachVideoAction,
     setVideoSets: setVideoSetsAction,
+    setVideoReps: setVideoRepsAction,
   };
 
   return (
