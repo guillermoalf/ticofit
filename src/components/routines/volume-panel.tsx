@@ -4,21 +4,26 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { VOLUME_RULE, type VolumeRow } from "@/lib/routines/volume";
 import { cn } from "@/lib/utils";
 
-/** The meter runs to 25 sets; ticks mark where "óptimo" starts and ends. */
+/** The meter runs to 25 sets. */
 const SCALE = 25;
-const pct = (n: number) => `${(Math.min(n, SCALE) / SCALE) * 100}%`;
-
-const STATUS = {
-  sub: { icon: "▼", word: "Falta", fill: "bg-muted" },
-  ok: { icon: "✓", word: "Bien", fill: "bg-verde-profundo" },
-  excess: { icon: "▲", word: "Exceso", fill: "bg-[var(--danger)]" },
-} as const;
+const at = (n: number) => (Math.min(n, SCALE) / SCALE) * 100;
 
 /**
- * Weekly sets per muscle with the rule of ticofit's Excel. Folded by default:
- * the summary line says whether the routine is optimal and what is missing;
- * open, each muscle is one row with a meter. State is always written out
- * (icon + word), never shown by colour alone.
+ * Red where it falls short, green in the optimal range (6–20), red again past it.
+ * Stops come from VOLUME_RULE, so a new threshold moves the colours too.
+ */
+const GRADIENT = (() => {
+  const lo = at(VOLUME_RULE.suboptimalMax + 0.5);
+  const hi = at(VOLUME_RULE.optimalMax + 0.5);
+  return `linear-gradient(to right, #d9534f 0%, #f0ad4e ${lo - 6}%, #7cbf6b ${lo + 2}%, #7cbf6b ${hi - 2}%, #f0ad4e ${hi + 2}%, #d9534f 100%)`;
+})();
+
+const WORD = { sub: "falta", ok: "óptimo", excess: "exceso" } as const;
+
+/**
+ * Weekly sets per muscle with the rule of ticofit's Excel. Folded: the title and
+ * how many muscles need work. Open: one red-to-green meter per muscle, the knob
+ * carrying the number of sets. No legend: the colour under the knob is the answer.
  */
 export function VolumePanel({
   rows,
@@ -31,68 +36,51 @@ export function VolumePanel({
   defaultOpen?: boolean;
   className?: string;
 }) {
-  const low = rows.filter((r) => r.state === "sub");
-  const high = rows.filter((r) => r.state === "excess");
-  const optimal = !low.length && !high.length;
-  const summary = optimal
-    ? "Todos los músculos entre 6 y 20 series."
-    : [low.length && `Falta: ${low.map((r) => r.label).join(", ")}`, high.length && `Exceso: ${high.map((r) => r.label).join(", ")}`]
-        .filter(Boolean)
-        .join(" · ");
-
+  const off = rows.filter((r) => r.state !== "ok").length;
+  const tip = `Series por semana de cada músculo. Verde = óptimo.${
+    missingSets > 0 ? ` ${missingSets} ${missingSets === 1 ? "ejercicio sin series no cuenta" : "ejercicios sin series no cuentan"}.` : ""
+  }`;
   return (
     <details open={defaultOpen} className={cn("group/vol rounded-2xl border border-border bg-surface", className)}>
-      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-0.5 font-semibold">
-              Volumen semanal
-              <InfoTip
-                text={`Series por semana del músculo principal de cada ejercicio. Hasta ${VOLUME_RULE.suboptimalMax}: falta. ${VOLUME_RULE.suboptimalMax + 1}–${VOLUME_RULE.optimalMax}: bien. ${VOLUME_RULE.optimalMax + 1} o más: exceso. Un ejercicio sin series no cuenta.`}
-              />
-            </span>
-            <span
-              className={cn(
-                "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                optimal ? "bg-verde-profundo text-crema-claro" : "border border-border-strong text-ink",
-              )}
-            >
-              {optimal ? "✓ Óptima" : `${low.length + high.length} por ajustar`}
-            </span>
-            {missingSets > 0 && <span className="text-xs font-semibold">⚠︎ {missingSets} sin series</span>}
-          </span>
-          <span className="mt-0.5 block truncate text-sm text-muted" role="status">
-            {summary}
-          </span>
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="font-semibold">Volumen semanal</span>
+        <InfoTip text={tip} />
+        <span
+          className={cn(
+            "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+            off ? "border border-border-strong text-ink" : "bg-verde-profundo text-crema-claro",
+          )}
+        >
+          {off ? `${off} por ajustar` : "✓ Óptima"}
         </span>
-        <ChevronDown size={20} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open/vol:rotate-180" />
+        <ChevronDown size={20} aria-hidden="true" className="ml-auto shrink-0 text-muted transition-transform group-open/vol:rotate-180" />
       </summary>
 
-      <div className="border-t border-border px-4 py-4">
-        <ul className="grid gap-x-8 gap-y-2 md:grid-cols-2">
-          {rows.map((r) => {
-            const s = STATUS[r.state];
-            return (
-              <li key={r.muscle} className="grid grid-cols-[6.5rem_1fr_5.5rem] items-center gap-3 text-[15px]">
-                <span className="truncate">{r.label}</span>
+      <div className="border-t border-border px-4 py-5">
+        <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2">
+          {rows.map((r) => (
+            <li key={r.muscle} className="grid grid-cols-[6.5rem_1fr] items-center gap-3 text-[15px]">
+              <span className="truncate">{r.label}</span>
+              <span
+                className="relative mx-3 h-2 rounded-full"
+                style={{ background: GRADIENT }}
+                role="meter"
+                aria-label={`${r.label}: ${r.sets} series`}
+                aria-valuetext={`${r.sets} series, ${WORD[r.state]}`}
+                aria-valuemin={0}
+                aria-valuemax={SCALE}
+                aria-valuenow={Math.min(r.sets, SCALE)}
+              >
                 <span
-                  className="relative h-2 rounded-full bg-surface-hover"
-                  role="meter"
-                  aria-label={`${r.label}: ${r.sets} series`}
-                  aria-valuemin={0}
-                  aria-valuemax={SCALE}
-                  aria-valuenow={Math.min(r.sets, SCALE)}
+                  aria-hidden="true"
+                  className="absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-[11px] font-semibold tabular-nums shadow ring-2 ring-ink"
+                  style={{ left: `${at(r.sets)}%` }}
                 >
-                  <span className={cn("absolute inset-y-0 left-0 rounded-full", s.fill)} style={{ width: pct(r.sets) }} />
-                  <span aria-hidden="true" className="absolute -inset-y-1 w-px bg-border-strong" style={{ left: pct(VOLUME_RULE.suboptimalMax + 0.5) }} />
-                  <span aria-hidden="true" className="absolute -inset-y-1 w-px bg-border-strong" style={{ left: pct(VOLUME_RULE.optimalMax + 0.5) }} />
+                  {r.sets > SCALE ? `${SCALE}+` : r.sets}
                 </span>
-                <span className={cn("text-right tabular-nums", r.state !== "ok" && "font-semibold")}>
-                  {r.sets} <span aria-hidden="true">{s.icon}</span> <span className="text-xs">{s.word}</span>
-                </span>
-              </li>
-            );
-          })}
+              </span>
+            </li>
+          ))}
         </ul>
       </div>
     </details>

@@ -17,15 +17,18 @@ const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerC
 
 /**
  * Roster with accent-insensitive search. Never carries health data.
- * `hrefSuffix` sends each row somewhere inside the file (e.g. a new routine).
+ * Each row links to `${hrefBase}${id}${hrefSuffix}`: the file by default, or
+ * elsewhere (e.g. assigning a template to that client).
  */
 export function ClientList({
   rows,
   sedes,
+  hrefBase = "/escritorio/clientes/",
   hrefSuffix = "",
 }: {
   rows: ClientRow[];
   sedes: Record<string, string>;
+  hrefBase?: string;
   hrefSuffix?: string;
 }) {
   const [query, setQuery] = useState("");
@@ -54,7 +57,7 @@ export function ClientList({
           {shown.map((r) => (
             <li key={r.id}>
               <Link
-                href={`/escritorio/clientes/${r.id}${hrefSuffix}`}
+                href={`${hrefBase}${r.id}${hrefSuffix}`}
                 className="flex flex-wrap items-center justify-between gap-x-6 gap-y-0.5 px-5 py-3 hover:bg-surface-hover"
               >
                 <span className="min-w-0 font-semibold">{r.full_name}</span>

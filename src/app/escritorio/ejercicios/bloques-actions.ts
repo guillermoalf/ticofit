@@ -20,6 +20,7 @@ function blockError(message: string | undefined): string {
   if (message?.includes("DAY_REQUIRED")) return "El día necesita un nombre.";
   if (message?.includes("VIDEO_ALREADY_THERE")) return "Ese ejercicio ya está en el bloque.";
   if (message?.includes("SETS_OUT_OF_RANGE")) return "Las series van de 1 a 30.";
+  if (message?.includes("REPS_TOO_LONG")) return "Las repeticiones van en 20 caracteres o menos.";
   if (message?.includes("EXERCISE_NOT_AVAILABLE")) return "Ese ejercicio ya no está en la biblioteca.";
   if (message?.includes("NOT_ALLOWED")) return "Tu rol no permite hacer esto.";
   return "No se pudo guardar. Intentá de nuevo.";
@@ -42,24 +43,12 @@ async function rpc(fn: string, args: Record<string, unknown>): Promise<BlockResu
 
 // --- Starting a routine ------------------------------------------------------------------------
 
-/**
- * The client file's "Nueva rutina" form: blank, or a copy of a template or of
- * one of the client's routines. Every routine is by blocks (0038).
- */
-export async function startClientRoutineAction(clientId: string, form: FormData) {
+/** The client file's "Nueva rutina": always a blank routine by blocks. */
+export async function startClientRoutineAction(clientId: string) {
   const auth = await staffForAction("routines.write");
-  if (!auth.staff || !UUID_RE.test(clientId)) redirect(`/escritorio/clientes/${clientId}?tab=rutina`);
-  const desde = String(form.get("desde") ?? "");
   const base = `/escritorio/clientes/${clientId}`;
+  if (!auth.staff || !UUID_RE.test(clientId)) redirect(`${base}?tab=rutina`);
   const supabase = await createClient();
-
-  if (UUID_RE.test(desde)) {
-    const { data: id, error } = await supabase.rpc("routine_blocks_copy", { p_source_id: desde, p_client_id: clientId });
-    if (error || !id) redirect(`${base}?tab=rutina&error=copia`);
-    refresh();
-    redirect(`${base}/rutina/${id}`);
-  }
-
   const { data: client } = await supabase.from("clients").select("full_name").eq("id", clientId).maybeSingle();
   const { data: id, error } = await supabase.rpc("routine_blocks_create", {
     p_data: { client_id: clientId, name: `Rutina de ${client?.full_name?.split(" ")[0] ?? "cliente"}` },
@@ -67,6 +56,22 @@ export async function startClientRoutineAction(clientId: string, form: FormData)
   if (error || !id) redirect(`${base}?tab=rutina&error=crear`);
   refresh();
   redirect(`${base}/rutina/${id}`);
+}
+
+/**
+ * Plantillas → "Asignar a un cliente": the template is copied to the client and
+ * becomes their current routine (one active routine per client); the previous one
+ * moves to the history. Lands on the copy, ready to adjust.
+ */
+export async function assignTemplateAction(templateId: string, clientId: string) {
+  const auth = await staffForAction("routines.write");
+  const back = `/escritorio/ejercicios/plantillas/${templateId}`;
+  if (!auth.staff || !UUID_RE.test(templateId) || !UUID_RE.test(clientId)) redirect(back);
+  const supabase = await createClient();
+  const { data: id, error } = await supabase.rpc("routine_blocks_copy", { p_source_id: templateId, p_client_id: clientId });
+  if (error || !id) redirect(`${back}/asignar/${clientId}?error=1`);
+  refresh();
+  redirect(`/escritorio/clientes/${clientId}/rutina/${id}`);
 }
 
 /** "Nueva plantilla": a named, empty block template. */
@@ -126,4 +131,8 @@ export async function detachVideoAction(videoId: string): Promise<BlockResult> {
 
 export async function setVideoSetsAction(videoId: string, sets: number | null): Promise<BlockResult> {
   return rpc("routine_block_video_sets", { p_video_id: videoId, p_sets: sets });
+}
+
+export async function setVideoRepsAction(videoId: string, reps: string | null): Promise<BlockResult> {
+  return rpc("routine_block_video_reps", { p_video_id: videoId, p_reps: reps });
 }

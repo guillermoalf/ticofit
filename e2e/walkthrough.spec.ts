@@ -255,7 +255,10 @@ test.describe.serial("sistema interno", () => {
     const sets = desk.getByLabel("Series de Bench press (Barra)");
     await sets.fill("4");
     await sets.blur();
-    await expect(desk.getByText(/Falta: Pectoral/)).toBeVisible();
+    const reps = desk.getByLabel("Repeticiones de Bench press (Barra)");
+    await reps.fill("10");
+    await reps.blur();
+    await expect(desk.getByText("11 por ajustar")).toBeVisible();
     await desk.getByText("Volumen semanal").click();
     await expect(desk.getByRole("meter", { name: "Pectoral: 4 series" })).toBeVisible();
     await desk.reload();
@@ -264,8 +267,29 @@ test.describe.serial("sistema interno", () => {
     await client.goto("/portal/rutina");
     await expect(client.getByRole("heading", { level: 1 })).toHaveText("DEMO E2E Bloques");
     await expect(client.getByText("DEMO 3 rondas: 10 sentadillas / 30 s plancha")).toBeVisible();
+    await expect(client.getByText("4 × 10")).toBeVisible();
     await client.getByRole("button", { name: "Bench press (Barra)" }).click();
     await expect(client.locator("iframe, video").first()).toBeVisible();
+  });
+
+  test("plantilla: vive sola y se asigna a un cliente", async () => {
+    await desk.goto("/escritorio/ejercicios/plantillas/nueva");
+    await desk.getByLabel("Nombre de la plantilla").fill("DEMO E2E Plantilla");
+    await desk.getByRole("button", { name: "Crear plantilla" }).click();
+    await desk.waitForURL(/\/plantillas\/[0-9a-f-]{36}$/);
+    await desk.getByRole("button", { name: "Agregar día" }).click();
+    await desk.getByRole("button", { name: "Agregar bloque" }).click();
+    await desk.getByRole("menuitem", { name: "AMRAP" }).click();
+    await expect(desk.getByRole("heading", { name: "AMRAP", exact: true })).toBeVisible();
+
+    await desk.getByRole("link", { name: "Asignar a un cliente" }).click();
+    await desk.getByLabel("Buscar cliente").fill("DEMO E2E Cliente");
+    await desk.getByRole("link", { name: /DEMO E2E Cliente/ }).click();
+    await expect(desk.getByText("Reemplaza a")).toBeVisible();
+    await desk.getByRole("button", { name: "Asignar" }).click();
+    await desk.waitForURL(new RegExp(`/escritorio/clientes/${a.clientId}/rutina/[0-9a-f-]{36}$`));
+    await expect(desk.getByLabel("Nombre de la rutina")).toHaveValue("DEMO E2E Plantilla");
+    await expect(desk.getByRole("heading", { name: "AMRAP", exact: true })).toBeVisible();
   });
 
   test("escritorio: aprobar el comprobante", async () => {

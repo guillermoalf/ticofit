@@ -29,7 +29,17 @@ export default async function PlantillaPage({ params }: { params: Promise<{ id: 
       </Link>
       <DeskPageHeader
         title={template.name}
-        action={<DeleteTemplateButton id={id} name={template.name} />}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/escritorio/ejercicios/plantillas/${id}/asignar`}
+              className="rounded-full bg-verde-profundo px-5 py-2 text-sm font-semibold text-crema-claro"
+            >
+              Asignar a un cliente
+            </Link>
+            <DeleteTemplateButton id={id} name={template.name} />
+          </div>
+        }
       />
         <BlockRoutineEditor
           routineId={id}

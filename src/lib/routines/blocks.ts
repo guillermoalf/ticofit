@@ -22,6 +22,8 @@ export type BlockVideo = {
   position: number;
   /** Optional sets (0037): what the weekly-volume check counts. */
   sets: number | null;
+  /** Optional reps (0039): free short text, "10", "8-12", "30 s". */
+  reps: string | null;
   exercise: Exercise;
 };
 
@@ -69,7 +71,7 @@ export async function loadBlocks(supabase: Supabase, routineId: string): Promise
   if (!list.length) return { blocks: [], videos: [] };
   const { data: videos } = await supabase
     .from("client_routine_block_videos")
-    .select(`id, block_id, position, sets, exercise:exercises(${BUILDER_COLUMNS})`)
+    .select(`id, block_id, position, sets, reps, exercise:exercises(${BUILDER_COLUMNS})`)
     .in(
       "block_id",
       list.map((b) => b.id),
@@ -92,4 +94,12 @@ export async function blockNameSuggestions(supabase: Supabase): Promise<string[]
     out.push(name.trim());
   }
   return out.sort((a, b) => a.localeCompare(b, "es"));
+}
+
+/** "4 × 10", "4 series", "10 reps" or "" — what the client reads next to an exercise. */
+export function dose(v: Pick<BlockVideo, "sets" | "reps">): string {
+  if (v.sets && v.reps) return `${v.sets} × ${v.reps}`;
+  if (v.sets) return `${v.sets} ${v.sets === 1 ? "serie" : "series"}`;
+  if (v.reps) return `${v.reps} reps`;
+  return "";
 }
