@@ -113,7 +113,7 @@ async function teardown(quiet = false) {
 
   const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
   for (const u of users?.users ?? []) {
-    if (u.email === DESK_EMAIL || u.email === CLIENT_EMAIL) must(await admin.auth.admin.deleteUser(u.id), `delete ${u.email}`);
+    if (u.email === DESK_EMAIL || u.email === CLIENT_EMAIL || u.email === "e2e-cliente-2@ticofit.test") must(await admin.auth.admin.deleteUser(u.id), `delete ${u.email}`);
   }
   must(await admin.from("preauthorized_emails").delete().in("email", [DESK_EMAIL, CLIENT_EMAIL]), "delete preauth");
   if (existsSync(FILE)) rmSync(FILE);

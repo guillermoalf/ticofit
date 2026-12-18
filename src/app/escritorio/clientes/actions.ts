@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { staffForAction } from "@/lib/staff/context";
 import { can } from "@/lib/staff/permissions";
@@ -18,7 +19,6 @@ function dbError(error: { code?: string; message: string }): string {
   }
   if (m.includes("OVERRIDE_NOT_ALLOWED")) return "Solo un administrador puede saltarse el intervalo entre mediciones.";
   if (m.includes("MEASUREMENT_FUTURE")) return "La fecha de medición no puede ser futura.";
-  if (m.includes("EMAIL_LOCKED")) return "El correo no se puede cambiar: ya es su acceso al portal.";
   if (m.includes("clients_email_key")) return "Ese correo ya está en otro expediente.";
   if (m.includes("client_day_key")) return "Ya hay una medición con esa fecha.";
   if (m.includes("NOT_ALLOWED") || error.code === "42501") return "Tu rol no permite hacer esto.";
@@ -90,11 +90,59 @@ export async function updateClientFileAction(id: string, form: FormData): Promis
   if (!input.ok) return input;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("clients").update(input.values).eq("id", id).select("id");
+  // Read through the session first: RLS decides whether this file is in their sede.
+  const { data: current } = await supabase.from("clients").select("email, user_id").eq("id", id).maybeSingle();
+  if (!current) return { ok: false, error: "No podés editar a este cliente." };
+
+  // With a portal login the email is that login, so it changes in Auth too.
+  const { email: newEmail, ...rest } = input.values;
+  const loginEmailChanges = !!current.user_id && (newEmail ?? null) !== (current.email ?? null);
+  const values = loginEmailChanges ? rest : input.values;
+
+  const { data, error } = await supabase.from("clients").update(values).eq("id", id).select("id");
   if (error) return { ok: false, error: dbError(error) };
   if (!data.length) return { ok: false, error: "No podés editar a este cliente." };
+
+  if (loginEmailChanges) {
+    const emailError = await changeLoginEmail(id, current.user_id as string, current.email as string, newEmail, auth.staff.id);
+    if (emailError) return { ok: false, error: emailError };
+  }
   revalidatePath(`/escritorio/clientes/${id}`);
   return { ok: true, message: "Perfil guardado.", href: `/escritorio/clientes/${id}` };
+}
+
+/**
+ * Moves a client's portal login to a new email: Auth first, then the file.
+ * The service role is used only for these two writes, after the caller passed
+ * `clients.write` and RLS showed them the file. If the file can't follow, the
+ * login goes back to the old email so the two never drift apart.
+ */
+async function changeLoginEmail(
+  clientId: string,
+  userId: string,
+  oldEmail: string,
+  newEmail: unknown,
+  staffId: string,
+): Promise<string | null> {
+  const email = typeof newEmail === "string" ? newEmail.trim().toLowerCase() : "";
+  if (!email) return "El correo no se puede borrar: es su acceso al portal.";
+
+  const admin = createAdminClient();
+  const { error: authError } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
+  if (authError) {
+    return authError.code === "email_exists" ? "Ese correo ya tiene una cuenta." : "No se pudo cambiar el correo. Intentá de nuevo.";
+  }
+  const { data, error } = await admin
+    .from("clients")
+    .update({ email, updated_by_staff: staffId })
+    .eq("id", clientId)
+    .eq("user_id", userId)
+    .select("id");
+  if (error || !data?.length) {
+    await admin.auth.admin.updateUserById(userId, { email: oldEmail, email_confirm: true });
+    return error ? dbError(error) : "No se pudo cambiar el correo. Intentá de nuevo.";
+  }
+  return null;
 }
 
 export async function inviteClientAction(id: string): Promise<SaveResult> {
