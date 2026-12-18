@@ -9,13 +9,13 @@ const SCALE = 25;
 const at = (n: number) => (Math.min(n, SCALE) / SCALE) * 100;
 
 /**
- * Red where it falls short, green in the optimal range (6–20), red again past it.
- * Stops come from VOLUME_RULE, so a new threshold moves the colours too.
+ * One way only: red where it falls short, green once it reaches the optimal range.
+ * The stop comes from VOLUME_RULE, so a new threshold moves the colours too.
+ * The limits (including excess) live in the InfoTip, not on the bar.
  */
 const GRADIENT = (() => {
   const lo = at(VOLUME_RULE.suboptimalMax + 0.5);
-  const hi = at(VOLUME_RULE.optimalMax + 0.5);
-  return `linear-gradient(to right, #d9534f 0%, #f0ad4e ${lo - 6}%, #7cbf6b ${lo + 2}%, #7cbf6b ${hi - 2}%, #f0ad4e ${hi + 2}%, #d9534f 100%)`;
+  return `linear-gradient(to right, #d9534f 0%, #f0ad4e ${lo - 6}%, #7cbf6b ${lo + 2}%, #7cbf6b 100%)`;
 })();
 
 const WORD = { sub: "falta", ok: "óptimo", excess: "exceso" } as const;
@@ -37,7 +37,7 @@ export function VolumePanel({
   className?: string;
 }) {
   const off = rows.filter((r) => r.state !== "ok").length;
-  const tip = `Series por semana de cada músculo. Verde = óptimo.${
+  const tip = `Series por semana de cada músculo. Óptimo: ${VOLUME_RULE.suboptimalMax + 1} a ${VOLUME_RULE.optimalMax}. Menos falta; más de ${VOLUME_RULE.optimalMax} es exceso.${
     missingSets > 0 ? ` ${missingSets} ${missingSets === 1 ? "ejercicio sin series no cuenta" : "ejercicios sin series no cuentan"}.` : ""
   }`;
   return (

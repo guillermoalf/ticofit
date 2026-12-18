@@ -26,6 +26,12 @@ Every screen must be as simple and minimal as possible, so anyone understands it
    (e.g. a new routine always starts blank).
 4. Empty states are a few words ("Sin bloques todavía."), never instructions.
 5. Errors and confirmations stay visible (toasts, alerts): they are not helper text.
+6. **No duplicate controls.** Never two buttons or links that do the same thing (e.g. "Guardar
+   datos" next to "Listo", or a "Volver" when the page already has a back link). Fields save
+   on blur; one way out. Build only the controls that were asked for.
+7. **Icons over words for routine actions** (edit = pencil, delete = trash, PDF = download),
+   with an `aria-label`. Secondary info (dates, who assigned it) goes at the bottom, not under
+   the title.
 
 ---
 

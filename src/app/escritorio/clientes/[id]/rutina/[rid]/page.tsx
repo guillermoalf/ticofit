@@ -38,7 +38,6 @@ export default async function EditarRutinaPage({ params }: { params: Promise<{ i
           videos={videos}
           suggestions={suggestions}
           {...library}
-          doneHref={back}
         />
       </>
     );
