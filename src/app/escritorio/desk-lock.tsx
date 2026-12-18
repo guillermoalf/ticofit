@@ -29,8 +29,8 @@ export function DeskLock({
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col px-5 py-8 sm:py-12">
-      <header className="flex justify-center pt-4">
-        <TicofitLogo className="h-16 w-auto text-verde-profundo sm:h-20" />
+      <header>
+        <TicofitLogo className="h-12 w-auto text-verde-profundo" />
       </header>
 
       <div className="flex flex-1 flex-col justify-center py-10">
