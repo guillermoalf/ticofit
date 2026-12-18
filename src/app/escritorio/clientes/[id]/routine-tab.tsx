@@ -18,9 +18,8 @@ const pill = "rounded-full border border-border-strong px-4 py-2 text-sm font-se
 
 export async function RoutineTab({ client, staff }: { client: Client; staff: StaffContext }) {
   const supabase = await createClient();
-  const [{ data, error }, { data: templates }, { data: people }] = await Promise.all([
+  const [{ data, error }, { data: people }] = await Promise.all([
     supabase.from("client_routines").select(ROUTINE_SELECT).eq("client_id", client.id).order("assigned_at", { ascending: false }).limit(20),
-    supabase.from("client_routines").select("id, name").is("client_id", null).eq("sede_id", client.sede_id).order("name"),
     supabase.from("staff").select("id, full_name"),
   ]);
   if (error) {
@@ -37,31 +36,11 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
   const canDelete = can(staff, "data.delete");
   const base = `/escritorio/clientes/${client.id}/rutina`;
 
-  const blockSources = [
-    ...(current ? [{ id: current.id, label: `Copiar la actual: ${current.name}` }] : []),
-    ...((templates ?? []) as { id: string; name: string }[]).map((t) => ({ id: t.id, label: `Plantilla: ${t.name}` })),
-  ];
-
-  // One line: where the new routine starts from, and create. It becomes the
-  // current one; the previous stays in the history below.
+  // A new routine always starts blank; the current one moves to the history.
   const startNew = canWrite && (
-    <form
-      action={startClientRoutineAction.bind(null, client.id)}
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-surface px-4 py-3"
-    >
-      <label htmlFor="desde" className="text-[15px] font-semibold">
+    <form action={startClientRoutineAction.bind(null, client.id)} className="flex justify-end">
+      <button type="submit" className="cursor-pointer rounded-full bg-verde-profundo px-5 py-2.5 text-sm font-semibold text-crema-claro">
         Nueva rutina
-      </label>
-      <select id="desde" name="desde" defaultValue="" className="min-w-0 flex-1 rounded-xl border border-border-strong bg-surface px-3 py-2 text-[16px] text-ink sm:max-w-xs">
-        <option value="">En blanco</option>
-        {blockSources.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <button type="submit" className="cursor-pointer rounded-full bg-verde-profundo px-5 py-2 text-sm font-semibold text-crema-claro">
-        Crear
       </button>
     </form>
   );
@@ -142,14 +121,6 @@ export async function RoutineTab({ client, staff }: { client: Client; staff: Sta
                   <Link href={`/imprimir/rutina/${r.id}`} className="font-semibold text-ink underline underline-offset-2">
                     Ver
                   </Link>
-                  {canWrite && (
-                    <form action={startClientRoutineAction.bind(null, client.id)} className="inline">
-                      <input type="hidden" name="desde" value={r.id} />
-                      <button type="submit" className="cursor-pointer font-semibold text-ink underline underline-offset-2">
-                        Usar como base
-                      </button>
-                    </form>
-                  )}
                   {canDelete && (
                     <OwnerDelete kind="routine" id={r.id} label="Borrar" question={`¿Borrar «${r.name}»?`} done="Rutina borrada." />
                   )}

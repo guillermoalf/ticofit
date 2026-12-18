@@ -100,7 +100,6 @@ export default async function ActividadPage({ searchParams }: { searchParams: Pr
       </Link>
       <DeskPageHeader
         title="Actividad del personal"
-        description="Cuántas rutinas asignó y cuántas mediciones hizo cada persona, y quién asignó cada rutina."
       />
 
       <div className="mb-10 overflow-x-auto rounded-2xl border border-border bg-surface">

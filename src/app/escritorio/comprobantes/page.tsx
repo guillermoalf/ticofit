@@ -29,7 +29,7 @@ export default async function ComprobantesPage() {
     <>
       <DeskPageHeader
         title="Comprobantes"
-        description="Al aprobar uno, la membresía del cliente se extiende un mes. Si lo rechazás, el cliente ve el motivo."
+        info="Al aprobar uno, la membresía del cliente se extiende un mes. Si lo rechazás, el cliente ve el motivo."
       />
       {error ? (
         <p role="alert" className="font-semibold text-[var(--danger)]">

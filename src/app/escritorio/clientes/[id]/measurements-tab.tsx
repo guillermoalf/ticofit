@@ -58,7 +58,7 @@ export async function MeasurementsTab({
       <>
         {back}
         <p className="mb-4 text-[15px] text-muted">
-          Corrigiendo la medición del {formatDate(edited.measured_on)}. La fecha y el coach no cambian.
+          Corrigiendo la medición del {formatDate(edited.measured_on)}.
         </p>
         <RecordForm
           key={edited.id}

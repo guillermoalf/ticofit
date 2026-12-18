@@ -45,7 +45,7 @@ export default async function WeeklySchedulePage({ searchParams }: { searchParam
       </p>
       <DeskPageHeader
         title="Horario semanal"
-        description="Las clases que se repiten cada semana. El calendario se llena solo con estas; un cambio acá rehace las fechas futuras que no tienen reservas."
+        info="Las clases que se repiten cada semana. El calendario se llena solo con estas; un cambio acá rehace las fechas futuras que no tienen reservas."
       />
       {sedeList.map((sede) => {
         const opts = optionsBySede.get(sede.id)!;

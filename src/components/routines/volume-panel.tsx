@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 
+import { InfoTip } from "@/components/ui/info-tip";
 import { VOLUME_RULE, type VolumeRow } from "@/lib/routines/volume";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +45,12 @@ export function VolumePanel({
       <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">Volumen semanal</span>
+            <span className="inline-flex items-center gap-0.5 font-semibold">
+              Volumen semanal
+              <InfoTip
+                text={`Series por semana del músculo principal de cada ejercicio. Hasta ${VOLUME_RULE.suboptimalMax}: falta. ${VOLUME_RULE.suboptimalMax + 1}–${VOLUME_RULE.optimalMax}: bien. ${VOLUME_RULE.optimalMax + 1} o más: exceso. Un ejercicio sin series no cuenta.`}
+              />
+            </span>
             <span
               className={cn(
                 "rounded-full px-2.5 py-0.5 text-xs font-semibold",
@@ -62,12 +68,7 @@ export function VolumePanel({
         <ChevronDown size={20} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open/vol:rotate-180" />
       </summary>
 
-      <div className="border-t border-border px-4 py-3">
-        <p className="mb-3 text-xs text-muted">
-          Series por semana, por músculo principal · hasta {VOLUME_RULE.suboptimalMax} falta · {VOLUME_RULE.suboptimalMax + 1}–
-          {VOLUME_RULE.optimalMax} bien · {VOLUME_RULE.optimalMax + 1} o más exceso
-          {missingSets > 0 && ` · ${missingSets} ${missingSets === 1 ? "ejercicio no cuenta" : "ejercicios no cuentan"} hasta que tenga series`}
-        </p>
+      <div className="border-t border-border px-4 py-4">
         <ul className="grid gap-x-8 gap-y-2 md:grid-cols-2">
           {rows.map((r) => {
             const s = STATUS[r.state];

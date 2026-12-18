@@ -20,7 +20,7 @@ export default async function NuevoClientePage() {
     <>
       <DeskPageHeader
         title="Cliente nuevo"
-        description="Si le ponés correo, le llega la invitación al portal. Patologías y lesiones quedan en su historia clínica (de uso restringido). Después sigue la primera medición."
+        info="Si le ponés correo, le llega la invitación al portal. Patologías y lesiones quedan en su historia clínica (de uso restringido). Después sigue la primera medición."
       />
       <RecordForm
         groups={[

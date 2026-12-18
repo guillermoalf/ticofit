@@ -8,6 +8,7 @@ import { PlansPanel } from "./plans-panel";
 import { SedeForm } from "./sede-form";
 import { SettingsPanel, type SettingRow } from "./settings-panel";
 import type { OpeningHours } from "./types";
+import { InfoTip } from "@/components/ui/info-tip";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,7 @@ export default async function AjustesPage() {
 
   return (
     <>
-      <DeskPageHeader title="Ajustes" description="Sedes, reglas del sistema y las computadoras del gimnasio." />
+      <DeskPageHeader title="Ajustes" />
 
       <section className="mb-12">
         <h2 className="mb-4 text-xl font-semibold">Sedes</h2>
@@ -65,8 +66,9 @@ export default async function AjustesPage() {
       </section>
 
       <section className="mb-12">
-        <h2 className="mb-1 text-xl font-semibold">Planes y precios</h2>
-        <p className="mb-4 text-[15px] text-muted">Precios sin IVA. Los de la página pública se cambian aparte.</p>
+        <h2 className="mb-4 text-xl font-semibold">
+          Planes y precios <InfoTip text="Precios sin IVA. Los de la página pública se cambian aparte." />
+        </h2>
         <PlansPanel plans={(plans ?? []) as Plan[]} sedes={sedeList.map((s) => ({ id: s.id, name: s.name }))} />
       </section>
 
@@ -76,10 +78,9 @@ export default async function AjustesPage() {
       </section>
 
       <section>
-        <h2 className="mb-1 text-xl font-semibold">Computadoras</h2>
-        <p className="mb-4 text-[15px] text-muted">
-          Cada computadora del gimnasio queda con su propia cuenta y solo muestra los datos de sus sedes.
-        </p>
+        <h2 className="mb-4 text-xl font-semibold">
+          Computadoras <InfoTip text="Cada computadora del gimnasio tiene su propia cuenta y solo muestra los datos de sus sedes." />
+        </h2>
         <DesksPanel desks={desks} sedes={sedeList.map((s) => ({ id: s.id, name: s.name }))} />
       </section>
     </>

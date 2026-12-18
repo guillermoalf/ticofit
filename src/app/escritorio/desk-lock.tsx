@@ -54,7 +54,6 @@ export function DeskLock({
         ) : (
           <>
             <h1 className="font-tf-serif text-[40px] leading-tight sm:text-[52px]">¿Quién está trabajando?</h1>
-            <p className="mt-2 text-muted">Tocá tu nombre y escribí tu PIN.</p>
             <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {staff.map((s) => (
                 <li key={s.id}>
@@ -145,7 +144,7 @@ function PinPad({
     return (
       <div className="text-center">
         <h1 className="font-tf-serif text-[36px]">{person.full_name}</h1>
-        <p className="mt-3 text-muted">Todavía no tenés PIN. Pedile a un administrador que te asigne uno.</p>
+        <p className="mt-3 text-muted">Todavía no tenés PIN.</p>
         <button type="button" onClick={onBack} className="mt-8 cursor-pointer text-sm font-semibold underline underline-offset-4">
           Volver
         </button>
@@ -238,9 +237,6 @@ function Bootstrap() {
   return (
     <form onSubmit={submit} method="post" className="mx-auto w-full max-w-sm">
       <h1 className="font-tf-serif text-[40px] leading-tight">Primer ingreso</h1>
-      <p className="mt-2 text-muted">
-        Todavía no hay personal registrado. Creá el primer administrador: después vas a poder agregar al resto del equipo.
-      </p>
       <label htmlFor="boot-name" className="mt-6 mb-1.5 block text-sm text-muted">
         Tu nombre
       </label>

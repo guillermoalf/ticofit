@@ -37,7 +37,7 @@ export type PlanBlockActions = {
 const SMALL = "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong px-3 text-sm font-semibold hover:bg-surface-hover disabled:opacity-50";
 const ICON = "inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
 const FIELD = "rounded-xl border border-border-strong bg-surface px-3 py-2 text-[16px] text-ink outline-none focus:border-primary";
-const PLACEHOLDER = "Ej. 5 rotación externa / 10 shoulder taps / 40 s de plancha / x3";
+const PLACEHOLDER = "Ejercicios del bloque";
 
 export function PlanDays({
   blocks,
@@ -337,7 +337,7 @@ function AddBlockMenu({
               value={custom}
               onChange={(e) => setCustom(e.target.value)}
               maxLength={60}
-              placeholder="Otro nombre + Enter"
+              placeholder="Otro nombre"
               aria-label={`Otro tipo de bloque para ${day}`}
               className={cn(FIELD, "w-full py-1.5")}
             />

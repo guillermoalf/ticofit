@@ -33,7 +33,7 @@ export default async function ConfigurePage() {
       </p>
       <DeskPageHeader
         title="Salones y disciplinas"
-        description="Cambiá nombres, agregá o borrá salones y disciplinas. La capacidad del salón es el tope de cualquier clase que se dé ahí; el cupo de la disciplina es el que lleva cada clase si no se pone otro."
+        info="Cambiá nombres, agregá o borrá salones y disciplinas. La capacidad del salón es el tope de cualquier clase que se dé ahí; el cupo de la disciplina es el que lleva cada clase si no se pone otro."
       />
       {sedeList.map((sede) => (
         <section key={sede.id} className="mb-10">

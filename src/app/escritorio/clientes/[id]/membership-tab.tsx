@@ -8,6 +8,7 @@ import type { Client } from "@/lib/clients/types";
 import { can, type StaffContext } from "@/lib/staff/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { MembershipControls } from "./membership-controls";
+import { InfoTip } from "@/components/ui/info-tip";
 
 const EVENT: Record<string, string> = {
   assigned: "Plan asignado",
@@ -112,10 +113,10 @@ export async function MembershipTab({ client, staff }: { client: Client; staff: 
       )}
       {canDelete && overview.plan_id && (
         <section className="border-t border-border pt-6">
-          <h2 className="mb-2 text-lg font-semibold">Quitar la membresía</h2>
-          <p className="mb-3 text-[15px] text-muted">
-            Deja al cliente sin plan: borra el plan, sus movimientos y todos los pagos. Los comprobantes aprobados vuelven a pendiente.
-          </p>
+          <h2 className="mb-3 text-lg font-semibold">
+            Quitar la membresía{" "}
+            <InfoTip text="Deja al cliente sin plan: borra el plan, sus movimientos y todos los pagos. Los comprobantes aprobados vuelven a pendiente." />
+          </h2>
           <OwnerDelete
             kind="membership"
             id={client.id}

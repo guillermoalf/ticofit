@@ -93,9 +93,6 @@ function DeskForm({ sedes, onDone }: { sedes: { id: string; name: string }[]; on
 
   return (
     <form onSubmit={submit} method="post" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-5">
-      <p className="text-[15px] text-muted">
-        Creá una cuenta para una computadora del gimnasio. Se inicia sesión una vez y cada persona entra con su PIN.
-      </p>
       <TextField label="Nombre (ej. Recepción Bellavista)" value={name} onChange={setName} required autoComplete="off" />
       <TextField label="Correo de la cuenta" value={email} onChange={setEmail} type="email" required autoComplete="off" />
       <TextField

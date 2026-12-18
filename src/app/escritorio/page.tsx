@@ -19,7 +19,7 @@ export default async function DeskHome() {
 
   return (
     <>
-      <DeskPageHeader title={`Hola, ${first}.`} description="Esto es lo que podés hacer desde esta computadora." />
+      <DeskPageHeader title={`Hola, ${first}.`} />
       <ClockCard {...clock} />
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {modules.map((m) => (

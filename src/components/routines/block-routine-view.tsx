@@ -84,11 +84,7 @@ function BlockItem({ block, videos }: { block: Block; videos: BlockVideo[] }) {
     <div className="border-t border-border first:border-t-0">
       {block.name.trim() && <h3 className="bg-surface-hover/60 px-5 py-2.5 font-semibold">{block.name}</h3>}
       <div className="px-5 py-4">
-        {block.free_text?.trim() ? (
-          <p className="text-[16px] leading-relaxed whitespace-pre-wrap">{block.free_text}</p>
-        ) : (
-          <p className="text-muted">Sin indicaciones para este bloque.</p>
-        )}
+        {block.free_text?.trim() && <p className="text-[16px] leading-relaxed whitespace-pre-wrap">{block.free_text}</p>}
         {videos.length > 0 && (
           <>
             <ul className="mt-4 flex flex-wrap gap-2">

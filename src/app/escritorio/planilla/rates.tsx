@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { PERIODS, type Period } from "@/lib/staff/payroll";
 import { BUTTON, CONTROL, LABEL } from "../salones/class-form";
 import { setRateAction } from "./actions";
+import { InfoTip } from "@/components/ui/info-tip";
 
 type Bracket = { from: string; to: string; pct: string };
 
@@ -47,9 +48,9 @@ export function RatesForm({ rates }: { rates: Record<string, unknown> }) {
 
   return (
     <div className="space-y-8">
-      <p className="text-[15px] text-muted">
-        Estos números los tiene que confirmar el contador de ticofit. Vacío = no se aplica. Cambiarlos no toca las planillas ya
-        aprobadas.
+      <p className="text-[15px] font-semibold">
+        Pendiente de confirmar con el contador{" "}
+        <InfoTip text="Vacío = no se aplica. Cambiarlos no toca las planillas ya aprobadas." />
       </p>
 
       <section className="rounded-2xl border border-border bg-surface p-4">
@@ -100,10 +101,9 @@ export function RatesForm({ rates }: { rates: Record<string, unknown> }) {
       </section>
 
       <section className="rounded-2xl border border-border bg-surface p-4">
-        <p className="font-semibold">Impuesto sobre la renta: tramos mensuales</p>
-        <p className="mb-3 text-sm text-muted">
-          Sobre el salario mensual. Cada tramo cobra su porcentaje solo sobre la parte que cae dentro de él. «Hasta» vacío = sin
-          límite.
+        <p className="mb-3 font-semibold">
+          Impuesto sobre la renta: tramos mensuales{" "}
+          <InfoTip text="Sobre el salario mensual. Cada tramo cobra su porcentaje solo sobre la parte que cae dentro de él. «Hasta» vacío = sin límite." />
         </p>
         {brackets.length > 0 && (
           <div className="mb-3 grid grid-cols-[1fr_1fr_100px_auto] items-end gap-2 text-sm">

@@ -47,13 +47,9 @@ export async function ReservationsTab({ client, staff }: { client: Client; staff
               : undefined
           }
         />
-        <p className="mt-3 text-sm text-muted">
-          Para reservarle, abrí la clase desde{" "}
-          <Link href="/escritorio/salones" className="font-semibold underline underline-offset-2">
-            Salones y clases
-          </Link>
-          .
-        </p>
+        <Link href="/escritorio/salones" className="mt-3 inline-block text-sm font-semibold underline underline-offset-2">
+          Reservar una clase
+        </Link>
       </section>
       <section>
         <h2 className="mb-3 text-lg font-semibold">Historial</h2>
