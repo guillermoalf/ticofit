@@ -48,7 +48,6 @@ export default async function PlantillaPage({ params }: { params: Promise<{ id: 
           {...(await loadBlocks(supabase, id))}
           suggestions={await blockNameSuggestions(supabase)}
           {...library}
-          doneHref={back}
         />
     </>
   );

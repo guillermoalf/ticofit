@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { ownerDeleteAction } from "@/app/escritorio/undo-actions";
@@ -19,6 +20,7 @@ export function OwnerDelete({
   question,
   done = "Borrado.",
   redirectTo,
+  icon = false,
   className,
 }: {
   kind: UndoKind;
@@ -28,11 +30,27 @@ export function OwnerDelete({
   question: string;
   done?: string;
   redirectTo?: string;
+  /** A trash-can icon instead of the word; `label` becomes its accessible name. */
+  icon?: boolean;
   className?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
+
+  if (!open && icon) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={label}
+        title={label}
+        className={cn("inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-[var(--danger)] hover:bg-surface-hover", className)}
+      >
+        <Trash2 size={18} aria-hidden="true" />
+      </button>
+    );
+  }
 
   if (!open) {
     return (

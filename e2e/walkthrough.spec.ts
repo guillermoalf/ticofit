@@ -90,9 +90,10 @@ test.describe.serial("sistema interno", () => {
     await desk.goto(`/escritorio/clientes/${a.clientId}?tab=rutina`);
     await desk.getByRole("button", { name: "Nueva rutina" }).click();
     await desk.waitForURL(/\/rutina\/[0-9a-f-]{36}$/);
-    await desk.getByLabel("Nombre de la rutina").fill("DEMO E2E Rutina");
-    await desk.getByRole("button", { name: "Guardar datos" }).click();
-    await expect(desk.getByText("Guardado.")).toBeVisible();
+    await desk.getByText("Datos de la rutina").click();
+    await desk.getByLabel("Nombre", { exact: true }).fill("DEMO E2E Rutina");
+    await desk.getByLabel("Nombre", { exact: true }).press("Enter");
+    await expect(desk.getByText("Guardando…")).toBeHidden();
     for (const day of ["Día 1", "Día 2"]) {
       await desk.getByRole("button", { name: "Agregar día" }).click();
       const section = desk.locator("section").filter({ has: desk.getByRole("heading", { name: day, exact: true }) });
@@ -226,9 +227,10 @@ test.describe.serial("sistema interno", () => {
     await desk.goto(`/escritorio/clientes/${a.clientId}?tab=rutina`);
     await desk.getByRole("button", { name: "Nueva rutina" }).click();
     await desk.waitForURL(/\/rutina\/[0-9a-f-]{36}$/);
-    await desk.getByLabel("Nombre de la rutina").fill("DEMO E2E Bloques");
-    await desk.getByRole("button", { name: "Guardar datos" }).click();
-    await expect(desk.getByText("Guardado.")).toBeVisible();
+    await desk.getByText("Datos de la rutina").click();
+    await desk.getByLabel("Nombre", { exact: true }).fill("DEMO E2E Bloques");
+    await desk.getByLabel("Nombre", { exact: true }).press("Enter");
+    await expect(desk.getByText("Guardando…")).toBeHidden();
 
     await desk.getByRole("button", { name: "Agregar día" }).click();
     // One click opens the types, one click on a type creates the block.
@@ -288,7 +290,8 @@ test.describe.serial("sistema interno", () => {
     await expect(desk.getByText("Reemplaza a")).toBeVisible();
     await desk.getByRole("button", { name: "Asignar" }).click();
     await desk.waitForURL(new RegExp(`/escritorio/clientes/${a.clientId}/rutina/[0-9a-f-]{36}$`));
-    await expect(desk.getByLabel("Nombre de la rutina")).toHaveValue("DEMO E2E Plantilla");
+    await desk.getByText("Datos de la rutina").click();
+    await expect(desk.getByLabel("Nombre", { exact: true })).toHaveValue("DEMO E2E Plantilla");
     await expect(desk.getByRole("heading", { name: "AMRAP", exact: true })).toBeVisible();
   });
 
