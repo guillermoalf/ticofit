@@ -23,10 +23,16 @@ type Accounts = {
 
 const acc = (): Accounts => JSON.parse(readFileSync("e2e/.data/accounts.json", "utf8"));
 
-/** Tomorrow in Costa Rica, YYYY-MM-DD. */
-function tomorrowCR(): string {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Costa_Rica" }).format(new Date());
-  return new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
+/**
+ * A class two hours from now (on the hour), Costa Rica time: inside the
+ * 24-hour booking window, never in the past.
+ */
+function soonCR(): { day: string; start: string; end: string } {
+  // Costa Rica is UTC-6 all year.
+  const t = new Date(Date.now() - 6 * 3_600_000 + 2 * 3_600_000);
+  const h = t.getUTCHours();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return { day: t.toISOString().slice(0, 10), start: `${pad(h)}:00`, end: h === 23 ? "23:59" : `${pad(h + 1)}:00` };
 }
 
 async function signIn(page: Page, email: string, password: string) {
@@ -54,7 +60,7 @@ test.describe.serial("sistema interno", () => {
   let desk: Page;
   let client: Page;
   let classUrl = "";
-  const day = tomorrowCR();
+  const { day, start, end } = soonCR();
 
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
     a = acc();
@@ -161,9 +167,10 @@ test.describe.serial("sistema interno", () => {
     await desk.goto(`${desk.url().split("?")[0]}?dia=${day}`);
     await desk.getByRole("button", { name: "+ Clase de una sola vez" }).click();
     await desk.getByLabel("Disciplina", { exact: true }).selectOption({ label: "Yoga" });
-    await desk.getByLabel("Empieza", { exact: true }).fill("10:00");
-    await desk.getByLabel("Termina", { exact: true }).fill("11:00");
-    await desk.getByLabel("Cupo (vacío = el de la disciplina)").fill("1");
+    await desk.getByLabel("Empieza", { exact: true }).fill(start);
+    await desk.getByLabel("Termina", { exact: true }).fill(end);
+    await desk.getByRole("button", { name: "Cambiar el cupo de esta clase" }).click();
+    await desk.getByLabel("Cupo", { exact: true }).fill("1");
     await desk.getByRole("button", { name: "Agregar clase" }).click();
     await expect(desk.getByText("Clase agregada.")).toBeVisible();
     await desk.reload();

@@ -43,10 +43,7 @@ export default async function WeeklySchedulePage({ searchParams }: { searchParam
           ← Salones
         </Link>
       </p>
-      <DeskPageHeader
-        title="Horario semanal"
-        info="Las clases que se repiten cada semana. El calendario se llena solo con estas; un cambio acá rehace las fechas futuras que no tienen reservas."
-      />
+      <DeskPageHeader title="Horario mensual" />
       {sedeList.map((sede) => {
         const opts = optionsBySede.get(sede.id)!;
         const name = (list: { id: string; name?: string; full_name?: string }[], id: string | null) =>
@@ -59,7 +56,7 @@ export default async function WeeklySchedulePage({ searchParams }: { searchParam
         const mine = templates.filter((t) => t.sede_id === sede.id);
         const formFor = (t: ClassTemplate | null) => (
           <div className="mb-6 rounded-2xl border border-border bg-surface p-4">
-            <h3 className="mb-3 font-semibold">{t ? "Cambiar clase semanal" : "Nueva clase semanal"}</h3>
+            <h3 className="mb-3 font-semibold">{t ? "Cambiar clase" : "Nueva clase"}</h3>
             <TemplateForm
               templateId={t?.id ?? null}
               initial={{
@@ -89,7 +86,7 @@ export default async function WeeklySchedulePage({ searchParams }: { searchParam
               <h2 className="text-lg font-semibold">{sede.name}</h2>
               {newSede !== sede.id && !editing && (
                 <Link href={`/escritorio/salones/horario?nueva=${sede.id}`} className={PILL}>
-                  + Clase semanal
+                  + Clase
                 </Link>
               )}
             </div>
@@ -130,7 +127,7 @@ export default async function WeeklySchedulePage({ searchParams }: { searchParam
               </ul>
             ) : (
               <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
-                Todavía no hay clases semanales en esta sede.
+                Sin clases todavía.
               </p>
             )}
           </section>

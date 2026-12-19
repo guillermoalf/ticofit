@@ -5,7 +5,7 @@ import { CancelReservationButton } from "@/components/schedule/cancel-button";
 import { DayCalendar } from "@/components/schedule/day-calendar";
 import { DayNav } from "@/components/schedule/day-nav";
 import { addDays, todayCR } from "@/lib/clients/body";
-import { pickDay, spotsLeft, type Salon, type Slot } from "@/lib/schedule";
+import { crTime, pickDay, spotsLeft, type Salon, type Slot } from "@/lib/schedule";
 import { cancelOwnAction } from "../actions";
 import { BookButton } from "../book-button";
 import { clientBooking } from "../data";
@@ -31,7 +31,7 @@ export default async function ClientSalonDay({
   if (!salon || salon.sede_id !== b.sede.id || !salon.active) notFound();
 
   const today = todayCR();
-  const maxDay = addDays(today, b.aheadDays);
+  const maxDay = addDays(today, Math.ceil(b.opensHours / 24));
   let day = pickDay(query.dia);
   if (day < today) day = today;
   if (day > maxDay) day = maxDay;
@@ -60,6 +60,8 @@ export default async function ClientSalonDay({
             ) : null;
           }
           if (!bookable || !future || spotsLeft(s) === 0) return null;
+          const opens = Date.parse(s.starts_at) - b.opensHours * 3600_000;
+          if (opens > now) return <span className="text-sm text-muted">Abre {crTime(new Date(opens).toISOString())}</span>;
           return <BookButton classId={s.class_id} label={s.discipline_name} />;
         }}
       />

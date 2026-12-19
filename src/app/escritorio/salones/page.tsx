@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Pencil } from "lucide-react";
 
 import { DeskPageHeader } from "@/components/desk/page-header";
 import { AutoRefresh } from "@/components/schedule/auto-refresh";
@@ -7,6 +8,7 @@ import type { Salon, Slot } from "@/lib/schedule";
 import { activeSedeIds, requireStaff } from "@/lib/staff/context";
 import { can } from "@/lib/staff/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { DeleteButton } from "./configurar/rows";
 
 export const dynamic = "force-dynamic";
 
@@ -36,11 +38,12 @@ export default async function SalonesPage() {
     }),
   );
 
+  const manage = can(staff, "salons.manage");
   const actions = (
     <div className="flex flex-wrap gap-2">
       {can(staff, "schedule.write") && (
         <Link href="/escritorio/salones/horario" className={PILL}>
-          Horario semanal
+          Horario mensual
         </Link>
       )}
       {can(staff, "salons.manage") && (
@@ -63,7 +66,6 @@ export default async function SalonesPage() {
             {perSede.length > 1 && <h2 className="mb-1 text-lg font-semibold">{sede.name}</h2>}
             <p className="mb-4 text-[15px] text-muted">
               Ahora: <span className="font-semibold text-ink tabular-nums">{now}</span> de {sede.building_capacity} personas
-              {sede.status !== "open" && " · sin reservas de clientes todavía"}
             </p>
             {rooms.length ? (
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -71,20 +73,30 @@ export default async function SalonesPage() {
                   const o = occupancy.find((x) => x.salon_id === r.id);
                   const todays = slots.filter((s) => s.salon_id === r.id && s.status === "scheduled").length;
                   return (
-                    <li key={r.id}>
+                    <li key={r.id} className="relative">
                       <Link
                         href={`/escritorio/salones/${r.id}`}
-                        className="block rounded-2xl border border-border bg-surface px-5 py-4 transition-colors hover:border-primary hover:bg-surface-hover"
+                        className="block rounded-2xl border border-border bg-surface px-5 py-4 pr-24 transition-colors hover:border-primary hover:bg-surface-hover"
                       >
-                        <span className="flex items-baseline justify-between gap-3">
-                          <span className="text-[17px] font-semibold">{r.name}</span>
-                          <span aria-hidden="true">→</span>
-                        </span>
+                        <span className="block text-[17px] font-semibold">{r.name}</span>
                         <span className="mt-1 block text-sm text-muted">
-                          Ahora {o?.booked ?? 0} / {r.capacity}
+                          Ahora {o?.booked ?? 0}
                           {o?.attended ? ` · ${o.attended} llegaron` : ""} · {todays} {todays === 1 ? "clase" : "clases"} hoy
                         </span>
                       </Link>
+                      {manage && (
+                        <span className="absolute top-3 right-3 flex items-center">
+                          <Link
+                            href="/escritorio/salones/configurar"
+                            aria-label={`Editar ${r.name}`}
+                            title="Editar"
+                            className="inline-flex size-9 items-center justify-center rounded-full hover:bg-surface-hover"
+                          >
+                            <Pencil size={18} aria-hidden="true" />
+                          </Link>
+                          <DeleteButton kind="salon" id={r.id} name={r.name} />
+                        </span>
+                      )}
                     </li>
                   );
                 })}

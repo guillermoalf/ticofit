@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { WEEKDAYS, type Discipline, type Salon } from "@/lib/schedule";
 import { endTemplateAction, saveTemplateAction, type TemplateInput } from "../actions";
-import { BUTTON, CONTROL, LABEL, type Coach } from "../class-form";
+import { BUTTON, CONTROL, CupoField, LABEL, type Coach } from "../class-form";
 
 /** Add or change one weekly class. Saving an edit rebuilds its future unbooked dates. */
 export function TemplateForm({
@@ -85,7 +85,7 @@ export function TemplateForm({
           <option value="">Elegí uno</option>
           {salones.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name} · {s.capacity} personas
+              {s.name}
             </option>
           ))}
         </select>
@@ -147,7 +147,7 @@ export function TemplateForm({
 
       <div>
         <label htmlFor={`${id}-c`} className={LABEL}>
-          Coach (opcional)
+          Coach
         </label>
         <select id={`${id}-c`} value={v.coach_staff_id} onChange={(e) => set({ coach_staff_id: e.target.value })} className={CONTROL}>
           <option value="">Sin asignar</option>
@@ -158,12 +158,11 @@ export function TemplateForm({
           ))}
         </select>
       </div>
-      <div>
-        <label htmlFor={`${id}-cap`} className={LABEL}>
-          Cupo (vacío = el de la disciplina)
-        </label>
-        <input id={`${id}-cap`} inputMode="numeric" value={v.capacity} onChange={(e) => set({ capacity: e.target.value })} className={CONTROL} />
-      </div>
+      <CupoField
+        cupo={disciplines.find((d) => d.id === v.discipline_id)?.default_capacity}
+        value={v.capacity}
+        onChange={(capacity) => set({ capacity })}
+      />
       <div>
         <label htmlFor={`${id}-from`} className={LABEL}>
           Desde
@@ -172,7 +171,7 @@ export function TemplateForm({
       </div>
       <div>
         <label htmlFor={`${id}-until`} className={LABEL}>
-          Hasta (opcional)
+          Hasta
         </label>
         <input id={`${id}-until`} type="date" value={v.valid_until} onChange={(e) => set({ valid_until: e.target.value })} className={CONTROL} />
       </div>
@@ -197,7 +196,7 @@ export function EndTemplateButton({ id, label }: { id: string; label: string }) 
       type="button"
       disabled={pending}
       onClick={() => {
-        if (!confirm(`¿Quitar «${label}» del horario semanal? Las fechas que ya tienen reservas se quedan.`)) return;
+        if (!confirm(`¿Quitar «${label}» del horario? Las fechas que ya tienen reservas se quedan.`)) return;
         start(async () => {
           const res = await endTemplateAction(id);
           if (!res.ok) return void toast.error(res.error);

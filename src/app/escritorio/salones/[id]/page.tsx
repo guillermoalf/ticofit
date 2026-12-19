@@ -46,7 +46,7 @@ export default async function SalonDayPage({
           ← Salones
         </Link>
       </p>
-      <DeskPageHeader title={salon.name} description={`Capacidad: ${salon.capacity} personas.${salon.active ? "" : " Está desactivado."}`} />
+      <DeskPageHeader title={salon.name} />
       <DayNav basePath={`/escritorio/salones/${salon.id}`} day={day} />
       {options && (
         <NewClassPanel
