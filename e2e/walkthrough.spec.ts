@@ -24,12 +24,12 @@ type Accounts = {
 const acc = (): Accounts => JSON.parse(readFileSync("e2e/.data/accounts.json", "utf8"));
 
 /**
- * A class two hours from now (on the hour), Costa Rica time: inside the
- * 24-hour booking window, never in the past.
+ * A class 3–4 hours from now (on the hour), Costa Rica time: inside the
+ * 24-hour booking window and past the 2-hour cancel cutoff.
  */
 function soonCR(): { day: string; start: string; end: string } {
   // Costa Rica is UTC-6 all year.
-  const t = new Date(Date.now() - 6 * 3_600_000 + 2 * 3_600_000);
+  const t = new Date(Date.now() - 6 * 3_600_000 + 4 * 3_600_000);
   const h = t.getUTCHours();
   const pad = (n: number) => String(n).padStart(2, "0");
   return { day: t.toISOString().slice(0, 10), start: `${pad(h)}:00`, end: h === 23 ? "23:59" : `${pad(h + 1)}:00` };
@@ -162,7 +162,7 @@ test.describe.serial("sistema interno", () => {
 
   test("salones: clase de un solo cupo y lo ocupa otro cliente", async () => {
     await desk.goto("/escritorio/salones");
-    await desk.getByRole("link", { name: /^Open gym/ }).first().click();
+    await desk.getByRole("link", { name: /^DEMO E2E Sala/ }).first().click();
     await desk.waitForURL(/\/escritorio\/salones\/[0-9a-f-]+/);
     await desk.goto(`${desk.url().split("?")[0]}?dia=${day}`);
     await desk.getByRole("button", { name: "+ Clase de una sola vez" }).click();
@@ -211,7 +211,7 @@ test.describe.serial("sistema interno", () => {
 
   test("cliente: clase llena, el escritorio libera el cupo, reserva y cancela", async () => {
     await client.goto("/portal/clases");
-    await client.getByRole("link", { name: "Open gym" }).click();
+    await client.getByRole("link", { name: "DEMO E2E Sala" }).click();
     await client.waitForURL(/\/portal\/clases\/[0-9a-f-]+/);
     const salonUrl = `${client.url().split("?")[0]}?dia=${day}`;
     await client.goto(salonUrl);

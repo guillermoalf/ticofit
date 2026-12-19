@@ -39,7 +39,7 @@ export function CupoField({ cupo, value, onChange }: { cupo: number | undefined;
         <input id={`${id}-cap`} inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} className={CONTROL} />
       ) : (
         <p className="flex min-h-[46px] items-center gap-2">
-          <span className="tabular-nums">{cupo ? `${cupo} personas` : "—"}</span>
+          <span className="tabular-nums">{cupo ? `${cupo} ${cupo === 1 ? "persona" : "personas"}` : "—"}</span>
           <button
             type="button"
             aria-label="Cambiar el cupo de esta clase"

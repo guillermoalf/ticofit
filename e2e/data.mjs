@@ -74,6 +74,9 @@ async function seed() {
     "other membership",
   );
 
+  // Its own salón, so the run never depends on (or touches) the real ones.
+  must(await admin.from("salones").insert({ sede_id: SEDE, name: "DEMO E2E Sala", capacity: 25, sort_order: 999 }), "salon");
+
   mkdirSync(DIR, { recursive: true });
   writeFileSync(
     FILE,
@@ -107,6 +110,13 @@ async function teardown(quiet = false) {
     must(await admin.from("classes").delete().in("created_by_staff", staffIds), "delete classes");
     must(await admin.from("class_templates").delete().in("created_by_staff", staffIds), "delete templates");
     must(await admin.from("client_routines").delete().is("client_id", null).in("created_by_staff", staffIds), "delete templates");
+  }
+  const { data: salas } = await admin.from("salones").select("id").like("name", "DEMO E2E%");
+  const salaIds = (salas ?? []).map((r) => r.id);
+  if (salaIds.length) {
+    must(await admin.from("classes").delete().in("salon_id", salaIds), "delete sala classes");
+    must(await admin.from("class_templates").delete().in("salon_id", salaIds), "delete sala templates");
+    must(await admin.from("salones").delete().in("id", salaIds), "delete salas");
   }
   if (clientIds.length) must(await admin.from("clients").delete().in("id", clientIds), "delete clients");
   if (staffIds.length) must(await admin.from("staff").delete().in("id", staffIds), "delete staff");

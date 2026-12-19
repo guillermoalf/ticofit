@@ -216,7 +216,7 @@ export function DisciplineItem({ discipline: d }: { discipline: Discipline }) {
       ) : (
         <>
           <span className="flex-1">{d.name}</span>
-          <span className="text-sm text-muted tabular-nums">{d.default_capacity} personas</span>
+          <span className="text-sm text-muted tabular-nums">{d.default_capacity} {d.default_capacity === 1 ? "persona" : "personas"}</span>
           <button type="button" aria-label={`Editar ${d.name}`} title="Editar" onClick={() => setEditing(true)} className={ICON}>
             <Pencil size={18} aria-hidden="true" />
           </button>

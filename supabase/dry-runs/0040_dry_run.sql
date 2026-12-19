@@ -551,18 +551,23 @@ begin
   v := public.dryrun_value(format($q$select capacity::text from public.classes where id = %L$q$, cls));
   if v is distinct from '12' then f := f || ('one-off cupo ' || coalesce(v, 'null'))::text; end if;
   tpl := public.class_template_save(null, format('{"sede_id":"bellavista","discipline_id":"%s","salon_id":"%s","weekdays":[1,2,3,4,5,6,7],"start_time":"06:00","duration_min":60}', d, s_small)::jsonb);
-  v := public.dryrun_value(format($q$select min(capacity)::text from public.class_slots('bellavista', %L) where discipline_id = %L$q$, d1, d));
+  perform count(*) from public.class_slots('bellavista', d1);
+  v := public.dryrun_value(format($q$select min(capacity)::text from public.classes where template_id = %L$q$, tpl));
   if v is distinct from '12' then f := f || ('template cupo ' || coalesce(v, 'null'))::text; end if;
   f := f || public.dryrun_check('staff books 30 h ahead', format($q$select public.reservation_book(%L, %L)$q$, c30, k1), 'ok:1');
 
   -- PIN to delete
   v := public.structure_delete_pin('salon', s_del, '0000');
   if v is distinct from 'WRONG_PIN' then f := f || ('wrong pin ' || coalesce(v, 'null'))::text; end if;
+  execute 'reset role';
   if (select failed_attempts from public.staff_pins where staff_id = o) <> 1 then f := f || 'wrong pin not counted'::text; end if;
   if not exists (select 1 from public.salones where id = s_del) then f := f || 'deleted with wrong pin'::text; end if;
+  execute 'set local role authenticated';
   v := public.structure_delete_pin('salon', s_del, '4321');
   if v is distinct from 'OK' then f := f || ('right pin ' || coalesce(v, 'null'))::text; end if;
+  execute 'reset role';
   if exists (select 1 from public.salones where id = s_del) then f := f || 'not deleted with pin'::text; end if;
+  execute 'set local role authenticated';
   perform set_config('request.headers', hc, true);
   f := f || public.dryrun_check('coach deletes', format($q$select public.structure_delete_pin('salon', %L, '4321')$q$, s_small), '%NOT_ALLOWED%');
 
