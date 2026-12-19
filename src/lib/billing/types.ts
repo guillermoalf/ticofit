@@ -52,6 +52,7 @@ export type Payment = {
   paid_on: string;
   periods: number;
   method: "receipt" | "cash";
+  receipt_id: string | null;
   recorded_by_staff: string | null;
   created_at: string;
 };
