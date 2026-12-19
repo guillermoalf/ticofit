@@ -10,7 +10,8 @@ export type ClientBooking = {
   /** active or overdue: may book. */
   canBook: boolean;
   cutoffHours: number;
-  aheadDays: number;
+  /** Booking opens this many hours before a class. */
+  opensHours: number;
 };
 
 /** The signed-in client's file, sede and booking rules. */
@@ -20,7 +21,7 @@ export async function clientBooking(): Promise<ClientBooking> {
   const supabase = await createClient();
   const [{ data: file }, { data: settings }] = await Promise.all([
     supabase.from("clients").select("id, sede_id").eq("user_id", userId).maybeSingle(),
-    supabase.from("app_settings").select("key, value").in("key", ["reservations.cancel_cutoff_hours", "reservations.book_ahead_days"]),
+    supabase.from("app_settings").select("key, value").in("key", ["reservations.cancel_cutoff_hours", "reservations.opens_hours_before"]),
   ]);
   const setting = (key: string, fallback: number) => {
     const v = Number((settings ?? []).find((s) => s.key === key)?.value);
@@ -38,6 +39,6 @@ export async function clientBooking(): Promise<ClientBooking> {
     sede: (sede as ClientBooking["sede"]) ?? null,
     canBook: overview?.status === "active" || overview?.status === "overdue",
     cutoffHours: setting("reservations.cancel_cutoff_hours", 2),
-    aheadDays: setting("reservations.book_ahead_days", 7),
+    opensHours: setting("reservations.opens_hours_before", 24),
   };
 }

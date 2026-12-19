@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import type { Discipline, Salon } from "@/lib/schedule";
@@ -20,6 +21,41 @@ function addMinutes(time: string, minutes: number): string {
   const [h, m] = time.split(":").map(Number);
   const t = Math.min(h * 60 + m + minutes, 23 * 60 + 59);
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+
+/**
+ * The class's cupo: the discipline's, shown as data, with a pencil to set
+ * another for this class. `value` "" means the discipline's.
+ */
+export function CupoField({ cupo, value, onChange }: { cupo: number | undefined; value: string; onChange: (v: string) => void }) {
+  const id = useId();
+  const [editing, setEditing] = useState(value !== "");
+  return (
+    <div>
+      <label htmlFor={`${id}-cap`} className={LABEL}>
+        Cupo
+      </label>
+      {editing ? (
+        <input id={`${id}-cap`} inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} className={CONTROL} />
+      ) : (
+        <p className="flex min-h-[46px] items-center gap-2">
+          <span className="tabular-nums">{cupo ? `${cupo} ${cupo === 1 ? "persona" : "personas"}` : "—"}</span>
+          <button
+            type="button"
+            aria-label="Cambiar el cupo de esta clase"
+            title="Cambiar cupo"
+            onClick={() => {
+              onChange(cupo ? String(cupo) : "");
+              setEditing(true);
+            }}
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full hover:bg-surface-hover"
+          >
+            <Pencil size={16} aria-hidden="true" />
+          </button>
+        </p>
+      )}
+    </div>
+  );
 }
 
 /** A one-off class, or one occurrence being moved or changed. */
@@ -90,7 +126,7 @@ export function ClassForm({
         <select id={`${id}-s`} value={v.salon_id} onChange={(e) => set({ salon_id: e.target.value })} className={CONTROL} required>
           {salones.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name} · {s.capacity} personas
+              {s.name}
             </option>
           ))}
         </select>
@@ -128,7 +164,7 @@ export function ClassForm({
       </div>
       <div>
         <label htmlFor={`${id}-c`} className={LABEL}>
-          Coach (opcional)
+          Coach
         </label>
         <select id={`${id}-c`} value={v.coach_staff_id} onChange={(e) => set({ coach_staff_id: e.target.value })} className={CONTROL}>
           <option value="">Sin asignar</option>
@@ -139,18 +175,11 @@ export function ClassForm({
           ))}
         </select>
       </div>
-      <div>
-        <label htmlFor={`${id}-cap`} className={LABEL}>
-          Cupo (vacío = el de la disciplina)
-        </label>
-        <input
-          id={`${id}-cap`}
-          inputMode="numeric"
-          value={v.capacity}
-          onChange={(e) => set({ capacity: e.target.value })}
-          className={CONTROL}
-        />
-      </div>
+      <CupoField
+        cupo={disciplines.find((d) => d.id === v.discipline_id)?.default_capacity}
+        value={v.capacity}
+        onChange={(capacity) => set({ capacity })}
+      />
       <div className="sm:col-span-2">
         <button type="submit" disabled={pending || !ready} className={BUTTON}>
           {classId ? "Guardar cambios" : "Agregar clase"}

@@ -140,7 +140,7 @@ export type TemplateInput = {
 export async function saveTemplateAction(id: string | null, input: TemplateInput): Promise<Result<{ id: string }>> {
   const auth = await staffForAction("schedule.write");
   if (!auth.staff) return { ok: false, error: auth.error };
-  if (id && !uuid(id)) return { ok: false, error: "No se encontró esa clase semanal." };
+  if (id && !uuid(id)) return { ok: false, error: "No se encontró esa clase del horario." };
   if (!uuid(input.discipline_id)) return { ok: false, error: "Elegí la disciplina." };
   if (!uuid(input.salon_id)) return { ok: false, error: "Elegí el salón." };
   const days = [...new Set(input.weekdays)].filter((d) => Number.isInteger(d) && d >= 1 && d <= 7).sort();
@@ -183,99 +183,87 @@ export async function saveTemplateAction(id: string | null, input: TemplateInput
   return {
     ok: true,
     id: data as string,
-    message: id ? "Horario actualizado. Las clases futuras sin reservas se rehicieron." : "Clase semanal agregada.",
+    message: id ? "Horario actualizado. Las clases futuras sin reservas se rehicieron." : "Clase agregada al horario.",
   };
 }
 
 export async function endTemplateAction(id: string): Promise<Result> {
   const auth = await staffForAction("schedule.write");
   if (!auth.staff) return { ok: false, error: auth.error };
-  if (!uuid(id)) return { ok: false, error: "No se encontró esa clase semanal." };
+  if (!uuid(id)) return { ok: false, error: "No se encontró esa clase del horario." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("class_template_end", { p_id: id });
   if (error) return { ok: false, error: scheduleError(error) };
   refresh();
-  return { ok: true, message: "Clase semanal quitada. Las clases que ya tenían reservas siguen en el calendario." };
+  return { ok: true, message: "Clase quitada del horario." };
 }
 
 // --- Salones and disciplines (salons.manage, owners only) ----------------------------------------
 
-export type SalonInput = { name: string; capacity: string; sort_order: string; active: boolean };
-
-export async function saveSalonAction(id: string | null, sedeId: string, input: SalonInput): Promise<Result> {
+export async function saveSalonAction(id: string | null, sedeId: string, rawName: string): Promise<Result> {
   const auth = await staffForAction("salons.manage");
   if (!auth.staff) return { ok: false, error: auth.error };
   if (id && !uuid(id)) return { ok: false, error: "No se encontró el salón." };
   if (!id && !auth.staff.sede_ids.includes(sedeId)) return { ok: false, error: "Tu rol no permite hacer esto." };
-  const name = input.name.trim().replace(/\s+/g, " ");
+  const name = rawName.trim().replace(/\s+/g, " ");
   if (name.length < 2 || name.length > 60) return { ok: false, error: "Poné un nombre de 2 a 60 letras." };
-  const capacity = optionalInt(input.capacity, 1, 200);
-  if (!capacity) return { ok: false, error: "La capacidad va de 1 a 200 personas." };
-  const order = optionalInt(input.sort_order, 0, 999) ?? 0;
 
   const supabase = await createClient();
-  const row = { name, capacity, sort_order: order, active: input.active };
   const { data, error } = id
-    ? await supabase.from("salones").update(row).eq("id", id).select("id")
-    : await supabase.from("salones").insert({ ...row, sede_id: sedeId }).select("id");
+    ? await supabase.from("salones").update({ name }).eq("id", id).select("id")
+    : await supabase.from("salones").insert({ name, sede_id: sedeId, sort_order: 100 }).select("id");
   if (error || !data?.length) return { ok: false, error: error ? scheduleError(error) : "Tu rol no permite hacer esto." };
   refresh();
   return { ok: true, message: id ? "Salón guardado." : "Salón agregado." };
 }
 
-export type DisciplineInput = { name: string; default_capacity: string; default_minutes: string; sort_order: string; active: boolean };
-
 function slugify(name: string): string {
   return name
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 40);
 }
 
-export async function saveDisciplineAction(id: string | null, input: DisciplineInput): Promise<Result> {
+/** A discipline is a name and its cupo: how many people a class of it takes. */
+export async function saveDisciplineAction(id: string | null, input: { name: string; cupo: string }): Promise<Result> {
   const auth = await staffForAction("salons.manage");
   if (!auth.staff) return { ok: false, error: auth.error };
   if (id && !uuid(id)) return { ok: false, error: "No se encontró la disciplina." };
   const name = input.name.trim().replace(/\s+/g, " ");
   if (name.length < 2 || name.length > 60) return { ok: false, error: "Poné un nombre de 2 a 60 letras." };
-  const capacity = optionalInt(input.default_capacity, 1, 200);
-  if (capacity === undefined) return { ok: false, error: "El cupo va de 1 a 200, o vacío para usar el del salón." };
-  const minutes = optionalInt(input.default_minutes, 15, 240);
-  if (!minutes) return { ok: false, error: "La duración va de 15 a 240 minutos." };
-  const order = optionalInt(input.sort_order, 0, 999) ?? 0;
+  const cupo = optionalInt(input.cupo, 1, 200);
+  if (!cupo) return { ok: false, error: "El cupo va de 1 a 200 personas." };
 
   const supabase = await createClient();
-  const row = { name, default_capacity: capacity, default_minutes: minutes, sort_order: order, active: input.active };
+  const row = { name, default_capacity: cupo };
   let res;
   if (id) {
     res = await supabase.from("disciplines").update(row).eq("id", id).select("id");
   } else {
     const slug = slugify(name);
     if (slug.length < 2) return { ok: false, error: "Poné un nombre con letras." };
-    res = await supabase.from("disciplines").insert({ ...row, slug }).select("id");
+    res = await supabase.from("disciplines").insert({ ...row, slug, sort_order: 100 }).select("id");
   }
   if (res.error || !res.data?.length) return { ok: false, error: res.error ? scheduleError(res.error) : "Tu rol no permite hacer esto." };
   refresh();
   return { ok: true, message: id ? "Disciplina guardada." : "Disciplina agregada." };
 }
 
-/** The salón a discipline uses by default in one sede (salonId "" clears it). */
-export async function setDisciplineSalonAction(disciplineId: string, sedeId: string, salonId: string): Promise<Result> {
+/** Deletes a salón or a discipline, with everything scheduled in it, after the PIN. */
+export async function deleteStructureAction(kind: "salon" | "discipline", id: string, pin: string): Promise<Result> {
   const auth = await staffForAction("salons.manage");
   if (!auth.staff) return { ok: false, error: auth.error };
-  if (!uuid(disciplineId) || !auth.staff.sede_ids.includes(sedeId)) return { ok: false, error: "Tu rol no permite hacer esto." };
+  if (!uuid(id)) return { ok: false, error: "No se encontró." };
+  if (!/^\d{4}$/.test(pin)) return { ok: false, error: "El PIN son 4 números." };
   const supabase = await createClient();
-  const salon = uuid(salonId);
-  // Delete + insert: the grant only lets salon_id be updated, which an upsert can't limit itself to.
-  const del = await supabase.from("discipline_salons").delete().eq("discipline_id", disciplineId).eq("sede_id", sedeId);
-  if (del.error) return { ok: false, error: scheduleError(del.error) };
-  if (salon) {
-    const { error } = await supabase.from("discipline_salons").insert({ discipline_id: disciplineId, sede_id: sedeId, salon_id: salon });
-    if (error) return { ok: false, error: scheduleError(error) };
-  }
+  const { data, error } = await supabase.rpc("structure_delete_pin", { p_kind: kind, p_id: id, p_pin: pin });
+  if (error) return { ok: false, error: scheduleError(error) };
+  if (data === "WRONG_PIN") return { ok: false, error: "PIN incorrecto." };
+  if (data === "PIN_LOCKED") return { ok: false, error: "PIN bloqueado por intentos. Esperá unos minutos." };
+  if (data !== "OK") return { ok: false, error: "No se pudo borrar." };
   refresh();
-  return { ok: true, message: "Salón por defecto guardado." };
+  return { ok: true, message: kind === "salon" ? "Salón borrado." : "Disciplina borrada." };
 }

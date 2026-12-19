@@ -95,7 +95,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
       </p>
       <DeskPageHeader
         title={slot.discipline_name}
-        description={`${formatDate(day)} · ${crTime(c.starts_at)} a ${crTime(c.ends_at)} · ${slot.salon_name}${slot.coach_name ? ` · ${slot.coach_name}` : ""}${c.template_id ? " · del horario semanal" : ""}`}
+        description={`${formatDate(day)} · ${crTime(c.starts_at)} a ${crTime(c.ends_at)} · ${slot.salon_name}${slot.coach_name ? ` · ${slot.coach_name}` : ""}${c.template_id ? " · del horario mensual" : ""}`}
       />
       {c.status === "cancelled" ? (
         <p className="mb-6 rounded-2xl border border-border-strong bg-surface px-5 py-4">
@@ -128,7 +128,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
       {canSchedule && options && (
         <section className="space-y-4">
           <h2 className="text-lg font-semibold">
-            Cambiar esta clase <InfoTip text="Cambia solo esta fecha. Para todas las semanas, usá el horario semanal." />
+            Cambiar esta clase <InfoTip text="Cambia solo esta fecha. Para todas las semanas, usá el horario mensual." />
           </h2>
           <div className="rounded-2xl border border-border bg-surface p-4">
             <ClassForm

@@ -29,7 +29,7 @@ export type Salon = {
   id: string;
   sede_id: string;
   name: string;
-  capacity: number;
+  capacity: number | null;
   sort_order: number;
   active: boolean;
 };
@@ -38,7 +38,7 @@ export type Discipline = {
   id: string;
   slug: string;
   name: string;
-  default_capacity: number | null;
+  default_capacity: number;
   default_minutes: number;
   sort_order: number;
   active: boolean;
@@ -154,6 +154,7 @@ const ERRORS: Record<string, string> = {
   SEDE_NOT_OPEN: "Esta sede todavía no recibe reservas.",
   CLASS_STARTED: "Esa clase ya empezó.",
   TOO_FAR_AHEAD: "Todavía no se puede reservar ese día.",
+  TOO_EARLY: "La reserva abre 24 horas antes de la clase.",
   MEMBERSHIP_INACTIVE: "La membresía no está activa. Hay que ponerse al día para reservar.",
   ALREADY_BOOKED: "Ya tiene un espacio en esa clase.",
   CLASS_FULL: "La clase está llena.",
