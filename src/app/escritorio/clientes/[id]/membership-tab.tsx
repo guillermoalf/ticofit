@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { ReceiptBadge, StatusBadge } from "@/components/billing/status-badge";
 import { OwnerDelete } from "@/components/desk/owner-delete";
 import { InfoTip } from "@/components/ui/info-tip";
-import { formatDate, formatMoment, todayCR } from "@/lib/clients/body";
+import { formatDate, todayCR } from "@/lib/clients/body";
 import { signReceiptUrls } from "@/lib/billing/signed-urls";
 import { formatCRC, type Overview, type Payment, type Plan, type Receipt } from "@/lib/billing/types";
 import type { Client } from "@/lib/clients/types";
@@ -17,7 +17,7 @@ type ReceiptRow = Receipt & { reviewed_by_staff: string | null };
 const TH = "px-4 py-2.5 text-left text-xs font-semibold tracking-[0.6px] text-muted uppercase";
 const TD = "px-4 py-2.5 whitespace-nowrap";
 
-/** What a desk needs here: the plan and its status, the receipts and the payments. */
+/** What a desk needs here: the plan and its status, and one list of payments. */
 export async function MembershipTab({ client, staff }: { client: Client; staff: StaffContext }) {
   const supabase = await createClient();
   const [{ data: overview, error }, { data: plans }, { data: receipts }, { data: payments }, { data: people }] = await Promise.all([
@@ -42,6 +42,20 @@ export async function MembershipTab({ client, staff }: { client: Client; staff: 
   const canDelete = can(staff, "data.delete");
   const today = todayCR();
   const o = overview;
+
+  // One row per payment: an SINPE receipt (with the payment it made, once
+  // approved) or a cash payment. Never the same money twice.
+  type Row = { key: string; date: string; sort: string; amount: number; periods: number | null; by: string | null; receipt?: ReceiptRow; payment?: Payment };
+  const byReceipt = new Map(pays.filter((p) => p.receipt_id).map((p) => [p.receipt_id as string, p]));
+  const rows: Row[] = [
+    ...list.map((r) => {
+      const p = byReceipt.get(r.id);
+      return { key: r.id, date: p?.paid_on ?? r.paid_on, sort: r.created_at, amount: p?.amount_crc ?? r.amount_crc, periods: p?.periods ?? null, by: r.reviewed_by_staff, receipt: r, payment: p };
+    }),
+    ...pays
+      .filter((p) => !p.receipt_id || !list.some((r) => r.id === p.receipt_id))
+      .map((p) => ({ key: p.id, date: p.paid_on, sort: p.created_at, amount: p.amount_crc, periods: p.periods, by: p.recorded_by_staff, payment: p })),
+  ].sort((x, y) => (x.date === y.date ? y.sort.localeCompare(x.sort) : y.date.localeCompare(x.date)));
 
   const until = !o.has_membership
     ? null
@@ -78,73 +92,58 @@ export async function MembershipTab({ client, staff }: { client: Client; staff: 
         </div>
       </Card>
 
-      <Card title="Comprobantes" count={list.length}>
-        {list.length ? (
-          <Table head={["Subido", "Comprobante", "Estado", "Revisó", ""]}>
-            {list.map((r) => (
-              <tr key={r.id}>
-                <td className={TD}>{formatMoment(r.created_at)}</td>
+      <Card title="Pagos" count={rows.length}>
+        {rows.length ? (
+          <Table head={["Fecha", "Monto", "Meses", "Forma", "Estado", "Revisó", ""]}>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <td className={TD}>{formatDate(row.date)}</td>
+                <td className={`${TD} tabular-nums`}>{formatCRC(row.amount)}</td>
+                <td className={`${TD} tabular-nums`}>{row.periods ?? <span className="text-muted">—</span>}</td>
                 <td className={TD}>
-                  {urls[r.file_path] ? (
-                    <a href={urls[r.file_path]} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
-                      Ver
-                    </a>
+                  {row.receipt ? (
+                    <span className="inline-flex items-center gap-2">
+                      SINPE
+                      {urls[row.receipt.file_path] && (
+                        <a href={urls[row.receipt.file_path]} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
+                          Ver
+                        </a>
+                      )}
+                    </span>
                   ) : (
-                    <span className="text-muted">—</span>
+                    "Efectivo"
                   )}
                 </td>
                 <td className={TD}>
                   <span className="inline-flex items-center gap-1.5">
-                    <ReceiptBadge status={r.status} />
-                    {r.status === "rejected" && r.reject_reason && <InfoTip text={r.reject_reason} />}
+                    <ReceiptBadge status={row.receipt?.status ?? "approved"} />
+                    {row.receipt?.status === "rejected" && row.receipt.reject_reason && <InfoTip text={row.receipt.reject_reason} />}
                   </span>
                 </td>
-                <td className={TD}>{(r.reviewed_by_staff && names[r.reviewed_by_staff]) || <span className="text-muted">—</span>}</td>
+                <td className={TD}>{(row.by && names[row.by]) || <span className="text-muted">—</span>}</td>
                 <td className="px-2 py-1 text-right">
-                  {canDelete && (
-                    <OwnerDelete
-                      kind="receipt"
-                      id={r.id}
-                      icon
-                      label="Borrar comprobante"
-                      question={r.status === "approved" ? "¿Borrar el comprobante y el pago que generó?" : "¿Borrar este comprobante?"}
-                      done="Comprobante borrado."
-                    />
-                  )}
-                </td>
-              </tr>
-            ))}
-          </Table>
-        ) : (
-          <Empty>Sin comprobantes.</Empty>
-        )}
-      </Card>
-
-      <Card title="Pagos" count={pays.length}>
-        {pays.length ? (
-          <Table head={["Fecha", "Monto", "Meses", "Forma", "Registró", ""]}>
-            {pays.map((p) => (
-              <tr key={p.id}>
-                <td className={TD}>{formatDate(p.paid_on)}</td>
-                <td className={`${TD} tabular-nums`}>{formatCRC(p.amount_crc)}</td>
-                <td className={`${TD} tabular-nums`}>{p.periods}</td>
-                <td className={TD}>{p.method === "cash" ? "Efectivo" : "Comprobante"}</td>
-                <td className={TD}>{(p.recorded_by_staff && names[p.recorded_by_staff]) || <span className="text-muted">—</span>}</td>
-                <td className="px-2 py-1 text-right">
-                  {canDelete && (
-                    <OwnerDelete
-                      kind="payment"
-                      id={p.id}
-                      icon
-                      label="Borrar pago"
-                      question={
-                        p.method === "receipt"
-                          ? "¿Borrar este pago? Se le restan los meses y el comprobante vuelve a pendiente."
-                          : `¿Borrar este pago? Se le ${p.periods === 1 ? "resta 1 mes" : `restan ${p.periods} meses`} a la membresía.`
-                      }
-                      done="Pago borrado."
-                    />
-                  )}
+                  {canDelete &&
+                    (row.receipt ? (
+                      <OwnerDelete
+                        kind="receipt"
+                        id={row.receipt.id}
+                        icon
+                        label="Borrar pago"
+                        question={row.receipt.status === "approved" ? "¿Borrar este pago y su comprobante?" : "¿Borrar este comprobante?"}
+                        done="Borrado."
+                      />
+                    ) : (
+                      row.payment && (
+                        <OwnerDelete
+                          kind="payment"
+                          id={row.payment.id}
+                          icon
+                          label="Borrar pago"
+                          question={`¿Borrar este pago? Se le ${row.payment.periods === 1 ? "resta 1 mes" : `restan ${row.payment.periods} meses`} a la membresía.`}
+                          done="Pago borrado."
+                        />
+                      )
+                    ))}
                 </td>
               </tr>
             ))}
