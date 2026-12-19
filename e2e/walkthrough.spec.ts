@@ -119,9 +119,16 @@ test.describe.serial("sistema interno", () => {
   test("membresía: pago en efectivo", async () => {
     await desk.goto(`/escritorio/clientes/${a.clientId}?tab=pagos`);
     const assign = desk.getByRole("button", { name: "Asignar plan" });
-    if (await assign.isVisible()) await assign.click();
-    await desk.getByRole("button", { name: "Registrar pago" }).click();
-    await expect(desk.getByRole("heading", { name: "Pagos", exact: true }).locator("..")).toContainText("40.000");
+    if (await assign.isVisible()) {
+      await assign.click();
+      await desk.getByRole("dialog", { name: "Asignar plan" }).getByRole("button", { name: "Asignar plan" }).click();
+      await expect(desk.getByRole("button", { name: "Cambiar plan" })).toBeVisible();
+    }
+    await desk.getByRole("button", { name: "Pago en efectivo" }).click();
+    await desk.getByRole("dialog", { name: "Pago en efectivo" }).getByRole("button", { name: "Registrar pago" }).click();
+    await expect(desk.getByText("Pago en efectivo registrado.")).toBeVisible();
+    await desk.getByRole("heading", { name: /^Pagos/ }).click();
+    await expect(desk.locator("details").filter({ has: desk.getByRole("heading", { name: /^Pagos/ }) })).toContainText("40.000");
   });
 
   test("cliente nuevo con patologías y lesiones; rutina desde Ejercicios", async () => {
