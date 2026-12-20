@@ -32,6 +32,11 @@ function soonCR(): { day: string; start: string; end: string } {
   const t = new Date(Date.now() - 6 * 3_600_000 + 4 * 3_600_000);
   const h = t.getUTCHours();
   const pad = (n: number) => String(n).padStart(2, "0");
+  // Sunday the club is closed and the calendar already shows the next week.
+  if (t.getUTCDay() === 0) {
+    const monday = new Date(t.getTime() + 86_400_000).toISOString().slice(0, 10);
+    return { day: monday, start: "10:00", end: "11:00" };
+  }
   return { day: t.toISOString().slice(0, 10), start: `${pad(h)}:00`, end: h === 23 ? "23:59" : `${pad(h + 1)}:00` };
 }
 
