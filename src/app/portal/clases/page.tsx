@@ -1,15 +1,32 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { CancelReservationButton } from "@/components/schedule/cancel-button";
 import { RESERVATION_SELECT, ReservationList, isUpcoming, type ReservationItem } from "@/components/schedule/reservation-list";
-import type { Salon } from "@/lib/schedule";
+import { WeekCalendar, addDaysKey, mondayOf, type WeekClass } from "@/components/schedule/week-calendar";
+import { todayCR } from "@/lib/clients/body";
 import { cancelOwnAction } from "./actions";
 import { clientBooking } from "./data";
 
 export const dynamic = "force-dynamic";
 
-/** The client's salones and their upcoming classes. */
-export default async function ClasesPage() {
+function WeekArrow({ to, label, dir }: { to: string | null; label: string; dir: "prev" | "next" }) {
+  const cls = "inline-flex size-10 items-center justify-center rounded-full border border-crema-claro/40 text-crema-claro";
+  const icon = dir === "prev" ? <ChevronLeft size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />;
+  return to ? (
+    <Link href={`/portal/clases?semana=${to}`} aria-label={label} className={`${cls} hover:bg-crema-claro/10`}>
+      {icon}
+    </Link>
+  ) : (
+    <span aria-hidden="true" className={`${cls} opacity-30`}>
+      {icon}
+    </span>
+  );
+}
+
+/** The client's reservations and the sede's weekly calendar. */
+export default async function ClasesPage({ searchParams }: { searchParams: Promise<{ semana?: string }> }) {
+  const query = await searchParams;
   const b = await clientBooking();
   if (!b.clientId || !b.sede) {
     return (
@@ -19,8 +36,16 @@ export default async function ClasesPage() {
       </main>
     );
   }
-  const [{ data: salones }, { data: res }] = await Promise.all([
-    b.supabase.from("salones").select("id, sede_id, name, capacity, sort_order, active").eq("sede_id", b.sede.id).eq("active", true).order("sort_order").order("name"),
+  // Weeks from this one to the last one that starts within this month.
+  const today = todayCR();
+  const first = mondayOf(today);
+  const monthEnd = addDaysKey(`${today.slice(0, 7)}-01`, 40).slice(0, 7) + "-01";
+  let last = first;
+  while (addDaysKey(last, 7) < monthEnd) last = addDaysKey(last, 7);
+  const asked = query.semana && /^\d{4}-\d{2}-\d{2}$/.test(query.semana) ? mondayOf(query.semana) : first;
+  const monday = asked < first ? first : asked > last ? last : asked;
+  const [{ data: week }, { data: res }] = await Promise.all([
+    b.supabase.rpc("public_week", { p_sede_id: b.sede.id, p_monday: monday }),
     b.supabase.from("class_reservations").select(RESERVATION_SELECT).eq("client_id", b.clientId).eq("status", "booked").order("created_at", { ascending: false }).limit(50),
   ]);
   const now = Date.now();
@@ -61,23 +86,18 @@ export default async function ClasesPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="mb-3 text-lg font-semibold">Salones</h2>
-        {(salones ?? []).length ? (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {((salones ?? []) as Salon[]).map((s) => (
-              <li key={s.id}>
-                <Link
-                  href={`/portal/clases/${s.id}`}
-                  className="flex items-baseline justify-between rounded-2xl border border-border bg-surface px-5 py-4 text-[17px] font-semibold transition-colors hover:border-primary hover:bg-surface-hover"
-                >
-                  {s.name} <span aria-hidden="true">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted">Todavía no hay salones publicados.</p>
-        )}
+        <WeekCalendar
+          monday={monday}
+          classes={(week ?? []) as WeekClass[]}
+          href={(c) => `/portal/clases/clase/${c.class_id}`}
+          nav={
+            <span className="flex gap-2">
+              <WeekArrow to={monday > first ? addDaysKey(monday, -7) : null} label="Semana anterior" dir="prev" />
+              <WeekArrow to={addDaysKey(monday, 7) <= last ? addDaysKey(monday, 7) : null} label="Semana siguiente" dir="next" />
+            </span>
+          }
+          labels={{ hora: "Hora", cargando: "Cargando…", vacio: "Sin clases esta semana.", lleno: "Llena" }}
+        />
       </section>
     </main>
   );

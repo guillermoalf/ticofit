@@ -36,7 +36,12 @@ function reducedMotion() {
 function LoginForm() {
   const router = useRouter();
   // /auth/callback sends failed Google sign-ins back here with ?error=auth.
-  const callbackError = useSearchParams().get("error");
+  const params = useSearchParams();
+  const callbackError = params.get("error");
+  // Where the user was going before the portal sent them here (e.g. a class
+  // picked on the landing). Only paths inside the portal.
+  const raw = params.get("redirect");
+  const destino = raw && /^\/portal(\/|$)/.test(raw) ? raw : "/portal";
 
   const [stage, setStage] = useState<Stage>("intro");
   const [mode, setMode] = useState<Mode>("signin");
@@ -113,7 +118,7 @@ function LoginForm() {
       setStage("enter");
       setTimeout(
         () => {
-          router.push("/portal");
+          router.push(destino);
           router.refresh();
         },
         reducedMotion() ? 0 : ENTER_MS,
@@ -135,7 +140,7 @@ function LoginForm() {
     const supabase = createClient();
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destino)}` },
     });
     if (oauthError) {
       setError("No se pudo continuar con Google. Intentá de nuevo.");

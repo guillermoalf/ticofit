@@ -32,6 +32,11 @@ function soonCR(): { day: string; start: string; end: string } {
   const t = new Date(Date.now() - 6 * 3_600_000 + 4 * 3_600_000);
   const h = t.getUTCHours();
   const pad = (n: number) => String(n).padStart(2, "0");
+  // Sunday the club is closed and the calendar already shows the next week.
+  if (t.getUTCDay() === 0) {
+    const monday = new Date(t.getTime() + 86_400_000).toISOString().slice(0, 10);
+    return { day: monday, start: "10:00", end: "11:00" };
+  }
   return { day: t.toISOString().slice(0, 10), start: `${pad(h)}:00`, end: h === 23 ? "23:59" : `${pad(h + 1)}:00` };
 }
 
@@ -210,26 +215,27 @@ test.describe.serial("sistema interno", () => {
   });
 
   test("cliente: clase llena, el escritorio libera el cupo, reserva y cancela", async () => {
-    await client.goto("/portal/clases");
-    await client.getByRole("link", { name: "DEMO E2E Sala" }).click();
-    await client.waitForURL(/\/portal\/clases\/[0-9a-f-]+/);
-    const salonUrl = `${client.url().split("?")[0]}?dia=${day}`;
-    await client.goto(salonUrl);
-    await expect(client.getByText("Llena")).toBeVisible();
+    // The class is in the week's calendar and opens its own page.
+    await client.goto(`/portal/clases?semana=${day}`);
+    const classId = classUrl.split("/").pop()!;
+    const classPage = `/portal/clases/clase/${classId}`;
+    await expect(client.locator(`a[href="${classPage}"]`)).toHaveCount(1);
+    await client.goto(classPage);
+    await expect(client.getByText("Llena.")).toBeVisible();
     await expect(client.getByRole("button", { name: "Reservar Yoga" })).toHaveCount(0);
 
     await desk.goto(classUrl);
     await desk.getByRole("button", { name: "Cancelar" }).first().click();
     await expect(desk.getByText("0 / 1 reservas")).toBeVisible();
 
-    await client.goto(salonUrl);
+    await client.goto(classPage);
     await client.getByRole("button", { name: "Reservar Yoga" }).click();
-    await expect(client.getByText("Reservada")).toBeVisible();
+    await expect(client.getByText("Tenés tu espacio.")).toBeVisible();
     await client.goto("/portal/clases");
     await expect(client.getByRole("heading", { name: "Mis reservas" }).locator("..")).toContainText("Yoga");
-    await client.goto(salonUrl);
+    await client.goto(classPage);
     await client.getByRole("button", { name: "Cancelar" }).click();
-    await expect(client.getByText("Reservada")).toHaveCount(0);
+    await expect(client.getByText("Tenés tu espacio.")).toHaveCount(0);
   });
 
   test("cliente: no entra al escritorio ni a la planilla", async () => {
