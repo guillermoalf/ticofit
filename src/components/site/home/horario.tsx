@@ -13,35 +13,11 @@ const { horario } = landing.home;
 const TZ = "America/Costa_Rica";
 const DIAS = 7;
 
-type Dia = { key: string; weekday: number; corto: string; numero: string; largo: string };
 /** One row of `public_schedule()`: never the aforo, only the spots left. */
 type Clase = { starts_at: string; discipline_slug: string; discipline_name: string; coach_name: string | null; spots_left: number };
 
-/** The next 7 days in Costa Rica time, today first. */
-function proximosDias(): Dia[] {
-  const fmt = (opts: Intl.DateTimeFormatOptions, d: Date) =>
-    new Intl.DateTimeFormat("es-CR", { timeZone: TZ, ...opts }).format(d);
-  const weekdayOf = (d: Date) =>
-    ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"].indexOf(fmt({ weekday: "short" }, d).replace(".", ""));
-  const now = new Date();
-  return Array.from({ length: DIAS }, (_, i) => {
-    const d = new Date(now.getTime() + i * 86_400_000);
-    return {
-      key: diaCR(d),
-      weekday: weekdayOf(d),
-      corto: fmt({ weekday: "short" }, d).replace(".", ""),
-      numero: fmt({ day: "numeric" }, d),
-      largo: fmt({ weekday: "long", day: "numeric", month: "long" }, d),
-    };
-  });
-}
-
 /** YYYY-MM-DD of a moment in Costa Rica. */
 const diaCR = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
-
-/** "6:00 a. m." in Costa Rica. */
-const horaLegible = (ts: string) =>
-  new Intl.DateTimeFormat("es-CR", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(new Date(ts));
 
 /**
  * Public schedule for the sede picked under the hero (`?sede=`). Open gym is
@@ -51,12 +27,12 @@ const horaLegible = (ts: string) =>
  * in Costa Rica time, so the statically built page never shows a stale "Hoy".
  */
 export function Horario() {
-  const { sede, servicio, rawServicio, set } = useHomeParams();
+  const { sede } = useHomeParams();
 
   return (
     <div>
       {sede === "bellavista" && <Bellavista />}
-      <Clases key={sede} sede={sede} servicio={rawServicio ?? servicio} onServicio={(id) => set({ servicio: id })} />
+      <Clases key={sede} sede={sede} />
 
       <SedeUbicacion sede={sede} />
     </div>
@@ -116,200 +92,120 @@ function Bellavista() {
   );
 }
 
-function Clases({ sede, servicio, onServicio }: { sede: SedeId; servicio: string; onServicio: (id: string) => void }) {
-  const [dias, setDias] = useState<Dia[] | null>(null);
+/** "7:00" → "7:00 AM", Costa Rica time. */
+const horaFila = (ts: string) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(new Date(ts));
+/** 0 = Sunday … 6 = Saturday, Costa Rica time. */
+const diaSemana = (ts: string) =>
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(
+    new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(new Date(ts)),
+  );
+const NOMBRES = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+
+/**
+ * The sede's week as a grid: days across, start times down, every class the
+ * system has scheduled in the next 7 days in its cell.
+ */
+function Clases({ sede }: { sede: SedeId }) {
   const [clases, setClases] = useState<Clase[] | null>(null);
-  // The chips grouped in landing.ts, plus one for every other discipline the
-  // system has scheduled this week, so nothing configured stays hidden.
-  const agrupados = horario.servicios[sede];
-  const conocidos = new Set(agrupados.flatMap((s) => s.slugs));
-  const extra = new Map<string, string>();
-  for (const c of clases ?? []) if (!conocidos.has(c.discipline_slug)) extra.set(c.discipline_slug, c.discipline_name);
-  const servicios = [...agrupados, ...[...extra].map(([slug, nombre]) => ({ id: slug, nombre, slugs: [slug] }))];
-  const actual = servicios.find((s) => s.id === servicio) ?? servicios[0];
-  const slugs = actual?.slugs ?? [];
   const [fallo, setFallo] = useState(false);
-  const [diaIdx, setDiaIdx] = useState(0);
 
   useEffect(() => {
-    const d = proximosDias();
-    setDias(d);
     createClient()
-      .rpc("public_schedule", { p_sede_id: sede, p_from: d[0].key, p_days: DIAS })
+      .rpc("public_schedule", { p_sede_id: sede, p_from: diaCR(new Date()), p_days: DIAS })
       .then(({ data, error }) => {
         if (error) setFallo(true);
         else setClases((data ?? []) as Clase[]);
       });
   }, [sede]);
 
-  const dia = dias?.[diaIdx];
-  const filas = dia && clases ? clases.filter((c) => slugs.includes(c.discipline_slug) && diaCR(new Date(c.starts_at)) === dia.key) : [];
-  const conCoach = filas.some((f) => f.coach_name);
-
-  const onDiaKey = (e: React.KeyboardEvent, i: number) => {
-    const next =
-      e.key === "ArrowRight" ? Math.min(i + 1, DIAS - 1) : e.key === "ArrowLeft" ? Math.max(i - 1, 0) : null;
-    if (next === null) return;
-    e.preventDefault();
-    setDiaIdx(next);
-    document.getElementById(`horario-dia-${next}`)?.focus();
+  const lista = clases ?? [];
+  const dias = [1, 2, 3, 4, 5, 6, ...(lista.some((c) => diaSemana(c.starts_at) === 0) ? [0] : [])];
+  // Rows sorted by time of day, not by date.
+  const minutos = (ts: string) => {
+    const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(ts)).split(":");
+    return Number(h) * 60 + Number(m);
   };
-
-  const vacio = !dia
-    ? null
-    : fallo
-      ? horario.vacio.error
-      : !clases
-        ? horario.cargando
-        : dia.weekday === 0
-          ? horario.vacio.dia
-          : diaIdx === 0
-            ? horario.vacio.hoy
-            : horario.vacio.servicio;
-  const cols = conCoach ? "md:grid-cols-[120px_1.3fr_1fr_1fr_auto]" : "md:grid-cols-[120px_1.3fr_1fr_auto]";
+  const filas = [...new Map(lista.map((c) => [horaFila(c.starts_at), minutos(c.starts_at)])).entries()].sort((x, y) => x[1] - y[1]);
+  const celda = (dia: number, hora: string) =>
+    lista.filter((c) => diaSemana(c.starts_at) === dia && horaFila(c.starts_at) === hora);
 
   return (
     <>
-      <p className={cn("mb-4 text-[15px] text-musgo", sede === "bellavista" && "mt-12")}>{horario.sinReserva}</p>
-      {/* Class chips: one service at a time, no "all" list */}
-      <div role="group" aria-label={horario.filtroLabel} className="flex flex-wrap gap-2">
-        {servicios.map((s) => {
-          const selected = s.id === actual?.id;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => onServicio(s.id)}
-              className={cn(
-                "min-h-11 cursor-pointer rounded-full border px-5 text-[14px] font-medium transition-colors",
-                selected
-                  ? "border-verde-profundo bg-verde-profundo text-crema-claro"
-                  : "border-linea-tag bg-transparent text-oliva hover:border-verde-profundo",
-              )}
-            >
-              {s.nombre}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Day tabs: scroll sideways on mobile */}
-      <div
-        role="tablist"
-        aria-label={horario.diasLabel}
-        className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden"
-      >
-        {(dias ?? Array.from({ length: DIAS }, () => null)).map((d, i) => {
-          const selected = i === diaIdx;
-          return (
-            <button
-              key={d?.key ?? i}
-              id={`horario-dia-${i}`}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls="horario-panel"
-              aria-label={d ? `${i === 0 ? `${horario.hoy}, ` : ""}${d.largo}` : undefined}
-              tabIndex={selected ? 0 : -1}
-              disabled={!d}
-              onClick={() => setDiaIdx(i)}
-              onKeyDown={(e) => onDiaKey(e, i)}
-              className={cn(
-                "flex min-h-[68px] min-w-[72px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-2xl border px-4 transition-colors",
-                selected
-                  ? "border-verde-profundo bg-verde-profundo text-crema-claro"
-                  : "border-linea-tag bg-transparent text-verde-profundo hover:border-verde-profundo",
-              )}
-            >
-              <span className="text-[12px] font-semibold tracking-[1.2px] uppercase">
-                {d ? (i === 0 ? horario.hoy : d.corto) : " "}
-              </span>
-              <span className="font-tf-serif text-[26px] leading-none">{d?.numero ?? " "}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div id="horario-panel" role="tabpanel" aria-labelledby={`horario-dia-${diaIdx}`} className="mt-8">
-        {dia && filas.length > 0 && (
-          <>
-            <div
-              aria-hidden="true"
-              className={cn(
-                "hidden gap-6 border-b border-linea pb-3 text-[12px] font-semibold tracking-[1.4px] text-salvia uppercase md:grid",
-                cols,
-              )}
-            >
-              <span>{horario.columnas.hora}</span>
-              <span>{horario.columnas.clase}</span>
-              {conCoach && <span>{horario.columnas.coach}</span>}
-              <span>{horario.columnas.cupos}</span>
-              <span className="w-[132px]" />
-            </div>
-            <ul>
-              {filas.map((f) => {
-                const lleno = f.spots_left <= 0;
-                return (
-                  <li
-                    key={f.starts_at}
-                    className={cn(
-                      "grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-linea py-5 md:gap-6",
-                      cols,
-                    )}
-                  >
-                    <span className="col-span-2 text-[14px] font-semibold tracking-[0.4px] tabular-nums md:col-span-1 md:text-[16px]">
-                      {horaLegible(f.starts_at)}
-                    </span>
-                    <span className="font-tf-serif text-[26px] leading-tight md:text-[30px]">{f.discipline_name}</span>
-                    {conCoach && (
-                      <span className="row-start-3 text-[14px] text-musgo md:row-start-auto md:text-[15px]">
-                        <span className="sr-only">{horario.columnas.coach}: </span>
-                        {f.coach_name}
-                      </span>
-                    )}
-                    <span
-                      className={cn(
-                        "text-[14px] md:row-start-auto md:text-[15px]",
-                        conCoach ? "row-start-4" : "row-start-3",
-                        lleno ? "text-musgo" : "font-medium text-verde-profundo",
-                      )}
+      <p className={cn("mb-6 text-[15px] text-musgo", sede === "bellavista" && "mt-12")}>{horario.sinReserva}</p>
+      {fallo || (clases && filas.length === 0) ? (
+        <div className="rounded-2xl border border-dashed border-linea-tag px-6 py-12 text-center">
+          <p className="font-tf-serif text-[28px] leading-tight">{fallo ? horario.vacio.error : horario.vacio.semana}</p>
+        </div>
+      ) : (
+        <div className="rounded-3xl bg-verde-profundo p-4 text-crema-claro sm:p-8">
+          <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <table className="w-full min-w-[640px] table-fixed border-collapse">
+              <thead>
+                <tr className="bg-lima-claro text-verde-profundo">
+                  <th scope="col" className="sticky left-0 z-10 w-[72px] rounded-tl-xl bg-lima-claro py-2.5">
+                    <span className="sr-only">{horario.columnas.hora}</span>
+                  </th>
+                  {dias.map((d, i) => (
+                    <th
+                      key={d}
+                      scope="col"
+                      className={cn("py-2.5 text-[13px] font-semibold tracking-[1.6px]", i === dias.length - 1 && "rounded-tr-xl")}
                     >
-                      {lleno ? horario.lleno : `${f.spots_left} ${f.spots_left === 1 ? horario.cupo : horario.cupos}`}
-                    </span>
-                    <span
-                      className={cn(
-                        "col-start-2 row-start-2 self-center md:col-start-auto md:row-span-1 md:row-start-auto",
-                        conCoach ? "row-span-3" : "row-span-2",
-                      )}
-                    >
-                      {lleno ? (
-                        <span className="inline-flex min-h-11 w-[112px] items-center justify-center rounded-full border border-linea-tag text-[14px] text-musgo md:w-[132px]">
-                          {horario.lleno}
-                        </span>
-                      ) : (
-                        <PillLink
-                          href={horario.reservar.href}
-                          variant="verde"
-                          className="min-h-11 w-[112px] text-[14px] font-semibold md:w-[132px]"
-                        >
-                          {horario.reservar.label}
-                        </PillLink>
-                      )}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-
-        {dia && filas.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-linea-tag px-6 py-12 text-center">
-            <p className="font-tf-serif text-[28px] leading-tight">{vacio}</p>
+                      {NOMBRES[d]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {!clases && (
+                  <tr>
+                    <td colSpan={dias.length + 1} className="py-12 text-center text-[15px] text-crema-claro/70">
+                      {horario.cargando}
+                    </td>
+                  </tr>
+                )}
+                {filas.map(([hora]) => (
+                  <tr key={hora} className="border-b border-crema-claro/15 last:border-b-0">
+                    <th scope="row" className="sticky left-0 z-10 border-r border-crema-claro/15 bg-verde-profundo py-4 pr-2 text-center align-middle">
+                      <span className="block font-tf-serif text-[20px] leading-none text-lima-claro">{hora.split(" ")[0]}</span>
+                      <span className="mt-1 block text-[11px] font-semibold tracking-[1.4px] text-lima-claro/80">{hora.split(" ")[1]}</span>
+                    </th>
+                    {dias.map((d) => (
+                      <td key={d} className="border-r border-crema-claro/15 px-1.5 py-3 text-center align-middle last:border-r-0">
+                        <div className="flex flex-col items-center gap-2.5">
+                          {celda(d, hora).map((c, i) => (
+                            <div
+                              key={c.starts_at + c.discipline_slug}
+                              className={cn("flex w-full flex-col items-center gap-1", i > 0 && "border-t border-dashed border-crema-claro/30 pt-2.5")}
+                            >
+                              <span
+                                className={cn(
+                                  "rounded-full px-2.5 py-0.5 text-[12px] leading-tight font-semibold",
+                                  c.spots_left > 0 ? "bg-lima-claro text-verde-profundo" : "border border-crema-claro/40 text-crema-claro/70",
+                                )}
+                              >
+                                {c.discipline_name}
+                              </span>
+                              {c.coach_name && <span className="text-[11px] text-crema-claro/75">{c.coach_name}</span>}
+                              {c.spots_left <= 0 && <span className="text-[11px] text-crema-claro/60">{horario.lleno}</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
-      </div>
+          <div className="mt-6 flex justify-center">
+            <PillLink href={horario.reservar.href} variant="lima" className="min-h-12 px-8 text-[14px] font-semibold">
+              {horario.reservar.label}
+            </PillLink>
+          </div>
+        </div>
+      )}
     </>
   );
 }

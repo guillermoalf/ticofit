@@ -338,6 +338,7 @@ export const landing = {
         dia: "Ese día el club está cerrado.",
         servicio: "No hay espacios de esta clase ese día.",
         hoy: "Ya no quedan espacios hoy. Probá con mañana.",
+        semana: "Todavía no hay clases esta semana.",
         error: "No pudimos cargar el horario. Escribinos por WhatsApp.",
       },
       cargando: "Cargando horario…",
