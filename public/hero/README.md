@@ -9,6 +9,9 @@ Replace or add these files — the hero picks them up on the next build:
 - functional.png
 - open-gym.png
 - recovery.png
+- personal.png
+- run-club.png
+- nutricion.png
 
 While a file is missing, the slide shows a neutral placeholder.
 Tall portrait crops (about 3:4) with the feet at the bottom edge work best.
