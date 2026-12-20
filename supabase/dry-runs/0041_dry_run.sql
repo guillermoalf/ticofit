@@ -121,7 +121,7 @@ grant execute on function public.dryrun_value(text) to anon, authenticated;
 
 do $t$
 declare
-  s uuid; d uuid; f text[] := '{}';
+  s uuid; d uuid; f text[] := '{}'; hoy date := public.today_cr();
 begin
   update public.sedes set status = 'coming_soon' where id = 'cafe';
   insert into public.salones (sede_id, name, sort_order) values ('cafe', 'DEMO Sala', 99) returning id into s;
@@ -130,8 +130,8 @@ begin
     values ('cafe', d, s, now() + interval '3 hours', now() + interval '4 hours', 7);
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   execute 'set local role anon';
-  f := f || public.dryrun_check('anon sees cafe', $q$select * from public.public_schedule('cafe', public.today_cr(), 7) where spots_left = 7$q$, 'ok:1');
-  f := f || public.dryrun_check('unknown sede', $q$select * from public.public_schedule('nope', public.today_cr(), 7)$q$, 'ok:0');
+  f := f || public.dryrun_check('anon sees cafe', format($q$select * from public.public_schedule('cafe', %L, 7) where spots_left = 7$q$, hoy), 'ok:1');
+  f := f || public.dryrun_check('unknown sede', format($q$select * from public.public_schedule('nope', %L, 7)$q$, hoy), 'ok:0');
   execute 'reset role';
   f := array_remove(f, null);
   if cardinality(f) = 0 then raise exception 'DRYRUN_OK: todas las pruebas de la 0041 pasaron'; end if;
