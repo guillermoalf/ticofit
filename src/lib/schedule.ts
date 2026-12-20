@@ -154,7 +154,7 @@ const ERRORS: Record<string, string> = {
   SEDE_NOT_OPEN: "Esta sede todavía no recibe reservas.",
   CLASS_STARTED: "Esa clase ya empezó.",
   TOO_FAR_AHEAD: "Todavía no se puede reservar ese día.",
-  TOO_EARLY: "La reserva abre 24 horas antes de la clase.",
+  TOO_EARLY: "Todavía no abre la reserva de esta clase.",
   MEMBERSHIP_INACTIVE: "La membresía no está activa. Hay que ponerse al día para reservar.",
   ALREADY_BOOKED: "Ya tiene un espacio en esa clase.",
   CLASS_FULL: "La clase está llena.",
