@@ -34,5 +34,5 @@ export function useHomeParams() {
     window.history.replaceState(null, "", `${pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
   };
 
-  return { sede, servicio, set };
+  return { sede, servicio, rawServicio, set };
 }

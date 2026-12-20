@@ -6,11 +6,10 @@ import { landing, type SedeId } from "@/content/landing";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { PillLink } from "../pill-link";
-import { WaitlistButton } from "../waitlist-modal";
 import { useHomeParams } from "./home-params";
 import { SedeUbicacion } from "./ubicacion";
 
-const { horario, sedes } = landing.home;
+const { horario } = landing.home;
 const TZ = "America/Costa_Rica";
 const DIAS = 7;
 
@@ -52,34 +51,14 @@ const horaLegible = (ts: string) =>
  * in Costa Rica time, so the statically built page never shows a stale "Hoy".
  */
 export function Horario() {
-  const { sede, servicio, set } = useHomeParams();
+  const { sede, servicio, rawServicio, set } = useHomeParams();
 
   return (
     <div>
-      {sedes.lista.find((s) => s.id === sede)?.estado === "proximamente" ? (
-        <Proximamente sede={sede} />
-      ) : (
-        <>
-          {sede === "bellavista" && <Bellavista />}
-          <Clases key={sede} sede={sede} servicio={servicio} onServicio={(id) => set({ servicio: id })} />
-        </>
-      )}
+      {sede === "bellavista" && <Bellavista />}
+      <Clases key={sede} sede={sede} servicio={rawServicio ?? servicio} onServicio={(id) => set({ servicio: id })} />
 
       <SedeUbicacion sede={sede} />
-    </div>
-  );
-}
-
-/**
- * A sede that hasn't opened: its schedule stays configured (see `Cafe`) but
- * hidden until its `estado` flips to "abierta" in landing.ts.
- */
-function Proximamente({ sede }: { sede: SedeId }) {
-  return (
-    <div className="rounded-2xl border border-dashed border-linea-tag px-6 py-12 text-center">
-      <p className="font-tf-serif text-[32px] leading-tight">{sedes.proximamente.titulo}</p>
-      <p className="mx-auto mt-3 max-w-[460px] text-[16px] leading-[1.6] text-musgo">{sedes.proximamente.texto}</p>
-      <WaitlistButton sede={sede} className="mt-6 min-h-12 px-7" />
     </div>
   );
 }
@@ -138,10 +117,17 @@ function Bellavista() {
 }
 
 function Clases({ sede, servicio, onServicio }: { sede: SedeId; servicio: string; onServicio: (id: string) => void }) {
-  const servicios = horario.servicios[sede];
-  const slugs = servicios.find((s) => s.id === servicio)?.slugs ?? [];
   const [dias, setDias] = useState<Dia[] | null>(null);
   const [clases, setClases] = useState<Clase[] | null>(null);
+  // The chips grouped in landing.ts, plus one for every other discipline the
+  // system has scheduled this week, so nothing configured stays hidden.
+  const agrupados = horario.servicios[sede];
+  const conocidos = new Set(agrupados.flatMap((s) => s.slugs));
+  const extra = new Map<string, string>();
+  for (const c of clases ?? []) if (!conocidos.has(c.discipline_slug)) extra.set(c.discipline_slug, c.discipline_name);
+  const servicios = [...agrupados, ...[...extra].map(([slug, nombre]) => ({ id: slug, nombre, slugs: [slug] }))];
+  const actual = servicios.find((s) => s.id === servicio) ?? servicios[0];
+  const slugs = actual?.slugs ?? [];
   const [fallo, setFallo] = useState(false);
   const [diaIdx, setDiaIdx] = useState(0);
 
@@ -188,7 +174,7 @@ function Clases({ sede, servicio, onServicio }: { sede: SedeId; servicio: string
       {/* Class chips: one service at a time, no "all" list */}
       <div role="group" aria-label={horario.filtroLabel} className="flex flex-wrap gap-2">
         {servicios.map((s) => {
-          const selected = s.id === servicio;
+          const selected = s.id === actual?.id;
           return (
             <button
               key={s.id}
