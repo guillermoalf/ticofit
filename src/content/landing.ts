@@ -143,7 +143,7 @@ export const landing = {
             "Un coach para vos. Un plan hecho a tu medida, seguimiento en cada sesión y ajustes según tu avance.",
           cta: { label: "Hablar con un coach", href: whatsappUrl },
           fondo: "amarilloVerde",
-          figura: null as Figura | null,
+          figura: { src: "/hero/personal.png", alt: "Coach acompañando a una persona en una sentadilla", tamano: "alta" as const } as Figura | null,
         },
         {
           id: "functional",
@@ -169,7 +169,7 @@ export const landing = {
           descripcion: "Corré en comunidad. Salidas en grupo para sumar kilómetros, ritmo y buena compañía.",
           cta: { label: "Escribinos por WhatsApp", href: whatsappUrl },
           fondo: "celeste",
-          figura: null as Figura | null,
+          figura: { src: "/hero/run-club.png", alt: "Persona corriendo", tamano: "alta" as const } as Figura | null,
         },
         {
           id: "recovery",
@@ -194,7 +194,7 @@ export const landing = {
           descripcion: "Nutrición y fisioterapia dentro del club, para acompañar tu entrenamiento y tu recuperación.",
           cta: { label: "Agendá por WhatsApp", href: whatsappUrl },
           fondo: "celeste",
-          figura: null as Figura | null,
+          figura: { src: "/hero/nutricion.png", alt: "Persona haciendo un ejercicio de terapia física con banda", tamano: "alta" as const } as Figura | null,
         },
       ],
     },
