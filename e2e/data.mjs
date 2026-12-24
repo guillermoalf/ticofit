@@ -24,7 +24,8 @@ const FILE = new URL("./.data/accounts.json", import.meta.url);
 const DESK_EMAIL = "e2e-desk@ticofit.test";
 const CLIENT_EMAIL = "e2e-cliente@ticofit.test";
 const STAFF_NAME = "DEMO E2E Admin";
-const SEDE = "bellavista";
+// E2E_SEDE=cafe runs the whole walkthrough at the other sede.
+const SEDE = process.env.E2E_SEDE === "cafe" ? "cafe" : "bellavista";
 
 function must(res, what) {
   if (res.error) throw new Error(`${what}: ${res.error.message}`);
