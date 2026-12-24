@@ -221,7 +221,12 @@ export const landing = {
             detalle: "Con reserva",
             href: "/?sede=cafe&servicio=mova#horario",
           },
-          { nombre: "Recovery", detalle: "Sauna · cold plunge · terapia roja", href: "/?sede=cafe&servicio=recovery#horario" },
+          {
+            nombre: "Recovery",
+            incluye: "Sauna, cold plunge y terapia roja",
+            detalle: "Con reserva",
+            href: "/?sede=cafe&servicio=recovery#horario",
+          },
           { nombre: "nüma protein bar & coffee", detalle: "Dentro del club", href: "/numa" },
           { nombre: "Coworking", detalle: "Dentro del club", href: null },
         ],

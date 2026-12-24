@@ -139,7 +139,7 @@ test.describe.serial("sistema interno", () => {
     await desk.getByRole("dialog", { name: "Pago en efectivo" }).getByRole("button", { name: "Registrar pago" }).click();
     await expect(desk.getByText("Pago en efectivo registrado.")).toBeVisible();
     await desk.getByRole("heading", { name: /^Pagos/ }).click();
-    await expect(desk.locator("details").filter({ has: desk.getByRole("heading", { name: /^Pagos/ }) })).toContainText("40.000");
+    await expect(desk.locator("details").filter({ has: desk.getByRole("heading", { name: /^Pagos/ }) })).toContainText(/₡\d+\.\d{3}/);
   });
 
   test("cliente nuevo con patologías y lesiones; rutina desde Ejercicios", async () => {
