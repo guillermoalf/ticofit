@@ -32,12 +32,13 @@ function soonCR(): { day: string; start: string; end: string } {
   const t = new Date(Date.now() - 6 * 3_600_000 + 4 * 3_600_000);
   const h = t.getUTCHours();
   const pad = (n: number) => String(n).padStart(2, "0");
-  // Sunday the club is closed and the calendar already shows the next week.
-  if (t.getUTCDay() === 0) {
-    const monday = new Date(t.getTime() + 86_400_000).toISOString().slice(0, 10);
-    return { day: monday, start: "10:00", end: "11:00" };
+  // The form offers 5:00 to 22:00, and Sunday the calendar already shows the next week.
+  if (h < 5 || h > 21 || t.getUTCDay() === 0) {
+    if (h > 21) t.setUTCDate(t.getUTCDate() + 1);
+    if (t.getUTCDay() === 0) t.setUTCDate(t.getUTCDate() + 1);
+    return { day: t.toISOString().slice(0, 10), start: "10:00", end: "11:00" };
   }
-  return { day: t.toISOString().slice(0, 10), start: `${pad(h)}:00`, end: h === 23 ? "23:59" : `${pad(h + 1)}:00` };
+  return { day: t.toISOString().slice(0, 10), start: `${pad(h)}:00`, end: `${pad(h + 1)}:00` };
 }
 
 async function signIn(page: Page, email: string, password: string) {
@@ -172,8 +173,8 @@ test.describe.serial("sistema interno", () => {
     await desk.goto(`${desk.url().split("?")[0]}?dia=${day}`);
     await desk.getByRole("button", { name: "+ Clase de una sola vez" }).click();
     await desk.getByLabel("Disciplina", { exact: true }).selectOption({ label: "Yoga" });
-    await desk.getByLabel("Empieza", { exact: true }).fill(start);
-    await desk.getByLabel("Termina", { exact: true }).fill(end);
+    await desk.getByLabel("Empieza", { exact: true }).selectOption(start);
+    await desk.getByLabel("Termina", { exact: true }).selectOption(end);
     await desk.getByRole("button", { name: "Cambiar el cupo de esta clase" }).click();
     await desk.getByLabel("Cupo", { exact: true }).fill("1");
     await desk.getByRole("button", { name: "Agregar clase" }).click();

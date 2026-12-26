@@ -2,12 +2,11 @@ import Link from "next/link";
 
 import { addDays, todayCR } from "@/lib/clients/body";
 import { DAY_RANGE, dayLabel } from "@/lib/schedule";
-import { cn } from "@/lib/utils";
 
 const PILL = "rounded-full border border-border-strong px-4 py-2 text-sm font-semibold hover:bg-surface-hover";
 
 /**
- * Previous / today / next and a date picker for a day view. Plain links and a
+ * Previous / date picker / next / today for a day view. Plain links and a
  * GET form, so it works before the page hydrates.
  */
 export function DayNav({ basePath, day, maxDay }: { basePath: string; day: string; maxDay?: string }) {
@@ -28,17 +27,13 @@ export function DayNav({ basePath, day, maxDay }: { basePath: string; day: strin
           <span aria-hidden="true">←</span>
         </Link>
       )}
-      {day !== today && (
-        <Link href={href(today)} className={PILL}>
-          Hoy
-        </Link>
-      )}
-      {next <= max && (
-        <Link href={href(next)} className={PILL} aria-label="Día siguiente">
-          <span aria-hidden="true">→</span>
-        </Link>
-      )}
-      <form method="get" action={basePath} className="flex items-center gap-2">
+      {/* Keyed by day: the arrows move the date in the field too. */}
+      <form
+        key={day}
+        method="get"
+        action={basePath}
+        className="flex items-center rounded-full border border-border-strong bg-surface p-1 pl-3.5 focus-within:border-primary"
+      >
         <label htmlFor="dia" className="sr-only">
           Ir a una fecha
         </label>
@@ -49,12 +44,25 @@ export function DayNav({ basePath, day, maxDay }: { basePath: string; day: strin
           defaultValue={day}
           min={min}
           max={max}
-          className="rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-[16px] text-ink"
+          className="bg-transparent text-[16px] text-ink outline-none"
         />
-        <button type="submit" className={cn(PILL, "cursor-pointer")}>
+        <button
+          type="submit"
+          className="ml-2 cursor-pointer rounded-full bg-verde-profundo px-3.5 py-1 text-sm font-semibold text-crema-claro"
+        >
           Ir
         </button>
       </form>
+      {next <= max && (
+        <Link href={href(next)} className={PILL} aria-label="Día siguiente">
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
+      {day !== today && (
+        <Link href={href(today)} className={PILL}>
+          Hoy
+        </Link>
+      )}
     </nav>
   );
 }
