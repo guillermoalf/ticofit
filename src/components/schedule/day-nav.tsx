@@ -3,7 +3,7 @@ import Link from "next/link";
 import { addDays, todayCR } from "@/lib/clients/body";
 import { DAY_RANGE, dayLabel } from "@/lib/schedule";
 
-const PILL = "rounded-full border border-border-strong px-4 py-2 text-sm font-semibold hover:bg-surface-hover";
+const PILL = "rounded-full border border-border-strong px-3 py-2 text-sm sm:px-4 font-semibold hover:bg-surface-hover";
 
 /**
  * Previous / date picker / next / today for a day view. Plain links and a
@@ -17,8 +17,8 @@ export function DayNav({ basePath, day, maxDay }: { basePath: string; day: strin
   const next = addDays(day, 1);
   const href = (d: string) => `${basePath}?dia=${d}`;
   return (
-    <nav aria-label="Elegir día" className="mb-6 flex flex-wrap items-center gap-2">
-      <p className="mr-auto font-tf-serif text-[28px] leading-tight first-letter:uppercase">
+    <nav aria-label="Elegir día" className="mb-6 flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <p className="mr-auto w-full sm:w-auto font-tf-serif text-[28px] leading-tight first-letter:uppercase">
         {day === today ? "Hoy, " : ""}
         {dayLabel(day)}
       </p>
