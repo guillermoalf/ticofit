@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { TimeSelect } from "@/components/schedule/time-select";
 import { SelectField, TextField } from "@/components/portal/form-fields";
 import { updateSedeAction } from "./actions";
 import { DAYS, DAY_LABELS, type Day, type OpeningHours } from "./types";
@@ -97,19 +98,17 @@ export function SedeForm({ sede }: { sede: Sede }) {
               </label>
               {hours[d].open ? (
                 <>
-                  <input
-                    type="time"
+                  <TimeSelect
                     aria-label={`${DAY_LABELS[d]}, abre`}
                     value={hours[d].from}
-                    onChange={(e) => setHours((h) => ({ ...h, [d]: { ...h[d], from: e.target.value } }))}
+                    onChange={(from) => setHours((h) => ({ ...h, [d]: { ...h[d], from } }))}
                     className={timeInput}
                   />
                   <span className="text-muted">a</span>
-                  <input
-                    type="time"
+                  <TimeSelect
                     aria-label={`${DAY_LABELS[d]}, cierra`}
                     value={hours[d].to}
-                    onChange={(e) => setHours((h) => ({ ...h, [d]: { ...h[d], to: e.target.value } }))}
+                    onChange={(to) => setHours((h) => ({ ...h, [d]: { ...h[d], to } }))}
                     className={timeInput}
                   />
                 </>

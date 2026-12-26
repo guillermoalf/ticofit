@@ -4,6 +4,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { TimeSelect } from "@/components/schedule/time-select";
 import { WEEKDAYS, type Discipline, type Salon } from "@/lib/schedule";
 import { endTemplateAction, saveTemplateAction, type TemplateInput } from "../actions";
 import { BUTTON, CONTROL, CupoField, LABEL, type Coach } from "../class-form";
@@ -120,7 +121,7 @@ export function TemplateForm({
           <label htmlFor={`${id}-t`} className={LABEL}>
             Empieza
           </label>
-          <input id={`${id}-t`} type="time" step={300} value={v.start_time} onChange={(e) => set({ start_time: e.target.value })} className={CONTROL} required />
+          <TimeSelect id={`${id}-t`} value={v.start_time} onChange={(start_time) => set({ start_time })} className={CONTROL} required />
         </div>
         <div>
           <label htmlFor={`${id}-m`} className={LABEL}>
@@ -134,13 +135,11 @@ export function TemplateForm({
           <input type="checkbox" checked={hourly} onChange={(e) => setHourly(e.target.checked)} className="size-4 accent-[var(--color-verde-profundo)]" />
           Repetir cada hora hasta
         </label>
-        <input
-          type="time"
-          step={300}
+        <TimeSelect
           aria-label="Repetir cada hora hasta"
           value={v.repeat_until}
           disabled={!hourly}
-          onChange={(e) => set({ repeat_until: e.target.value })}
+          onChange={(repeat_until) => set({ repeat_until })}
           className={`${CONTROL} disabled:opacity-50`}
         />
       </div>

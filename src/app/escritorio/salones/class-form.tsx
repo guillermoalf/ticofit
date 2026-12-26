@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 
+import { TimeSelect } from "@/components/schedule/time-select";
 import type { Discipline, Salon } from "@/lib/schedule";
 import { saveClassAction, type ClassInput } from "./actions";
 
@@ -81,6 +82,8 @@ export function ClassForm({
   useEffect(() => setReady(true), []);
   const [v, setV] = useState(initial);
   const set = (patch: Partial<ClassInput>) => setV((old) => ({ ...old, ...patch }));
+  // Moving to another day with the form open moves the new class too.
+  useEffect(() => setV((old) => ({ ...old, date: initial.date })), [initial.date]);
 
   return (
     <form
@@ -106,7 +109,7 @@ export function ClassForm({
           value={v.discipline_id}
           onChange={(e) => {
             const d = disciplines.find((x) => x.id === e.target.value);
-            set({ discipline_id: e.target.value, ...(d && !classId ? { end: addMinutes(v.start, d.default_minutes) } : {}) });
+            set({ discipline_id: e.target.value, ...(d && !classId && v.start ? { end: addMinutes(v.start, d.default_minutes) } : {}) });
           }}
           className={CONTROL}
           required
@@ -142,14 +145,12 @@ export function ClassForm({
           <label htmlFor={`${id}-start`} className={LABEL}>
             Empieza
           </label>
-          <input
+          <TimeSelect
             id={`${id}-start`}
-            type="time"
-            step={300}
             value={v.start}
-            onChange={(e) => {
+            onChange={(time) => {
               const d = disciplines.find((x) => x.id === v.discipline_id);
-              set({ start: e.target.value, ...(d && !classId && e.target.value ? { end: addMinutes(e.target.value, d.default_minutes) } : {}) });
+              set({ start: time, ...(d && !classId && time ? { end: addMinutes(time, d.default_minutes) } : {}) });
             }}
             className={CONTROL}
             required
@@ -159,7 +160,7 @@ export function ClassForm({
           <label htmlFor={`${id}-end`} className={LABEL}>
             Termina
           </label>
-          <input id={`${id}-end`} type="time" step={300} value={v.end} onChange={(e) => set({ end: e.target.value })} className={CONTROL} required />
+          <TimeSelect id={`${id}-end`} value={v.end} onChange={(end) => set({ end })} className={CONTROL} required />
         </div>
       </div>
       <div>
