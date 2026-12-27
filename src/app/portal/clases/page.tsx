@@ -88,6 +88,7 @@ export default async function ClasesPage({ searchParams }: { searchParams: Promi
       <section className="mt-10">
         <WeekCalendar
           monday={monday}
+          dimPast
           classes={(week ?? []) as WeekClass[]}
           href={(c) => `/portal/clases/clase/${c.class_id}`}
           nav={

@@ -8,7 +8,8 @@ const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "
 
 /** One row of `public_week()`. */
 export type WeekClass = {
-  class_id: string;
+  /** Null: a past hour of a weekly class, only shown. */
+  class_id: string | null;
   starts_at: string;
   ends_at: string;
   discipline_slug: string;
@@ -55,6 +56,7 @@ export function WeekCalendar({
   classes,
   href,
   nav,
+  dimPast = false,
   labels,
 }: {
   monday: string;
@@ -62,6 +64,8 @@ export function WeekCalendar({
   href: (c: WeekClass) => string | null;
   /** Arrows beside the week's dates (portal only). */
   nav?: React.ReactNode;
+  /** Outline the classes already past (portal); the landing shows them like the rest. */
+  dimPast?: boolean;
   labels: { hora: string; cargando: string; vacio: string; lleno: string };
 }) {
   const list = classes ?? [];
@@ -116,13 +120,13 @@ export function WeekCalendar({
                           .filter((c) => weekday(c.starts_at) === d && hourKey(c.starts_at) === hour)
                           .map((c, i) => {
                             const past = Date.parse(c.starts_at) <= now;
-                            const full = c.spots_left <= 0;
+                            const full = !past && c.spots_left <= 0;
                             const link = past ? null : href(c);
                             const pill = (
                               <span
                                 className={cn(
                                   "inline-block rounded-full px-2.5 py-0.5 text-[12px] leading-tight font-semibold",
-                                  past || full ? "border border-crema-claro/35 text-crema-claro/60" : "bg-lima-claro text-verde-profundo",
+                                  full || (past && dimPast) ? "border border-crema-claro/35 text-crema-claro/60" : "bg-lima-claro text-verde-profundo",
                                   link && "transition-colors group-hover:bg-crema-claro",
                                 )}
                               >
@@ -133,16 +137,16 @@ export function WeekCalendar({
                               <>
                                 {pill}
                                 {c.coach_name && <span className="text-[11px] text-crema-claro/75">{c.coach_name}</span>}
-                                {full && !past && <span className="text-[11px] text-crema-claro/60">{labels.lleno}</span>}
+                                {full && <span className="text-[11px] text-crema-claro/60">{labels.lleno}</span>}
                               </>
                             );
                             const box = cn("flex w-full flex-col items-center gap-1", i > 0 && "border-t border-dashed border-crema-claro/30 pt-2.5");
                             return link ? (
-                              <Link key={c.class_id} href={link} className={cn(box, "group rounded-lg")}>
+                              <Link key={c.class_id ?? c.starts_at + c.discipline_slug} href={link} className={cn(box, "group rounded-lg")}>
                                 {body}
                               </Link>
                             ) : (
-                              <div key={c.class_id} className={box}>
+                              <div key={c.class_id ?? c.starts_at + c.discipline_slug} className={box}>
                                 {body}
                               </div>
                             );
