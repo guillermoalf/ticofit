@@ -36,11 +36,11 @@ export default async function ClasesPage({ searchParams }: { searchParams: Promi
       </main>
     );
   }
-  // Weeks from this one to the last one that starts within this month.
+  // Weeks from this one to the last one that starts within this month, or that is already open to book.
   const today = todayCR();
   const first = mondayOf(today);
   const monthEnd = addDaysKey(`${today.slice(0, 7)}-01`, 40).slice(0, 7) + "-01";
-  let last = first;
+  let last = mondayOf(addDaysKey(today, Math.ceil(b.opensHours / 24)));
   while (addDaysKey(last, 7) < monthEnd) last = addDaysKey(last, 7);
   const asked = query.semana && /^\d{4}-\d{2}-\d{2}$/.test(query.semana) ? mondayOf(query.semana) : first;
   const monday = asked < first ? first : asked > last ? last : asked;

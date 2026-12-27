@@ -18,19 +18,19 @@ export type WeekClass = {
   spots_left: number;
 };
 
-/** Monday (YYYY-MM-DD) of the week a Costa Rica day belongs to; Sunday counts as the next week, the club is closed. */
+/** Monday (YYYY-MM-DD) of the week a Costa Rica day belongs to; Sunday closes its week. */
 export function mondayOf(day: string): string {
   const d = new Date(`${day}T12:00:00Z`);
   const dow = d.getUTCDay();
-  const shift = dow === 0 ? 1 : 1 - dow;
+  const shift = dow === 0 ? -6 : 1 - dow;
   return new Date(d.getTime() + shift * 86_400_000).toISOString().slice(0, 10);
 }
 
 export const addDaysKey = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
-/** "21 – 26 de diciembre" or "28 de diciembre – 2 de enero". */
-export function weekLabel(monday: string): string {
-  const end = addDaysKey(monday, 5);
+/** "21 – 26 de diciembre" or "28 de diciembre – 2 de enero"; up to Sunday when it has classes. */
+export function weekLabel(monday: string, sunday = false): string {
+  const end = addDaysKey(monday, sunday ? 6 : 5);
   const [, m1, d1] = monday.split("-").map(Number);
   const [, m2, d2] = end.split("-").map(Number);
   return m1 === m2 ? `${d1} – ${d2} de ${MESES[m2 - 1]}` : `${d1} de ${MESES[m1 - 1]} – ${d2} de ${MESES[m2 - 1]}`;
@@ -77,7 +77,7 @@ export function WeekCalendar({
   return (
     <div className="rounded-3xl bg-negro-grisaceo p-4 text-crema-claro sm:p-8">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="font-tf-serif text-[26px] leading-tight text-lima-claro sm:text-[30px]">{weekLabel(monday)}</p>
+        <p className="font-tf-serif text-[26px] leading-tight text-lima-claro sm:text-[30px]">{weekLabel(monday, days.includes(0))}</p>
         {nav}
       </div>
       {classes && rows.length === 0 ? (
