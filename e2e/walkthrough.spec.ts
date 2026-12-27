@@ -32,7 +32,7 @@ function soonCR(): { day: string; start: string; end: string } {
   const t = new Date(Date.now() - 6 * 3_600_000 + 4 * 3_600_000);
   const h = t.getUTCHours();
   const pad = (n: number) => String(n).padStart(2, "0");
-  // The form offers 5:00 to 22:00, and Sunday the calendar already shows the next week.
+  // The form offers 5:00 to 22:00; Sundays are skipped, the club is usually closed.
   if (h < 5 || h > 21 || t.getUTCDay() === 0) {
     if (h > 21) t.setUTCDate(t.getUTCDate() + 1);
     if (t.getUTCDay() === 0) t.setUTCDate(t.getUTCDate() + 1);
