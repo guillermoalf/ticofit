@@ -141,7 +141,7 @@ export default function NumaPage() {
                     alt={p.nombre}
                     fill
                     sizes="(min-width: 1024px) 45vw, 100vw"
-                    className={cn("object-contain object-bottom", i === 1 ? "px-6" : "px-5 pb-6")}
+                    className={cn("object-contain", i === 1 ? "object-left-bottom pr-5" : "object-bottom px-5 pb-6")}
                   />
                 </div>
               </li>
