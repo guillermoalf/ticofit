@@ -463,7 +463,7 @@ export const landing = {
       nombre: "Jugos funcionales",
       titulo: "Jugos",
       tituloItalico: "funcionales",
-      img: { src: "/numa/jugo-rojo.webp", alt: "Jugo rojo de nüma junto a las tostadas" },
+      img: { src: "/numa/jugo-naranja.webp", alt: "Jugo de naranja y maracuyá de nüma" },
       adorno: "/numa/citricos.webp",
       lista: [
         { nombre: "Iluminador", ingredientes: ["Naranja", "Zanahoria", "Jengibre", "Maracuyá"] },
