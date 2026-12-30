@@ -44,7 +44,7 @@ export const landing = {
         "Tu club de bienestar en San José. Entrená, comé bien y recuperate en un solo lugar.",
     },
     numa: {
-      title: "Numa ProteinBar",
+      title: "nüma protein bar & coffee",
       description: "El bar del club, solo en ticofit parque del café.",
     },
     membresias: {
@@ -393,50 +393,87 @@ export const landing = {
     },
   },
 
+  /**
+   * nüma, the bar inside ticofit parque del café. Names come from the owner's
+   * menu (Guillermo, 2026-12-30); photos in public/numa. Prices and the protein
+   * shakes' names are still on their way: the page shows neither until then.
+   */
   numa: {
-    /**
-     * What /numa shows for now: a "we're working on it" placeholder until the real
-     * photos and layout arrive. The blocks below it (badge … cierre) are the previous
-     * page, kept for the rebuild; nothing renders them today.
-     */
-    proximamente: {
-      kicker: "PRÓXIMAMENTE",
-      titulo: "Estamos preparando",
-      tituloItalico: "este espacio.",
-      texto: "nüma protein bar & coffee abre junto con ticofit parque del café. Muy pronto vas a encontrar aquí todo sobre el bar.",
-      cta: { label: "Ver la sede", href: "/?sede=cafe#sedes" },
+    hero: {
+      titulo: "nüma",
+      tagline: "protein bar & coffee",
+      cta: { label: "Ver el menú", href: "#menu" },
+      lugar: "ticofit parque del café",
+      estado: "Abre pronto",
+      img: { src: "/numa/portada.webp", alt: "Batido de nüma con mango y pitahaya" },
     },
-    badge: "SOLO EN PARQUE DEL CAFÉ",
-    titulo: "Numa",
-    tituloItalico: "ProteinBar",
-    texto:
-      "El bar del club. Lo que se toma después de entrenar, sin salir del edificio y sin tener que leer una etiqueta para saber qué lleva.",
-    pendiente: "[Pendiente — Jeremy: descripción oficial de Numa, quién lo atiende y horario.]",
-    img: img("numa.jpg", "Batido de proteína y bowl de fruta en Numa ProteinBar"),
-    menu: {
-      titulo: "El menú",
-      texto: "Las categorías están listas; los platos y precios los pone ticofit.",
-      categorias: [
-        {
-          nombre: "Batidos de proteína",
-          descripcion: "Para después de entrenar, con fruta de temporada.",
-        },
-        {
-          nombre: "Bowls y desayunos",
-          descripcion: "Comida real para antes o después de la clase.",
-        },
-        {
-          nombre: "Café y bebidas",
-          descripcion: "Café de Costa Rica, aguas y bebidas frías.",
-        },
+    shakes: {
+      id: "shakes",
+      nombre: "Protein shakes",
+      titulo: "Protein",
+      tituloItalico: "shakes",
+      anterior: "Batidos anteriores",
+      siguiente: "Más batidos",
+      alt: "Protein shake de nüma",
+      fotos: ["9919", "9940", "9923", "9873", "9801", "9887", "9786", "9766", "9740", "9719", "9856", "9770"].map(
+        (n) => `/numa/shake-${n}.webp`,
+      ),
+    },
+    brunch: {
+      id: "brunch",
+      nombre: "Brunch",
+      platos: [
+        { nombre: "Rancheros nüma", img: "/numa/rancheros.webp" },
+        { nombre: "Pancakes de vainilla", img: "/numa/pancakes-vainilla.webp" },
+        { nombre: "Open omelette", img: "/numa/omelette.webp" },
+        { nombre: "Shakshuka roja con queso feta y aguacate", img: "/numa/shakshuka.webp" },
+        { nombre: "Huevos al gusto", img: "/numa/huevos.webp" },
       ],
-      fila: { producto: "[Producto]", precio: "₡—" },
-      filasPorCategoria: 4,
     },
-    cierre: {
-      texto: "Numa abre junto con ticofit parque del café.",
-      cta: { label: "Ver la sede", href: "/?sede=cafe#sedes" },
+    tostadas: {
+      id: "tostadas",
+      nombre: "Tostadas",
+      platos: [
+        { nombre: "Salmón ahumado", img: "/numa/tostada-salmon.webp" },
+        { nombre: "Aguacate y culantro", img: "/numa/tostada-aguacate.webp" },
+        { nombre: "Labneh", img: "/numa/tostada-labneh.webp" },
+        { nombre: "Pesto y mini mozzarella", img: "/numa/tostada-pesto.webp" },
+        { nombre: "Dulce", img: "/numa/tostada-dulce.webp" },
+      ],
     },
+    sandwiches: {
+      id: "sandwiches",
+      nombre: "Sándwiches",
+      platos: [
+        { nombre: "Salmón", img: "/numa/sandwich-salmon.webp" },
+        { nombre: "Pollo", img: "/numa/sandwich-pollo.webp" },
+        { nombre: "Roast beef", img: "/numa/sandwich-roast-beef.webp" },
+      ],
+    },
+    ensaladas: {
+      id: "ensaladas",
+      nombre: "Ensaladas",
+      platos: [
+        { nombre: "Ensalada César", img: "/numa/ensalada-cesar.webp" },
+        { nombre: "Ensalada de salmón", img: "/numa/ensalada-salmon.webp" },
+      ],
+    },
+    jugos: {
+      id: "jugos",
+      nombre: "Jugos funcionales",
+      titulo: "Jugos",
+      tituloItalico: "funcionales",
+      img: { src: "/numa/jugo-rojo.webp", alt: "Jugo rojo de nüma junto a las tostadas" },
+      adorno: "/numa/citricos.webp",
+      lista: [
+        { nombre: "Iluminador", ingredientes: ["Naranja", "Zanahoria", "Jengibre", "Maracuyá"] },
+        { nombre: "Detox", ingredientes: ["Pepino", "Manzana verde", "Espinaca", "Naranja"] },
+        { nombre: "Rejuvenecedor", ingredientes: ["Fresas", "Remolacha", "Arándanos", "Hierbabuena"] },
+        { nombre: "Antiinflamatorio", ingredientes: ["Mango", "Maracuyá", "Cúrcuma", "Naranja", "Limón"] },
+        { nombre: "Energizante", ingredientes: ["Apio", "Pepino", "Limón", "Espinaca"] },
+      ],
+    },
+    cierre: { cta: { label: "Ver la sede", href: "/?sede=cafe#sedes" } },
   },
 
   membresias: {

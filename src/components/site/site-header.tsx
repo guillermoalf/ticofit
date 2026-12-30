@@ -15,9 +15,9 @@ import { SiteLogo } from "./site-logo";
 const { nav } = landing;
 
 /** Routes whose page sits on the dark field; the header flips to cream text. */
-const DARK_ROUTES = ["/membresias"];
+const DARK_ROUTES = ["/membresias", "/numa"];
 /** Routes whose full-bleed hero runs under the header; it goes transparent. */
-const OVERLAY_ROUTES = ["/"];
+const OVERLAY_ROUTES = ["/", "/numa"];
 
 /**
  * Shared site header. Owns the Sedes dropdown (closes on outside click and
@@ -187,7 +187,7 @@ export function SiteHeader() {
 
         <PillLink
           href={nav.reservar.href}
-          variant={overlay ? "verde" : "lima"}
+          variant={overlay && !dark ? "verde" : "lima"}
           className="min-h-10 px-[22px] text-[13px] tracking-[0.6px]"
         >
           {nav.reservar.label}
