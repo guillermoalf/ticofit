@@ -424,7 +424,7 @@ export const landing = {
       nombre: "Brunch",
       platos: [
         { nombre: "Rancheros nüma", img: "/numa/rancheros.webp" },
-        { nombre: "Pancakes de vainilla", img: "/numa/pancakes-vainilla.webp" },
+        { nombre: "Pancakes de vainilla", img: "/numa/pancakes-plato.webp" },
         { nombre: "Open omelette", img: "/numa/omelette.webp" },
         { nombre: "Shakshuka roja con queso feta y aguacate", img: "/numa/shakshuka.webp" },
         { nombre: "Huevos al gusto", img: "/numa/huevos.webp" },
@@ -454,7 +454,7 @@ export const landing = {
       id: "ensaladas",
       nombre: "Ensaladas",
       platos: [
-        { nombre: "Ensalada César", img: "/numa/ensalada-cesar.webp" },
+        { nombre: "Ensalada César", img: "/numa/ensalada-cesar-plato.webp" },
         { nombre: "Ensalada de salmón", img: "/numa/ensalada-salmon.webp" },
       ],
     },
@@ -463,7 +463,7 @@ export const landing = {
       nombre: "Jugos funcionales",
       titulo: "Jugos",
       tituloItalico: "funcionales",
-      img: { src: "/numa/jugo-naranja.webp", alt: "Jugo de naranja y maracuyá de nüma" },
+      img: { src: "/numa/jugo-iluminador.webp", alt: "Jugo Iluminador de nüma, con naranja, zanahoria, jengibre y maracuyá" },
       adorno: "/numa/citricos.webp",
       lista: [
         { nombre: "Iluminador", ingredientes: ["Naranja", "Zanahoria", "Jengibre", "Maracuyá"] },

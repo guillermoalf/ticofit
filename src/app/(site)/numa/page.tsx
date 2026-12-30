@@ -59,12 +59,12 @@ export default function NumaPage() {
             <NumaLogo className="h-auto w-full" title={hero.titulo} />
           </h1>
           <Image
+            unoptimized
             src={hero.img.src}
             alt={hero.img.alt}
             width={2200}
             height={1835}
             priority
-            sizes="(min-width: 1024px) 52vw, 100vw"
             className="relative z-10 mx-auto -mt-[7vw] -mb-10 h-auto w-full max-w-[560px] lg:-mt-[15vw] lg:-mb-14 lg:w-[50vw] lg:max-w-none"
           />
           <div className="flex items-end justify-between gap-6 pt-16 pb-12 lg:absolute lg:inset-x-10 lg:bottom-0 lg:pt-0 lg:pb-14">
@@ -96,11 +96,11 @@ export default function NumaPage() {
                   )}
                 >
                   <Image
+                    unoptimized
                     src={c.img}
                     alt=""
                     width={600}
                     height={600}
-                    sizes="(min-width: 1024px) 18vw, 45vw"
                     className={cn("h-auto max-w-none transition-[scale] duration-300 group-hover:scale-105", c.cls)}
                   />
                 </span>
@@ -135,13 +135,13 @@ export default function NumaPage() {
               >
                 <span aria-hidden="true" className={cn("absolute inset-0 opacity-10", GRID)} />
                 <h3 className="relative max-w-[15ch] p-7 font-tf-serif text-[30px] leading-[1.05] font-normal lg:p-8 lg:text-[36px]">{p.nombre}</h3>
-                <div className="relative min-h-0 flex-1">
+                <div className={cn("relative min-h-0 flex-1", i === 1 && "lg:absolute lg:inset-0")}>
                   <Image
+                    unoptimized
                     src={p.img}
                     alt={p.nombre}
                     fill
-                    sizes="(min-width: 1024px) 45vw, 100vw"
-                    className={cn("object-contain", i === 1 ? "object-left-bottom pr-5" : "object-bottom px-5 pb-6")}
+                    className={cn("object-contain", i === 1 ? "object-bottom px-5 pb-6 lg:object-right lg:p-8" : "object-bottom px-5 pb-6")}
                   />
                 </div>
               </li>
@@ -168,7 +168,7 @@ export default function NumaPage() {
               )}
             >
               <div className="relative aspect-[5/4] overflow-hidden" style={{ borderRadius: BLOBS[i] }}>
-                <Image src={p.img} alt={p.nombre} fill sizes="(min-width: 1024px) 45vw, 100vw" className={cn("object-cover", i === 4 && "origin-[30%_60%] scale-125")} />
+                <Image unoptimized src={p.img} alt={p.nombre} fill className={cn("object-cover", i === 4 && "origin-[30%_60%] scale-125")} />
               </div>
               <h3 className="mt-5 text-center font-tf-serif text-[24px] leading-tight font-normal lg:text-[32px]">{p.nombre}</h3>
             </li>
@@ -187,7 +187,7 @@ export default function NumaPage() {
                   i === 1 ? "bg-verde-profundo" : "bg-lima-claro",
                 )}
               >
-                <Image src={p.img} alt={p.nombre} width={1200} height={820} sizes="(min-width: 640px) 34vw, 100vw" className="h-auto w-[122%] max-w-none" />
+                <Image unoptimized src={p.img} alt={p.nombre} width={1200} height={820} className="h-auto w-[122%] max-w-none" />
               </div>
               <h3 className="mt-7 font-tf-serif text-[30px] leading-tight font-normal lg:text-[36px]">{p.nombre}</h3>
             </li>
@@ -205,7 +205,7 @@ export default function NumaPage() {
             )}
           >
             <h2 className="px-5 text-center font-tf-serif text-[44px] leading-[0.95] font-normal lg:text-[5vw]">{p.nombre}</h2>
-            <Image src={p.img} alt={p.nombre} width={1600} height={800} sizes="(min-width: 1024px) 52vw, 110vw" className={cn("mt-10 mb-14 h-auto lg:mb-20", i ? "mx-auto w-[92%]" : "w-[95%]")} />
+            <Image unoptimized src={p.img} alt={p.nombre} width={1600} height={800} className="mx-auto mt-10 mb-14 h-auto w-full px-5 lg:mb-20 lg:px-10" />
           </div>
         ))}
       </section>
@@ -215,11 +215,14 @@ export default function NumaPage() {
           {jugos.titulo} <span className="italic">{jugos.tituloItalico}</span>
         </h2>
         <div className="mt-12 grid items-center gap-14 lg:mt-16 lg:grid-cols-[5fr_7fr] lg:gap-20">
-          <div className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden" style={{ borderRadius: BLOBS[1] }}>
-              <Image src={jugos.img.src} alt={jugos.img.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover object-top" />
-            </div>
-          </div>
+          <Image
+            unoptimized
+            src={jugos.img.src}
+            alt={jugos.img.alt}
+            width={1792}
+            height={2304}
+            className="mx-auto h-auto w-full max-w-[600px] rounded-[32px]"
+          />
           <ul>
             {jugos.lista.map((j) => (
               <li key={j.nombre} className="border-t border-linea-tag py-7 first:border-t-0 first:pt-0">
