@@ -1,4 +1,4 @@
-/** Payroll (migration 0029): types, labels and the loader shared by the desk, CSV and print views. */
+/** Payroll (migrations 0029 and 0044): types, labels and the loader shared by the desk, CSV and print views. */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -9,12 +9,12 @@ export type RunStatus = "draft" | "approved" | "paid";
 export type Period = "monthly" | "biweekly" | "weekly";
 
 export const PAY_TYPES: Record<PayType, { label: string; unit: string; one: string; rate: string }> = {
-  monthly: { label: "Salario mensual", unit: "meses", one: "mes", rate: "Salario mensual (₡)" },
+  monthly: { label: "Salario mensual", unit: "días", one: "día", rate: "Salario mensual (₡)" },
   hourly: { label: "Por hora", unit: "horas", one: "hora", rate: "Pago por hora (₡)" },
   per_class: { label: "Por clase", unit: "clases", one: "clase", rate: "Pago por clase (₡)" },
 };
 
-/** "1 hora", "7,5 horas", "0,5 meses". */
+/** "1 hora", "7,5 horas", "15 días". */
 export function quantityLabel(qty: number, type: PayType): string {
   const n = Number(qty);
   return `${n.toLocaleString("es-CR", { maximumFractionDigits: 2 })} ${n === 1 ? PAY_TYPES[type].one : PAY_TYPES[type].unit}`;
@@ -22,7 +22,7 @@ export function quantityLabel(qty: number, type: PayType): string {
 
 export const PERIODS: Record<Period, string> = {
   monthly: "Mensual",
-  biweekly: "Quincenal (14 días)",
+  biweekly: "Quincenal",
   weekly: "Semanal",
 };
 
@@ -54,10 +54,16 @@ export type Line = {
   rate: number;
   quantity: number;
   quantity_override: number | null;
+  unpaid_days: number;
+  sick_days_employer: number;
+  sick_days_ccss: number;
+  overtime_hours: number;
+  holiday_days: number;
   bonus: number;
   other_deductions: number;
   note: string | null;
   gross: number;
+  sick_pay: number;
   ccss_employee: number;
   banco_popular: number;
   income_tax: number;
@@ -84,10 +90,40 @@ export type Person = {
 export const RUN_SELECT =
   "id, period, period_start, period_end, status, rates, note, computed_at, approved_at, approved_by_staff, paid_at, paid_by_staff";
 const LINE_SELECT =
-  "id, staff_id, pay_type, rate, quantity, quantity_override, bonus, other_deductions, note, gross, ccss_employee, banco_popular, income_tax, net, employer_charges";
+  "id, staff_id, pay_type, rate, quantity, quantity_override, unpaid_days, sick_days_employer, sick_days_ccss, overtime_hours, holiday_days, bonus, other_deductions, note, gross, sick_pay, ccss_employee, banco_popular, income_tax, net, employer_charges";
 
 export function periodLabel(run: Pick<Run, "period_start" | "period_end">): string {
   return `${formatDate(run.period_start)} al ${formatDate(run.period_end)}`;
+}
+
+/** "2026-12-16" to "2026-12-31". Monthly salaries are paid on the 15th and on the last day. */
+export function halfOf(date: string): { start: string; end: string } {
+  const [y, m, d] = date.split("-").map(Number);
+  const month = date.slice(0, 7);
+  if (d <= 15) return { start: `${month}-01`, end: `${month}-15` };
+  return { start: `${month}-16`, end: `${month}-${new Date(Date.UTC(y, m, 0)).getUTCDate()}` };
+}
+
+export type Concept = { label: string; amount: number };
+
+/** What makes up a line's pay, rounded as payroll_line_compute() does, so it adds up to the gross. */
+export function earnings(l: Line): Concept[] {
+  const rate = Number(l.rate);
+  const qty = Number(l.quantity_override ?? l.quantity);
+  const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+  const bonus = { label: "Extra", amount: Number(l.bonus) };
+  if (l.pay_type !== "monthly") {
+    return [{ label: quantityLabel(qty, l.pay_type), amount: round(Number(l.gross) - bonus.amount) }, bonus].filter((c) => c.amount);
+  }
+  const overtime = round((rate / 240) * 1.5 * Number(l.overtime_hours));
+  const holidays = round((rate / 30) * Number(l.holiday_days));
+  const paid = qty - Number(l.unpaid_days) - Number(l.sick_days_employer) - Number(l.sick_days_ccss);
+  return [
+    { label: `Salario (${quantityLabel(paid, "monthly")})`, amount: round(Number(l.gross) - overtime - holidays - bonus.amount) },
+    { label: `Horas extra (${quantityLabel(l.overtime_hours, "hourly")})`, amount: overtime },
+    { label: `Feriados trabajados (${quantityLabel(l.holiday_days, "monthly")})`, amount: holidays },
+    bonus,
+  ].filter((c, i) => i === 0 || c.amount);
 }
 
 /** Rates a run was computed with that are still empty: the screen warns about them. */
@@ -104,6 +140,7 @@ export function totals(lines: Line[]) {
   const sum = (k: keyof Line) => lines.reduce((s, l) => s + Number(l[k] ?? 0), 0);
   return {
     gross: sum("gross"),
+    sick: sum("sick_pay"),
     deductions: sum("ccss_employee") + sum("banco_popular") + sum("income_tax") + sum("other_deductions"),
     net: sum("net"),
     employer: sum("employer_charges"),

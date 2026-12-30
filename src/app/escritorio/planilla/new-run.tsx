@@ -4,16 +4,26 @@ import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { formatDate } from "@/lib/clients/body";
+import { halfOf } from "@/lib/staff/payroll";
 import { BUTTON, CONTROL, LABEL } from "../salones/class-form";
-import type { Period } from "@/lib/staff/payroll";
 import { createRunAction } from "./actions";
 
-/** Start a draft for a period. Monthly runs pick a month; the others, a first day. */
-export function NewRun({ period, periodLabel, today }: { period: Period; periodLabel: string; today: string }) {
+/** The day after an ISO date, or before it with -1. */
+const shift = (date: string, days: number) => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+
+/** Start a draft: the halves around today that have no payroll yet, the current one first. */
+export function NewRun({ today, taken }: { today: string; taken: (readonly [string, string])[] }) {
   const router = useRouter();
   const id = useId();
-  const [value, setValue] = useState(period === "monthly" ? today.slice(0, 7) : today);
   const [pending, start] = useTransition();
+
+  const current = halfOf(today);
+  const before = [current];
+  for (let i = 0; i < 4; i++) before.push(halfOf(shift(before.at(-1)!.start, -1)));
+  const options = [...before, halfOf(shift(current.end, 1))].filter((h) => !taken.some(([a, b]) => a <= h.end && b >= h.start));
+  const [value, setValue] = useState(options[0]?.start ?? "");
+  if (options.length === 0) return null;
 
   return (
     <form
@@ -21,7 +31,7 @@ export function NewRun({ period, periodLabel, today }: { period: Period; periodL
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const res = await createRunAction(period === "monthly" ? `${value}-01` : value);
+          const res = await createRunAction(value);
           if (!res.ok) return void toast.error(res.error);
           toast.success(res.message);
           router.push(`/escritorio/planilla/${res.id}`);
@@ -31,16 +41,15 @@ export function NewRun({ period, periodLabel, today }: { period: Period; periodL
     >
       <div>
         <label htmlFor={id} className={LABEL}>
-          {period === "monthly" ? "Mes" : "Primer día del periodo"} ({periodLabel.toLowerCase()})
+          Quincena
         </label>
-        <input
-          id={id}
-          type={period === "monthly" ? "month" : "date"}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          className={CONTROL}
-          required
-        />
+        <select id={id} value={value} onChange={(e) => setValue(e.target.value)} className={CONTROL}>
+          {options.map((h) => (
+            <option key={h.start} value={h.start}>
+              {formatDate(h.start)} al {formatDate(h.end)}
+            </option>
+          ))}
+        </select>
       </div>
       <button type="submit" disabled={pending} className={BUTTON}>
         Nueva planilla

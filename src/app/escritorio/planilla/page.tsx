@@ -5,15 +5,12 @@ import { formatDate, todayCR } from "@/lib/clients/body";
 import { colones } from "@/lib/staff/clock";
 import { requireStaff } from "@/lib/staff/context";
 import {
-  PERIODS,
   RUN_SELECT,
   RUN_STATUS,
   missingRates,
   periodLabel,
   totals,
   type Line,
-  type PayType,
-  type Period,
   type Person,
   type Run,
 } from "@/lib/staff/payroll";
@@ -21,7 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { NewRun } from "./new-run";
 import { PersonRow, type Vacation } from "./people";
-import { RatesForm } from "./rates";
+import { RatesForm, type TaxYear } from "./rates";
 import { InfoTip } from "@/components/ui/info-tip";
 
 export const dynamic = "force-dynamic";
@@ -40,13 +37,16 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
   const supabase = await createClient();
   const { data: rateRows } = await supabase.from("payroll_rates").select("key, value");
   const rates = Object.fromEntries(((rateRows ?? []) as { key: string; value: unknown }[]).map((r) => [r.key, r.value]));
-  const missing = missingRates(rates);
+  const { data: taxRows } = await supabase.from("payroll_tax_years").select("year, brackets, child_credit, spouse_credit").order("year");
+  const taxes = (taxRows ?? []) as TaxYear[];
+  const year = Number(todayCR().slice(0, 4));
+  const missing = missingRates({ ...rates, income_tax_brackets: taxes.find((t) => t.year === year)?.brackets });
 
   return (
     <>
       <DeskPageHeader
         title="Planilla"
-        info="Solo la ven quienes tienen permiso de planilla. Las horas salen del reloj y las clases del horario; el aguinaldo y las vacaciones se calculan solos y no se pagan automáticamente."
+        info="Solo la ven los dueños. El aguinaldo y las vacaciones se calculan solos; no se pagan automáticamente."
       />
       <nav aria-label="Planilla" className="mb-6 flex flex-wrap gap-x-5 border-b border-border">
         {TABS.map((t) => (
@@ -66,26 +66,25 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
 
       {missing.length > 0 && tab !== "tarifas" && (
         <p className="mb-6 rounded-2xl border border-border-strong bg-surface px-5 py-4 text-[15px]">
-          <strong>Faltan tarifas:</strong> {missing.join(", ")}. Hasta que el contador las confirme, las planillas salen sin esas
-          deducciones.{" "}
+          <strong>Faltan tarifas:</strong> {missing.join(", ")}.{" "}
           <Link href="/escritorio/planilla?tab=tarifas" className="font-semibold underline underline-offset-2">
             Ponerlas
           </Link>
         </p>
       )}
 
-      {tab === "planillas" && <Runs period={(rates.period as Period) ?? "monthly"} />}
+      {tab === "planillas" && <Runs />}
       {tab === "personas" && <People />}
-      {tab === "tarifas" && <RatesForm rates={rates} />}
+      {tab === "tarifas" && <RatesForm rates={rates} taxes={taxes} year={year} />}
     </>
   );
 }
 
-async function Runs({ period }: { period: Period }) {
+async function Runs() {
   const supabase = await createClient();
   const [{ data: runs }, { data: lines }] = await Promise.all([
     supabase.from("payroll_runs").select(RUN_SELECT).order("period_start", { ascending: false }).limit(36),
-    supabase.from("payroll_lines").select("run_id, gross, ccss_employee, banco_popular, income_tax, other_deductions, net, employer_charges"),
+    supabase.from("payroll_lines").select("run_id, gross, ccss_employee, banco_popular, income_tax, other_deductions, net, employer_charges, sick_pay"),
   ]);
   const byRun = new Map<string, Line[]>();
   for (const l of (lines ?? []) as (Line & { run_id: string })[]) byRun.set(l.run_id, [...(byRun.get(l.run_id) ?? []), l]);
@@ -93,7 +92,7 @@ async function Runs({ period }: { period: Period }) {
 
   return (
     <>
-      <NewRun period={period} periodLabel={PERIODS[period]} today={todayCR()} />
+      <NewRun today={todayCR()} taken={list.map((r) => [r.period_start, r.period_end] as const)} />
       {list.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
           Todavía no hay planillas.
@@ -108,7 +107,7 @@ async function Runs({ period }: { period: Period }) {
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{periodLabel(r)}</span>
                     <span className="text-sm text-muted">
-                      {PERIODS[r.period]} · {RUN_STATUS[r.status]}
+                      {RUN_STATUS[r.status]}
                     </span>
                   </span>
                   <span className="text-right text-sm tabular-nums">
@@ -129,11 +128,11 @@ async function People() {
   const supabase = await createClient();
   const [{ data: people }, { data: employment }, { data: vacations }] = await Promise.all([
     supabase.rpc("payroll_people"),
-    supabase.from("staff_employment").select("staff_id, cedula, job_title, hire_date, iban, pay_type, rate"),
+    supabase.from("staff_employment").select("staff_id, cedula, job_title, hire_date, end_date, iban, rate, children, spouse_credit"),
     supabase.from("staff_vacations").select("id, staff_id, start_date, days, note").order("start_date", { ascending: false }),
   ]);
   const emp = new Map(
-    ((employment ?? []) as { staff_id: string; cedula: string | null; job_title: string | null; hire_date: string | null; iban: string | null; pay_type: string; rate: number | null }[]).map(
+    ((employment ?? []) as { staff_id: string; cedula: string | null; job_title: string | null; hire_date: string | null; end_date: string | null; iban: string | null; children: number; spouse_credit: boolean; rate: number | null }[]).map(
       (e) => [e.staff_id, e],
     ),
   );
@@ -158,8 +157,10 @@ async function People() {
                 cedula: e?.cedula ?? "",
                 job_title: e?.job_title ?? "",
                 hire_date: e?.hire_date ?? "",
+                end_date: e?.end_date ?? "",
                 iban: e?.iban ?? "",
-                pay_type: (e?.pay_type as PayType | undefined) ?? "monthly",
+                children: e?.children ? String(e.children) : "",
+                spouse_credit: e?.spouse_credit ?? false,
                 rate: e?.rate != null ? String(Number(e.rate)) : "",
               }}
               vacations={vac.get(p.staff_id) ?? []}

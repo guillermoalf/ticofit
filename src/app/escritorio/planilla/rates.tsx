@@ -2,75 +2,40 @@
 
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { PERIODS, type Period } from "@/lib/staff/payroll";
-import { BUTTON, CONTROL, LABEL } from "../salones/class-form";
-import { setRateAction } from "./actions";
 import { InfoTip } from "@/components/ui/info-tip";
+import { BUTTON, CONTROL, LABEL } from "../salones/class-form";
+import { saveTaxAction, setRateAction, type TaxInput } from "./actions";
 
-type Bracket = { from: string; to: string; pct: string };
+export type TaxYear = {
+  year: number;
+  brackets: { from: number; to: number | null; pct: number }[];
+  child_credit: number;
+  spouse_credit: number;
+};
 
 const PCTS = [
   { key: "ccss_employee_pct", label: "CCSS, parte del trabajador (%)" },
-  { key: "ccss_employer_pct", label: "CCSS, cargas del patrono (%)" },
   { key: "banco_popular_pct", label: "Banco Popular, parte del trabajador (%)" },
+  { key: "ccss_employer_pct", label: "Cargas del patrono (%)" },
   { key: "vacation_days_per_50_weeks", label: "Días de vacaciones por cada 50 semanas" },
 ];
 
 const str = (v: unknown) => (v == null ? "" : String(v));
 
-/**
- * The rates payroll uses. None is hardcoded: they come from the accountant.
- * Drafts take a change when they are recalculated; approved runs keep theirs.
- */
-export function RatesForm({ rates }: { rates: Record<string, unknown> }) {
+/** The rates payroll uses. Drafts take a change when recalculated; approved runs keep theirs. */
+export function RatesForm({ rates, taxes, year }: { rates: Record<string, unknown>; taxes: TaxYear[]; year: number }) {
   const router = useRouter();
   const id = useId();
   const [pending, start] = useTransition();
-  const [period, setPeriod] = useState<Period>((rates.period as Period) ?? "monthly");
   const [pcts, setPcts] = useState(Object.fromEntries(PCTS.map((p) => [p.key, str(rates[p.key])])));
-  const [brackets, setBrackets] = useState<Bracket[]>(
-    (Array.isArray(rates.income_tax_brackets) ? rates.income_tax_brackets : []).map((b: { from: number; to: number | null; pct: number }) => ({
-      from: str(b.from),
-      to: str(b.to),
-      pct: str(b.pct),
-    })),
-  );
-
-  const save = (key: string, value: string | Bracket[]) =>
-    start(async () => {
-      const res = await setRateAction(key, value);
-      if (!res.ok) return void toast.error(res.error);
-      toast.success(res.message);
-      router.refresh();
-    });
+  const years = [...new Set([...taxes.map((t) => t.year), year, year + 1])].sort();
+  const [shown, setShown] = useState(year);
 
   return (
     <div className="space-y-8">
-      <p className="text-[15px] font-semibold">
-        Pendiente de confirmar con el contador{" "}
-        <InfoTip text="Vacío = no se aplica. Cambiarlos no toca las planillas ya aprobadas." />
-      </p>
-
-      <section className="rounded-2xl border border-border bg-surface p-4">
-        <label htmlFor={`${id}-p`} className={LABEL}>
-          Frecuencia de la planilla (para las nuevas)
-        </label>
-        <div className="flex flex-wrap gap-3">
-          <select id={`${id}-p`} value={period} onChange={(e) => setPeriod(e.target.value as Period)} className={`${CONTROL} max-w-xs`}>
-            {(Object.keys(PERIODS) as Period[]).map((k) => (
-              <option key={k} value={k}>
-                {PERIODS[k]}
-              </option>
-            ))}
-          </select>
-          <button type="button" disabled={pending} onClick={() => save("period", period)} className={BUTTON}>
-            Guardar
-          </button>
-        </div>
-      </section>
-
       <section className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2">
         {PCTS.map((p) => (
           <form
@@ -78,7 +43,12 @@ export function RatesForm({ rates }: { rates: Record<string, unknown> }) {
             method="post"
             onSubmit={(e) => {
               e.preventDefault();
-              save(p.key, pcts[p.key]);
+              start(async () => {
+                const res = await setRateAction(p.key, pcts[p.key]);
+                if (!res.ok) return void toast.error(res.error);
+                toast.success(res.message);
+                router.refresh();
+              });
             }}
           >
             <label htmlFor={`${id}-${p.key}`} className={LABEL}>
@@ -101,52 +71,95 @@ export function RatesForm({ rates }: { rates: Record<string, unknown> }) {
       </section>
 
       <section className="rounded-2xl border border-border bg-surface p-4">
-        <p className="mb-3 font-semibold">
-          Impuesto sobre la renta: tramos mensuales{" "}
-          <InfoTip text="Sobre el salario mensual. Cada tramo cobra su porcentaje solo sobre la parte que cae dentro de él. «Hasta» vacío = sin límite." />
-        </p>
-        {brackets.length > 0 && (
-          <div className="mb-3 grid grid-cols-[1fr_1fr_100px_auto] items-end gap-2 text-sm">
-            <span className="text-muted">Desde (₡)</span>
-            <span className="text-muted">Hasta (₡)</span>
-            <span className="text-muted">%</span>
-            <span />
-            {brackets.map((b, i) => (
-              <BracketRow
-                key={i}
-                b={b}
-                onChange={(nb) => setBrackets(brackets.map((x, j) => (j === i ? nb : x)))}
-                onRemove={() => setBrackets(brackets.filter((_, j) => j !== i))}
-              />
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <p className="font-semibold">
+            Impuesto sobre la renta, por mes{" "}
+            <InfoTip text="Cada tramo cobra su porcentaje solo sobre la parte del salario que cae dentro de él. «Hasta» vacío = sin límite. Hacienda los cambia cada enero." />
+          </p>
+          <select aria-label="Año" value={shown} onChange={(e) => setShown(Number(e.target.value))} className={`${CONTROL} max-w-28`}>
+            {years.map((y) => (
+              <option key={y}>{y}</option>
             ))}
-          </div>
-        )}
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => setBrackets([...brackets, { from: brackets.at(-1)?.to ?? "0", to: "", pct: "" }])}
-            className="cursor-pointer rounded-full border border-border-strong px-5 py-2.5 text-sm font-semibold hover:bg-surface-hover"
-          >
-            + Tramo
-          </button>
-          <button type="button" disabled={pending} onClick={() => save("income_tax_brackets", brackets)} className={BUTTON}>
-            Guardar tramos
-          </button>
+          </select>
         </div>
+        <TaxForm key={shown} year={shown} tax={taxes.find((t) => t.year === shown)} />
       </section>
     </div>
   );
 }
 
-function BracketRow({ b, onChange, onRemove }: { b: Bracket; onChange: (b: Bracket) => void; onRemove: () => void }) {
+function TaxForm({ year, tax }: { year: number; tax?: TaxYear }) {
+  const router = useRouter();
+  const id = useId();
+  const [pending, start] = useTransition();
+  const [v, setV] = useState<TaxInput>({
+    brackets: (tax?.brackets ?? []).map((b) => ({ from: str(b.from), to: str(b.to), pct: str(b.pct) })),
+    child: tax ? String(Number(tax.child_credit)) : "",
+    spouse: tax ? String(Number(tax.spouse_credit)) : "",
+  });
+  const setRow = (i: number, patch: Partial<TaxInput["brackets"][number]>) =>
+    setV({ ...v, brackets: v.brackets.map((b, j) => (j === i ? { ...b, ...patch } : b)) });
+
   return (
-    <>
-      <input aria-label="Desde" inputMode="decimal" value={b.from} onChange={(e) => onChange({ ...b, from: e.target.value })} className={CONTROL} />
-      <input aria-label="Hasta" inputMode="decimal" value={b.to} onChange={(e) => onChange({ ...b, to: e.target.value })} className={CONTROL} />
-      <input aria-label="Porcentaje" inputMode="decimal" value={b.pct} onChange={(e) => onChange({ ...b, pct: e.target.value })} className={CONTROL} />
-      <button type="button" onClick={onRemove} className="cursor-pointer pb-3 font-semibold underline underline-offset-2">
-        Quitar
+    <form
+      method="post"
+      onSubmit={(e) => {
+        e.preventDefault();
+        start(async () => {
+          const res = await saveTaxAction(year, v);
+          if (!res.ok) return void toast.error(res.error);
+          toast.success(res.message);
+          router.refresh();
+        });
+      }}
+    >
+      {v.brackets.length > 0 && (
+        <div className="mb-3 grid grid-cols-[1fr_1fr_72px_auto] items-center gap-2 text-sm">
+          <span className="text-muted">Desde (₡)</span>
+          <span className="text-muted">Hasta (₡)</span>
+          <span className="text-muted">%</span>
+          <span />
+          {v.brackets.map((b, i) => (
+            <div key={i} className="contents">
+              <input aria-label="Desde" inputMode="decimal" value={b.from} onChange={(e) => setRow(i, { from: e.target.value })} className={CONTROL} />
+              <input aria-label="Hasta" inputMode="decimal" value={b.to} onChange={(e) => setRow(i, { to: e.target.value })} className={CONTROL} />
+              <input aria-label="Porcentaje" inputMode="decimal" value={b.pct} onChange={(e) => setRow(i, { pct: e.target.value })} className={CONTROL} />
+              <button
+                type="button"
+                aria-label="Quitar tramo"
+                onClick={() => setV({ ...v, brackets: v.brackets.filter((_, j) => j !== i) })}
+                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-surface-hover"
+              >
+                <Trash2 className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => setV({ ...v, brackets: [...v.brackets, { from: v.brackets.at(-1)?.to ?? "0", to: "", pct: "" }] })}
+        className="mb-5 cursor-pointer rounded-full border border-border-strong px-5 py-2.5 text-sm font-semibold hover:bg-surface-hover"
+      >
+        + Tramo
       </button>
-    </>
+      <div className="mb-4 grid max-w-md grid-cols-2 gap-3">
+        <div>
+          <label htmlFor={`${id}-c`} className={LABEL}>
+            Crédito por hijo (₡)
+          </label>
+          <input id={`${id}-c`} inputMode="decimal" value={v.child} onChange={(e) => setV({ ...v, child: e.target.value })} className={CONTROL} />
+        </div>
+        <div>
+          <label htmlFor={`${id}-s`} className={LABEL}>
+            Crédito por cónyuge (₡)
+          </label>
+          <input id={`${id}-s`} inputMode="decimal" value={v.spouse} onChange={(e) => setV({ ...v, spouse: e.target.value })} className={CONTROL} />
+        </div>
+      </div>
+      <button type="submit" disabled={pending} className={BUTTON}>
+        Guardar renta {year}
+      </button>
+    </form>
   );
 }

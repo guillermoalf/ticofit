@@ -6,7 +6,7 @@ import { formatMoment } from "@/lib/clients/body";
 import { colones } from "@/lib/staff/clock";
 import { requireStaff } from "@/lib/staff/context";
 import { can } from "@/lib/staff/permissions";
-import { PERIODS, RUN_STATUS, loadRun, missingRates, periodLabel, totals } from "@/lib/staff/payroll";
+import { RUN_STATUS, loadRun, missingRates, periodLabel, totals } from "@/lib/staff/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { LineRow } from "./line-row";
 import { RunActions } from "./run-actions";
@@ -37,7 +37,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
       </p>
       <DeskPageHeader
         title={`Planilla del ${periodLabel(run)}`}
-        description={`${PERIODS[run.period]} · ${RUN_STATUS[run.status]}${
+        description={`${RUN_STATUS[run.status]}${
           run.approved_at ? ` · aprobada por ${names.get(run.approved_by_staff ?? "") ?? "—"} el ${formatMoment(run.approved_at)}` : ""
         }${run.paid_at ? ` · pagada el ${formatMoment(run.paid_at)}` : ""}`}
       />
@@ -46,7 +46,10 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
 
       {draft && missing.length > 0 && (
         <p className="mb-6 rounded-2xl border border-border-strong bg-surface px-5 py-4 text-[15px]">
-          Calculada sin: {missing.join(", ")}. Ponelas en Tarifas y tocá «Recalcular».
+          <strong>Faltan tarifas:</strong> {missing.join(", ")}.{" "}
+          <Link href="/escritorio/planilla?tab=tarifas" className="font-semibold underline underline-offset-2">
+            Ponerlas
+          </Link>
         </p>
       )}
 
@@ -66,13 +69,14 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
 
       {lines.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
-          Nadie entra en esta planilla. Poné la forma de pago y el monto de cada persona en la pestaña Personas.
+          Nadie con salario en esta quincena.
         </p>
       ) : (
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
           {lines.map((l) => (
             <LineRow
-              key={l.id}
+              key={`${l.id}-${l.gross}-${l.net}`}
+              runId={run.id}
               line={l}
               name={l.full_name}
               editable={draft}

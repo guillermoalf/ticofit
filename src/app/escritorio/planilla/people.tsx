@@ -6,8 +6,9 @@ import { toast } from "sonner";
 
 import { formatDate } from "@/lib/clients/body";
 import { colones } from "@/lib/staff/clock";
-import { PAY_TYPES, type PayType, type Person } from "@/lib/staff/payroll";
+import { PAY_TYPES, type Person } from "@/lib/staff/payroll";
 import { cn } from "@/lib/utils";
+import { InfoTip } from "@/components/ui/info-tip";
 import { BUTTON, CONTROL, LABEL } from "../salones/class-form";
 import { addVacationAction, deleteVacationAction, saveEmploymentAction, type EmploymentInput } from "./actions";
 
@@ -35,7 +36,7 @@ export function PersonRow({
           <p className={cn("font-semibold", !person.active && "text-muted line-through")}>{person.full_name}</p>
           <p className="text-sm text-muted">
             {person.rate == null
-              ? "Sin datos de planilla: no entra en las planillas"
+              ? "Sin salario"
               : `${person.job_title ? `${person.job_title} · ` : ""}${PAY_TYPES[person.pay_type ?? "monthly"].label}: ${colones(person.rate)}`}
             {person.rate != null && !person.has_iban && " · falta el IBAN"}
           </p>
@@ -117,22 +118,28 @@ function EmploymentForm({ staffId, initial }: { staffId: string; initial: Employ
         />
       </div>
       <div>
-        <label htmlFor={`${id}-t`} className={LABEL}>
-          Forma de pago
-        </label>
-        <select id={`${id}-t`} value={v.pay_type} onChange={(e) => set({ pay_type: e.target.value as PayType })} className={CONTROL}>
-          {(Object.keys(PAY_TYPES) as PayType[]).map((k) => (
-            <option key={k} value={k}>
-              {PAY_TYPES[k].label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div>
         <label htmlFor={`${id}-r`} className={LABEL}>
-          {PAY_TYPES[v.pay_type].rate}
+          {PAY_TYPES.monthly.rate}
         </label>
         <input id={`${id}-r`} inputMode="decimal" value={v.rate} onChange={(e) => set({ rate: e.target.value })} className={CONTROL} />
+      </div>
+      <div>
+        <label htmlFor={`${id}-e`} className={LABEL}>
+          Fecha de salida
+        </label>
+        <input id={`${id}-e`} type="date" value={v.end_date} onChange={(e) => set({ end_date: e.target.value })} className={CONTROL} />
+      </div>
+      <div className="flex items-end gap-4">
+        <div className="w-24">
+          <label htmlFor={`${id}-k`} className={LABEL}>
+            Hijos <InfoTip text="Rebajan el impuesto sobre la renta de quien paga." />
+          </label>
+          <input id={`${id}-k`} inputMode="numeric" value={v.children} onChange={(e) => set({ children: e.target.value })} className={CONTROL} />
+        </div>
+        <label className="flex min-h-12 cursor-pointer items-center gap-2 text-[15px]">
+          <input type="checkbox" checked={v.spouse_credit} onChange={(e) => set({ spouse_credit: e.target.checked })} className="size-5" />
+          Cónyuge
+        </label>
       </div>
       <div className="sm:col-span-2">
         <button type="submit" disabled={pending} className={BUTTON}>
@@ -165,7 +172,7 @@ function Vacations({ person, vacations }: { person: Person; vacations: Vacation[
       <p className="mb-2 font-semibold">Vacaciones</p>
       <p className="mb-3 text-sm text-muted">
         {person.vacation_accrued == null
-          ? "Para calcular el saldo faltan la fecha de ingreso o los días por cada 50 semanas (Tarifas)."
+          ? "Falta la fecha de ingreso."
           : `Ganadas desde el ingreso: ${fmtDays(person.vacation_accrued)} · tomadas: ${fmtDays(person.vacation_taken)}.`}
       </p>
       {vacations.length > 0 && (
@@ -211,7 +218,7 @@ function Vacations({ person, vacations }: { person: Person; vacations: Vacation[
         </div>
         <div>
           <label htmlFor={`${id}-d`} className={LABEL}>
-            Días hábiles
+            Días naturales
           </label>
           <input id={`${id}-d`} inputMode="decimal" value={days} onChange={(e) => setDays(e.target.value)} className={CONTROL} required />
         </div>
