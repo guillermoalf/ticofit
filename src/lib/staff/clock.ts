@@ -44,8 +44,16 @@ const ERRORS: Record<string, string> = {
   RUN_EXISTS: "Ya hay una planilla para ese periodo.",
   RUN_NOT_DRAFT: "Esa planilla ya está aprobada: volvela a borrador para cambiarla.",
   RUN_EMPTY: "La planilla no tiene a nadie. Revisá los datos de planilla de cada persona.",
+  TOO_MANY_DAYS: "Son más días que los del periodo.",
+  NEGATIVE_NET: "Las deducciones pasan de lo que gana.",
+  FIRST_HALF_DRAFT: "Aprobá primero la primera quincena de ese mes.",
+  SECOND_HALF_DONE: "La segunda quincena de ese mes ya está aprobada: volvela a borrador primero.",
   BAD_TRANSITION: "Ese cambio de estado no se puede hacer.",
   UNKNOWN_RATE: "Esa tarifa no existe.",
+  OPENING_IN_FUTURE: "El saldo inicial no puede ser de una fecha futura.",
+  OPENING_BEFORE_HIRE: "El saldo inicial no puede ser de antes del ingreso.",
+  BAD_VACATION: "Revisá las fechas: el último día va después del primero, hasta 60 días.",
+  VACATION_OVERLAP: "Ya tiene vacaciones en esos días.",
   PERIOD_REQUIRED: "Elegí el inicio del periodo.",
 };
 
@@ -57,6 +65,8 @@ export function clockError(error: { code?: string; message: string } | null | un
   if (error.message.includes("staff_time_entries_open_idx")) return "Esa persona ya tiene una entrada sin salida.";
   if (error.message.includes("length_check")) return "Un turno no puede pasar de 16 horas.";
   if (error.message.includes("order_check")) return "La salida tiene que ser después de la entrada.";
+  if (error.message.includes("dates_check")) return "La salida no puede ser antes del ingreso.";
+  if (error.message.includes("lines_days_check")) return "Revisá los días y las horas: hay algo fuera de rango.";
   if (error.message.includes("iban_check")) return "El IBAN es CR seguido de 20 números.";
   if (error.message.includes("shape_check") || error.message.includes("brackets_check"))
     return "Revisá el valor: hay algo fuera de rango.";

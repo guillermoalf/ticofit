@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { OwnerDelete } from "@/components/desk/owner-delete";
 import type { RunStatus } from "@/lib/staff/payroll";
 import { BUTTON } from "../../salones/class-form";
-import { computeRunAction, deleteRunAction, setRunStatusAction } from "../actions";
+import { deleteRunAction, setRunStatusAction } from "../actions";
 
 const OUTLINE = "cursor-pointer rounded-full border border-border-strong px-5 py-2.5 text-sm font-semibold hover:bg-surface-hover disabled:opacity-60";
 
@@ -53,9 +53,6 @@ export function RunActions({ id, status, canDelete = false }: { id: string; stat
     <div className="mb-6 flex flex-wrap gap-3">
       {status === "draft" && (
         <>
-          <button type="button" disabled={pending} onClick={() => run(() => computeRunAction(id))} className={OUTLINE}>
-            Recalcular
-          </button>
           <button type="button" disabled={pending} onClick={() => setConfirm("approve")} className={BUTTON}>
             Aprobar
           </button>

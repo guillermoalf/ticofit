@@ -7,7 +7,7 @@ import { requireProfile } from "@/lib/portal";
 import { colones } from "@/lib/staff/clock";
 import { getStaff, isDeskRole } from "@/lib/staff/context";
 import { can } from "@/lib/staff/permissions";
-import { PERIODS, quantityLabel, RUN_STATUS, loadRun, periodLabel, totals } from "@/lib/staff/payroll";
+import { quantityLabel, RUN_STATUS, loadRun, periodLabel, totals } from "@/lib/staff/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "../../rutina/[id]/print-button";
 
@@ -46,7 +46,7 @@ export default async function PrintPayrollPage({ params }: { params: Promise<{ i
           <p className="text-sm text-muted">ticofit wellness club</p>
           <h1 className="font-tf-serif text-[32px] leading-tight">Planilla del {periodLabel(run)}</h1>
           <p className="text-[14px]">
-            {PERIODS[run.period]} · {RUN_STATUS[run.status]}
+            {RUN_STATUS[run.status]}
             {run.approved_at && ` · aprobada por ${names.get(run.approved_by_staff ?? "") ?? "—"} el ${formatMoment(run.approved_at)}`}
             {run.paid_at && ` · pagada el ${formatMoment(run.paid_at)}`}
           </p>
@@ -57,6 +57,7 @@ export default async function PrintPayrollPage({ params }: { params: Promise<{ i
               <th className={th}>Nombre</th>
               <th className={th}>Pago</th>
               <th className={th}>Bruto</th>
+              <th className={th}>Incapacidad</th>
               <th className={th}>CCSS</th>
               <th className={th}>B. Popular</th>
               <th className={th}>Renta</th>
@@ -73,6 +74,7 @@ export default async function PrintPayrollPage({ params }: { params: Promise<{ i
                   {quantityLabel(l.quantity_override ?? l.quantity, l.pay_type)}
                 </td>
                 <td className={td}>{colones(l.gross)}</td>
+                <td className={td}>{colones(l.sick_pay)}</td>
                 <td className={td}>{colones(l.ccss_employee)}</td>
                 <td className={td}>{colones(l.banco_popular)}</td>
                 <td className={td}>{colones(l.income_tax)}</td>
@@ -88,6 +90,7 @@ export default async function PrintPayrollPage({ params }: { params: Promise<{ i
                 Total
               </td>
               <td className={td}>{colones(t.gross)}</td>
+              <td className={td}>{colones(t.sick)}</td>
               <td className={td} colSpan={4}>
                 Deducciones {colones(t.deductions)}
               </td>

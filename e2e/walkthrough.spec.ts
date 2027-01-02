@@ -335,6 +335,28 @@ test.describe.serial("sistema interno", () => {
     await expect(desk.getByText("No hay comprobantes por revisar.")).toBeVisible();
   });
 
+  test("vacaciones: saldo inicial, agregar, traslape y borrar", async () => {
+    const day = (n: number) => new Date(Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "America/Costa_Rica" })) + n * 86_400_000).toISOString().slice(0, 10);
+    await desk.goto("/escritorio/planilla?tab=vacaciones");
+    const row = desk.getByRole("listitem").filter({ hasText: a.staffName }).first();
+    await row.getByRole("button", { name: `Vacaciones de ${a.staffName}` }).click();
+    await row.getByLabel("Días disponibles").fill("8,5");
+    await row.getByRole("button", { name: "Guardar saldo" }).click();
+    await expect(row.getByText(/8,5 días al/)).toBeVisible();
+    const add = async (from: number, to: number) => {
+      await row.getByLabel("Desde").fill(day(from));
+      await row.getByLabel("Hasta").fill(day(to));
+      await row.getByRole("button", { name: "Agregar" }).click();
+    };
+    await add(10, 12);
+    await expect(row.getByText("5,5 días")).toBeVisible();
+    await add(12, 14);
+    await expect(desk.getByText("Ya tiene vacaciones en esos días.")).toBeVisible();
+    await row.getByRole("button", { name: /^Borrar vacaciones/ }).click();
+    await row.getByRole("button", { name: "Sí, borrar" }).click();
+    await expect(row.getByText("Sin vacaciones todavía.")).toBeVisible();
+  });
+
   test("planilla: datos de pago, planilla aprobada y pagada, CSV", async () => {
     await desk.goto("/escritorio/planilla?tab=personas");
     const row = desk.getByRole("listitem").filter({ hasText: a.staffName });
@@ -345,9 +367,21 @@ test.describe.serial("sistema interno", () => {
     await expect(desk.getByText("Datos de planilla guardados.")).toBeVisible();
 
     await desk.goto("/escritorio/planilla");
-    await desk.getByRole("button", { name: "Nueva planilla" }).click();
+    await desk.getByRole("button", { name: /quincena de .*Sin hacer/ }).first().click();
     await desk.waitForURL(/\/escritorio\/planilla\/[0-9a-f-]+$/);
-    await expect(desk.locator("main").getByText(a.staffName)).toBeVisible();
+    await desk.getByRole("link", { name: new RegExp(a.staffName) }).click();
+    await expect(desk.getByRole("heading", { name: "Marcas" })).toBeVisible();
+    // ₡1.000 a month: 500 the half, plus 100 → 600 gross; 58,98 CCSS + 6 Banco Popular → 535,02 net.
+    await desk.getByLabel("Extra (₡)").fill("100");
+    await desk.getByLabel("Extra (₡)").blur();
+    await expect(desk.getByText("Ajuste guardado.")).toBeVisible();
+    await expect(desk.getByText(/535,02/)).toBeVisible();
+    const slip = await desk.getByRole("link", { name: `Comprobante de ${a.staffName}` }).getAttribute("href");
+    const slipPage = await desk.context().newPage();
+    await slipPage.goto(slip!);
+    await expect(slipPage.getByText(/535,02/)).toBeVisible();
+    await slipPage.close();
+    await desk.getByRole("link", { name: /← .*quincena de/ }).click();
     await desk.getByRole("button", { name: "Aprobar" }).click();
     await desk.getByRole("button", { name: "Sí, aprobar" }).click();
     await expect(desk.getByText(/Aprobada/).first()).toBeVisible();

@@ -1,20 +1,22 @@
-/** Payroll (migration 0029): types, labels and the loader shared by the desk, CSV and print views. */
+/** Payroll (migrations 0029 and 0044): types, labels and the loader shared by the desk, CSV and print views. */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { formatDate } from "@/lib/clients/body";
+import { addDays, formatDate } from "@/lib/clients/body";
+import { crDate, crTime } from "@/lib/schedule";
+import { hoursBetween } from "@/lib/staff/clock";
 
 export type PayType = "monthly" | "hourly" | "per_class";
 export type RunStatus = "draft" | "approved" | "paid";
 export type Period = "monthly" | "biweekly" | "weekly";
 
 export const PAY_TYPES: Record<PayType, { label: string; unit: string; one: string; rate: string }> = {
-  monthly: { label: "Salario mensual", unit: "meses", one: "mes", rate: "Salario mensual (₡)" },
+  monthly: { label: "Salario mensual", unit: "días", one: "día", rate: "Salario mensual (₡)" },
   hourly: { label: "Por hora", unit: "horas", one: "hora", rate: "Pago por hora (₡)" },
   per_class: { label: "Por clase", unit: "clases", one: "clase", rate: "Pago por clase (₡)" },
 };
 
-/** "1 hora", "7,5 horas", "0,5 meses". */
+/** "1 hora", "7,5 horas", "15 días". */
 export function quantityLabel(qty: number, type: PayType): string {
   const n = Number(qty);
   return `${n.toLocaleString("es-CR", { maximumFractionDigits: 2 })} ${n === 1 ? PAY_TYPES[type].one : PAY_TYPES[type].unit}`;
@@ -22,7 +24,7 @@ export function quantityLabel(qty: number, type: PayType): string {
 
 export const PERIODS: Record<Period, string> = {
   monthly: "Mensual",
-  biweekly: "Quincenal (14 días)",
+  biweekly: "Quincenal",
   weekly: "Semanal",
 };
 
@@ -54,10 +56,16 @@ export type Line = {
   rate: number;
   quantity: number;
   quantity_override: number | null;
+  unpaid_days: number;
+  sick_days_employer: number;
+  sick_days_ccss: number;
+  overtime_hours: number;
+  holiday_days: number;
   bonus: number;
   other_deductions: number;
   note: string | null;
   gross: number;
+  sick_pay: number;
   ccss_employee: number;
   banco_popular: number;
   income_tax: number;
@@ -78,16 +86,92 @@ export type Person = {
   aguinaldo_to: string;
   aguinaldo: number;
   vacation_accrued: number | null;
+  /** Days after the opening date, taken and planned. */
   vacation_taken: number;
+  vacation_opening_days: number | null;
+  vacation_opening_date: string | null;
+  aguinaldo_opening: number | null;
 };
 
 export const RUN_SELECT =
   "id, period, period_start, period_end, status, rates, note, computed_at, approved_at, approved_by_staff, paid_at, paid_by_staff";
 const LINE_SELECT =
-  "id, staff_id, pay_type, rate, quantity, quantity_override, bonus, other_deductions, note, gross, ccss_employee, banco_popular, income_tax, net, employer_charges";
+  "id, staff_id, pay_type, rate, quantity, quantity_override, unpaid_days, sick_days_employer, sick_days_ccss, overtime_hours, holiday_days, bonus, other_deductions, note, gross, sick_pay, ccss_employee, banco_popular, income_tax, net, employer_charges";
 
 export function periodLabel(run: Pick<Run, "period_start" | "period_end">): string {
   return `${formatDate(run.period_start)} al ${formatDate(run.period_end)}`;
+}
+
+/** "2026-12-16" to "2026-12-31". Monthly salaries are paid on the 15th and on the last day. */
+export function halfOf(date: string): { start: string; end: string } {
+  const [y, m, d] = date.split("-").map(Number);
+  const month = date.slice(0, 7);
+  if (d <= 15) return { start: `${month}-01`, end: `${month}-15` };
+  return { start: `${month}-16`, end: `${month}-${new Date(Date.UTC(y, m, 0)).getUTCDate()}` };
+}
+
+export type Concept = { label: string; amount: number };
+
+/** What makes up a line's pay, rounded as payroll_line_compute() does, so it adds up to the gross. */
+export function earnings(l: Line): Concept[] {
+  const rate = Number(l.rate);
+  const qty = Number(l.quantity_override ?? l.quantity);
+  const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+  const bonus = { label: "Extra", amount: Number(l.bonus) };
+  if (l.pay_type !== "monthly") {
+    return [{ label: quantityLabel(qty, l.pay_type), amount: round(Number(l.gross) - bonus.amount) }, bonus].filter((c) => c.amount);
+  }
+  const overtime = round((rate / 240) * 1.5 * Number(l.overtime_hours));
+  const holidays = round((rate / 30) * Number(l.holiday_days));
+  const paid = qty - Number(l.unpaid_days) - Number(l.sick_days_employer) - Number(l.sick_days_ccss);
+  return [
+    { label: `Salario (${quantityLabel(paid, "monthly")})`, amount: round(Number(l.gross) - overtime - holidays - bonus.amount) },
+    { label: `Horas extra (${quantityLabel(l.overtime_hours, "hourly")})`, amount: overtime },
+    { label: `Feriados trabajados (${quantityLabel(l.holiday_days, "monthly")})`, amount: holidays },
+    bonus,
+  ].filter((c, i) => i === 0 || c.amount);
+}
+
+const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"];
+
+/** "Primera quincena de enero"; other periods show their dates. */
+export function periodName(run: Pick<Run, "period" | "period_start" | "period_end">): string {
+  if (run.period !== "biweekly") return `Planilla del ${periodLabel(run)}`;
+  const [, m, d] = run.period_start.split("-").map(Number);
+  return `${d === 1 ? "Primera" : "Segunda"} quincena de ${MONTHS[m - 1]}`;
+}
+
+export type Mark = { clock_in: string; clock_out: string | null; note: string | null };
+export type Day = { date: string; marks: string[]; hours: number; extra: number; missingOut: boolean };
+
+const WORKDAY = 8;
+const MAX_SHIFT = 16;
+
+/**
+ * Attendance day by day. A mark with no exit adds no hours: still open after 16 h,
+ * or closed by staff_clock() one minute after the entry ("Sin salida marcada").
+ * What passes 8 hours in a day is the overtime to suggest.
+ */
+export function attendance(entries: Mark[], from: string, to: string): Day[] {
+  const days: Day[] = [];
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const day: Day = { date, marks: [], hours: 0, extra: 0, missingOut: false };
+    for (const e of entries.filter((x) => crDate(x.clock_in) === date).sort((a, b) => a.clock_in.localeCompare(b.clock_in))) {
+      const hours = hoursBetween(e.clock_in, e.clock_out);
+      const forgotten = e.clock_out ? hours <= 1.5 / 60 && !!e.note?.includes("Sin salida marcada") : hours > MAX_SHIFT;
+      if (forgotten) day.missingOut = true;
+      else if (e.clock_out) day.hours += hours;
+      day.marks.push(`${crTime(e.clock_in)} – ${forgotten ? "?" : e.clock_out ? crTime(e.clock_out) : "adentro"}`);
+    }
+    day.extra = Math.max(0, day.hours - WORKDAY);
+    days.push(day);
+  }
+  return days;
+}
+
+export function attendanceTotals(days: Day[]) {
+  const sum = (k: "hours" | "extra") => Math.round(days.reduce((s, d) => s + d[k], 0) * 100) / 100;
+  return { hours: sum("hours"), extra: sum("extra"), missing: days.filter((d) => d.missingOut).length };
 }
 
 /** Rates a run was computed with that are still empty: the screen warns about them. */
@@ -104,6 +188,7 @@ export function totals(lines: Line[]) {
   const sum = (k: keyof Line) => lines.reduce((s, l) => s + Number(l[k] ?? 0), 0);
   return {
     gross: sum("gross"),
+    sick: sum("sick_pay"),
     deductions: sum("ccss_employee") + sum("banco_popular") + sum("income_tax") + sum("other_deductions"),
     net: sum("net"),
     employer: sum("employer_charges"),

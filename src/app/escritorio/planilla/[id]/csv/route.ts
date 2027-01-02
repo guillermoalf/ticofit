@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getStaff } from "@/lib/staff/context";
 import { can } from "@/lib/staff/permissions";
-import { PAY_TYPES, loadRun } from "@/lib/staff/payroll";
+import { loadRun } from "@/lib/staff/payroll";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -31,18 +31,24 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const ids = new Map(((emp ?? []) as { staff_id: string; cedula: string | null; iban: string | null }[]).map((e) => [e.staff_id, e]));
 
   const header = [
-    "Nombre", "Cédula", "IBAN", "Forma de pago", "Cantidad", "Tarifa", "Extra", "Bruto",
+    "Nombre", "Cédula", "IBAN", "Salario mensual", "Días", "Días sin pago", "Incapacidad días 1-3", "Incapacidad CCSS",
+    "Horas extra", "Feriados trabajados", "Extra", "Bruto", "Subsidio incapacidad",
     "CCSS trabajador", "Banco Popular", "Renta", "Otras deducciones", "Neto", "Cargas patrono", "Nota",
   ];
   const rows = lines.map((l) => [
     l.full_name,
     ids.get(l.staff_id)?.cedula ?? "",
     ids.get(l.staff_id)?.iban ?? "",
-    PAY_TYPES[l.pay_type].label,
-    Number(l.quantity_override ?? l.quantity),
     Number(l.rate),
+    Number(l.quantity_override ?? l.quantity),
+    Number(l.unpaid_days),
+    Number(l.sick_days_employer),
+    Number(l.sick_days_ccss),
+    Number(l.overtime_hours),
+    Number(l.holiday_days),
     Number(l.bonus),
     Number(l.gross),
+    Number(l.sick_pay),
     Number(l.ccss_employee),
     Number(l.banco_popular),
     Number(l.income_tax),
