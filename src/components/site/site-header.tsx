@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Chevron, SignIn } from "./icons";
 import { NumaLogo } from "@/components/brand/numa-logo";
 
+import { useHeaderTone } from "./header-tone";
 import { PillLink } from "./pill-link";
 import { SiteLogo } from "./site-logo";
 
@@ -25,7 +26,11 @@ const OVERLAY_ROUTES = ["/", "/numa"];
  */
 export function SiteHeader() {
   const pathname = usePathname();
-  const dark = DARK_ROUTES.includes(pathname);
+  const darkRoute = DARK_ROUTES.includes(pathname);
+  const logoTone = useHeaderTone("logo");
+  const navTone = useHeaderTone("nav");
+  const logoDark = logoTone ? logoTone === "oscuro" : darkRoute;
+  const dark = navTone ? navTone === "oscuro" : darkRoute;
   const overlay = OVERLAY_ROUTES.includes(pathname);
 
   const [sedesOpen, setSedesOpen] = useState(false);
@@ -111,7 +116,7 @@ export function SiteHeader() {
       <Link
         href="/"
         aria-label={nav.inicioLabel}
-        className={cn("tf-logo-slot no-underline", dark ? "text-crema-claro" : "text-verde-profundo")}
+        className={cn("tf-logo-slot no-underline", logoDark ? "text-crema-claro" : "text-verde-profundo")}
       >
         <SiteLogo />
       </Link>

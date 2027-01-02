@@ -405,7 +405,50 @@ export const landing = {
       cta: { label: "Ver el menú", href: "#menu" },
       lugar: "ticofit parque del café",
       estado: "Abre pronto",
-      img: { src: "/numa/portada.webp", alt: "Batido de nüma con mango y pitahaya" },
+      verBatido: "Ver batido",
+      /**
+       * Each shake with the ingredients it is photographed with. Fruit spots:
+       * `a` is the angle around the glass (0 front, ±180 behind), `r` the
+       * distance from it, `y` the height (0 top, 1 bottom) and `t` the size,
+       * all in shake heights.
+       */
+      batidos: [
+        {
+          src: "/numa/giro-mango.webp",
+          alt: "Batido de nüma con mango, pitahaya y almendras",
+          fondo: "verde",
+          frutas: [
+            { src: "/numa/fruta-mango.webp", a: -62, r: 0.46, y: 0.36, t: 0.3, giro: -8 },
+            { src: "/numa/fruta-pitahaya.webp", a: 58, r: 0.47, y: 0.56, t: 0.32, giro: 6 },
+            { src: "/numa/fruta-pitahaya-trozo.webp", a: -118, r: 0.44, y: 0.74, t: 0.21, giro: 14 },
+            { src: "/numa/fruta-almendra.webp", a: -38, r: 0.42, y: 0.9, t: 0.1, giro: 0 },
+            { src: "/numa/fruta-almendra.webp", a: 125, r: 0.5, y: 0.24, t: 0.09, giro: 70 },
+          ],
+        },
+        {
+          src: "/numa/giro-papaya.webp",
+          alt: "Batido de nüma con papaya, fresa y maracuyá",
+          fondo: "lima",
+          frutas: [
+            { src: "/numa/fruta-papaya.webp", a: 62, r: 0.47, y: 0.48, t: 0.33, giro: -10 },
+            { src: "/numa/fruta-maracuya.webp", a: -58, r: 0.46, y: 0.7, t: 0.22, giro: 0 },
+            { src: "/numa/fruta-fresa.webp", a: -120, r: 0.46, y: 0.34, t: 0.17, giro: -16 },
+            { src: "/numa/fruta-fresa.webp", a: 42, r: 0.44, y: 0.86, t: 0.15, giro: 24 },
+          ],
+        },
+        {
+          src: "/numa/giro-naranja.webp",
+          alt: "Batido de nüma con naranja, coco y hierbabuena",
+          fondo: "celeste",
+          frutas: [
+            { src: "/numa/fruta-naranja.webp", a: -60, r: 0.47, y: 0.42, t: 0.27, giro: 0 },
+            { src: "/numa/fruta-coco.webp", a: 58, r: 0.47, y: 0.62, t: 0.28, giro: -6 },
+            { src: "/numa/fruta-naranja-gajo.webp", a: 122, r: 0.5, y: 0.28, t: 0.16, giro: 10 },
+            { src: "/numa/fruta-coco-trozo.webp", a: -122, r: 0.46, y: 0.72, t: 0.17, giro: 12 },
+            { src: "/numa/fruta-hierbabuena.webp", a: -36, r: 0.44, y: 0.88, t: 0.15, giro: -12 },
+          ],
+        },
+      ],
     },
     shakes: {
       id: "shakes",

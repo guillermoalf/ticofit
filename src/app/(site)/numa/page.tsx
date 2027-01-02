@@ -2,30 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 
 import { NumaLogo } from "@/components/brand/numa-logo";
+import { NumaHero } from "@/components/site/numa/numa-hero";
 import { ShakesStrip } from "@/components/site/numa/shakes-strip";
+import { FONDOS, toldo } from "@/components/site/numa/toldo";
 import { PillLink } from "@/components/site/pill-link";
 import { SiteFooter } from "@/components/site/site-footer";
 import { landing } from "@/content/landing";
 import { cn } from "@/lib/utils";
 
-const { hero, shakes, brunch, tostadas, sandwiches, ensaladas, jugos, cierre } = landing.numa;
+const { shakes, brunch, tostadas, sandwiches, ensaladas, jugos, cierre } = landing.numa;
 
 export const metadata: Metadata = {
   title: landing.meta.numa.title,
   description: landing.meta.numa.description,
-};
-
-/** The bar's awning: wide stripes on the field, one scallop per stripe below it. */
-const STRIPE = "color-mix(in srgb, var(--tf-lima-claro) 9%, var(--tf-verde-profundo))";
-const STRIPES = {
-  backgroundImage: `repeating-linear-gradient(90deg, var(--tf-verde-profundo) 0 80px, ${STRIPE} 80px 160px)`,
-};
-const scallop = (color: string) => `radial-gradient(circle at 40px 0, ${color} 39.5px, transparent 40px)`;
-const SCALLOPS = {
-  backgroundImage: `${scallop("var(--tf-verde-profundo)")}, ${scallop(STRIPE)}`,
-  backgroundSize: "160px 40px",
-  backgroundPosition: "0 0, 80px 0",
-  backgroundRepeat: "repeat-x",
 };
 
 /** Fine square grid behind the food, as on graph paper. */
@@ -53,36 +42,7 @@ const BLOBS = [
 export default function NumaPage() {
   return (
     <>
-      <section className="relative z-10 text-crema-claro" style={STRIPES}>
-        <div className="relative px-5 pt-[104px] lg:px-10 lg:pt-[112px]">
-          <h1>
-            <NumaLogo className="h-auto w-full" title={hero.titulo} />
-          </h1>
-          <Image
-            unoptimized
-            src={hero.img.src}
-            alt={hero.img.alt}
-            width={2200}
-            height={1835}
-            priority
-            className="relative z-10 mx-auto -mt-[7vw] -mb-10 h-auto w-full max-w-[560px] lg:-mt-[15vw] lg:-mb-14 lg:w-[50vw] lg:max-w-none"
-          />
-          <div className="flex items-end justify-between gap-6 pt-16 pb-12 lg:absolute lg:inset-x-10 lg:bottom-0 lg:pt-0 lg:pb-14">
-            <div>
-              <p className="font-tf-serif text-[26px] leading-tight lg:text-[34px]">{hero.tagline}</p>
-              <PillLink href={hero.cta.href} variant="lima" className="mt-5 min-h-[50px] px-8 text-[15px]">
-                {hero.cta.label}
-              </PillLink>
-            </div>
-            <p className="text-right text-[15px] leading-snug">
-              {hero.lugar}
-              <br />
-              <span className="text-lima-claro">{hero.estado}</span>
-            </p>
-          </div>
-        </div>
-        <div aria-hidden="true" className="absolute inset-x-0 top-full h-10" style={SCALLOPS} />
-      </section>
+      <NumaHero />
 
       <nav id="menu" aria-label="Menú" className="scroll-mt-4 px-5 pt-32 pb-20 lg:px-10 lg:pt-44 lg:pb-28">
         <ul className="grid grid-cols-2 gap-x-5 gap-y-14 sm:grid-cols-3 lg:grid-cols-6">
@@ -151,29 +111,32 @@ export default function NumaPage() {
       </section>
 
       <section id={tostadas.id} className="bg-verde-profundo px-5 py-20 text-crema-claro lg:px-10 lg:py-28">
-        <h2 className={cn(TITULO, "text-right text-lima-claro")}>{tostadas.nombre}</h2>
-        <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 lg:mt-2 lg:grid-cols-6 lg:gap-x-10 lg:gap-y-6">
-          {tostadas.platos.map((p, i) => (
-            <li
-              key={p.nombre}
-              className={cn(
-                i === 0 && "col-span-2",
-                i > 0 && i % 2 === 0 && "mt-10",
-                i === 0 && "lg:col-span-3 lg:-mt-24",
-                i === 1 && "lg:col-span-3 lg:mt-16",
-                i > 1 && "lg:col-span-2",
-                i === 2 && "lg:mt-0",
-                i === 3 && "lg:mt-20",
-                i === 4 && "lg:mt-4",
-              )}
-            >
-              <div className="relative aspect-[5/4] overflow-hidden" style={{ borderRadius: BLOBS[i] }}>
-                <Image unoptimized src={p.img} alt={p.nombre} fill className={cn("object-cover", i === 4 && "origin-[30%_60%] scale-125")} />
-              </div>
-              <h3 className="mt-5 text-center font-tf-serif text-[24px] leading-tight font-normal lg:text-[32px]">{p.nombre}</h3>
-            </li>
-          ))}
-        </ul>
+        {/* Desktop: a plate and its name always fit in one screen. */}
+        <div className="mx-auto lg:max-w-[min(1240px,135svh)]">
+          <h2 className={cn(TITULO, "text-right text-lima-claro")}>{tostadas.nombre}</h2>
+          <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 lg:mt-2 lg:grid-cols-6 lg:gap-x-10 lg:gap-y-6">
+            {tostadas.platos.map((p, i) => (
+              <li
+                key={p.nombre}
+                className={cn(
+                  i === 0 && "col-span-2",
+                  i > 0 && i % 2 === 0 && "mt-10",
+                  i === 0 && "lg:col-span-3 lg:-mt-24",
+                  i === 1 && "lg:col-span-3 lg:mt-16",
+                  i > 1 && "lg:col-span-2",
+                  i === 2 && "lg:mt-0",
+                  i === 3 && "lg:mt-20",
+                  i === 4 && "lg:mt-4",
+                )}
+              >
+                <div className="relative aspect-[5/4] overflow-hidden" style={{ borderRadius: BLOBS[i] }}>
+                  <Image unoptimized src={p.img} alt={p.nombre} fill className={cn("object-cover", i === 4 && "origin-[30%_60%] scale-125")} />
+                </div>
+                <h3 className="mt-5 text-center font-tf-serif text-[24px] leading-tight font-normal lg:text-[32px]">{p.nombre}</h3>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section id={sandwiches.id} className="px-5 py-20 lg:px-10 lg:py-28">
@@ -240,7 +203,7 @@ export default function NumaPage() {
         </div>
       </section>
 
-      <section className="px-5 py-20 text-crema-claro lg:px-10 lg:py-28" style={STRIPES}>
+      <section className="px-5 py-20 text-crema-claro lg:px-10 lg:py-28" style={toldo(FONDOS.verde).rayas}>
         <NumaLogo className="h-auto w-full" />
         <div className="mt-12 text-center lg:mt-16">
           <PillLink href={cierre.cta.href} variant="lima" className="min-h-[52px] px-9 text-[16px]">
