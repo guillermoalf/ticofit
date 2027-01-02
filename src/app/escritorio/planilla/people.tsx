@@ -131,9 +131,10 @@ function EmploymentForm({ staffId, initial }: { staffId: string; initial: Employ
       </div>
       <div className="flex items-end gap-4">
         <div className="w-24">
-          <label htmlFor={`${id}-k`} className={LABEL}>
-            Hijos <InfoTip text="Rebajan el impuesto sobre la renta de quien paga." />
-          </label>
+          <span className="mb-1.5 flex items-center gap-1 text-sm text-muted">
+            <label htmlFor={`${id}-k`}>Hijos</label>
+            <InfoTip text="Rebajan el impuesto sobre la renta de quien paga." />
+          </span>
           <input id={`${id}-k`} inputMode="numeric" value={v.children} onChange={(e) => set({ children: e.target.value })} className={CONTROL} />
         </div>
         <label className="flex min-h-12 cursor-pointer items-center gap-2 text-[15px]">
