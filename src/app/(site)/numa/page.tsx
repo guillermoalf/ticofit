@@ -54,9 +54,10 @@ export default function NumaPage() {
   return (
     <>
       <section className="relative z-10 text-crema-claro" style={STRIPES}>
-        <div className="relative px-5 pt-[104px] lg:px-10 lg:pt-[112px]">
+        {/* Desktop: logo, shake and awning all fit in the first screen, so sizes follow its height (--alto). */}
+        <div className="relative px-5 pt-[104px] lg:h-(--alto) lg:px-10 lg:pt-[112px] lg:[--alto:max(520px,min(100svh-40px,64vw))]">
           <h1>
-            <NumaLogo className="h-auto w-full" title={hero.titulo} />
+            <NumaLogo className="mx-auto h-auto w-full lg:w-[min(100%,var(--alto)*1.5)]" title={hero.titulo} />
           </h1>
           <Image
             unoptimized
@@ -65,11 +66,11 @@ export default function NumaPage() {
             width={2200}
             height={1835}
             priority
-            className="relative z-10 mx-auto -mt-[7vw] -mb-10 h-auto w-full max-w-[560px] lg:-mt-[15vw] lg:-mb-14 lg:w-[50vw] lg:max-w-none"
+            className="relative z-10 mx-auto -mt-[7vw] -mb-10 h-auto w-full max-w-[560px] lg:absolute lg:-bottom-5 lg:left-1/2 lg:m-0 lg:w-[min(50vw,var(--alto)*0.78)] lg:max-w-none lg:-translate-x-1/2"
           />
           <div className="flex items-end justify-between gap-6 pt-16 pb-12 lg:absolute lg:inset-x-10 lg:bottom-0 lg:pt-0 lg:pb-14">
             <div>
-              <p className="font-tf-serif text-[26px] leading-tight lg:text-[34px]">{hero.tagline}</p>
+              <p className="font-tf-serif text-[26px] leading-tight lg:max-w-[calc(25vw-50px)] lg:text-[28px] xl:text-[34px]">{hero.tagline}</p>
               <PillLink href={hero.cta.href} variant="lima" className="mt-5 min-h-[50px] px-8 text-[15px]">
                 {hero.cta.label}
               </PillLink>
