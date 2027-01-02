@@ -55,19 +55,21 @@ export type EmploymentInput = {
   rate: string;
   children: string;
   spouse_credit: boolean;
+  aguinaldo_opening: string;
 };
 
 export async function saveEmploymentAction(staffId: string, input: EmploymentInput): Promise<Result> {
   const p = await payroll();
   if ("error" in p) return { ok: false, error: p.error! };
   const rate = money(input.rate);
-  if (rate === null) return { ok: false, error: "Revisá el monto: solo números." };
+  const opening = money(input.aguinaldo_opening);
+  if (rate === null || opening === null) return { ok: false, error: "Revisá el monto: solo números." };
   if (input.hire_date && !DATE_RE.test(input.hire_date)) return { ok: false, error: "Revisá la fecha de ingreso." };
   if (input.end_date && !DATE_RE.test(input.end_date)) return { ok: false, error: "Revisá la fecha de salida." };
   if (input.children && !/^\d{1,2}$/.test(input.children)) return { ok: false, error: "Revisá la cantidad de hijos." };
   const { error } = await p.supabase.rpc("employment_save", {
     p_staff_id: staffId,
-    p_data: { ...input, rate, pay_type: "monthly" },
+    p_data: { ...input, rate, aguinaldo_opening: opening, pay_type: "monthly" },
   });
   if (error) return { ok: false, error: clockError(error) };
   const stale = await refreshDrafts(p.supabase);
@@ -76,16 +78,31 @@ export async function saveEmploymentAction(staffId: string, input: EmploymentInp
   return { ok: true, message: "Datos de planilla guardados." };
 }
 
-export async function addVacationAction(staffId: string, start: string, days: string, note: string): Promise<Result> {
+export async function addVacationAction(staffId: string, start: string, end: string, note: string): Promise<Result> {
   const p = await payroll();
   if ("error" in p) return { ok: false, error: p.error! };
-  const n = Number(days.replace(",", "."));
-  if (!DATE_RE.test(start)) return { ok: false, error: "Poné la fecha en que empezó." };
-  if (!(n > 0 && n <= 60)) return { ok: false, error: "Los días van de 0,5 a 60." };
-  const { error } = await p.supabase.rpc("vacation_save", { p_staff_id: staffId, p_start: start, p_days: n, p_note: note });
+  if (!DATE_RE.test(start) || !DATE_RE.test(end)) return { ok: false, error: "Poné el primer y el último día." };
+  const { error } = await p.supabase.rpc("vacation_save", { p_staff_id: staffId, p_start: start, p_end: end, p_note: note });
   if (error) return { ok: false, error: clockError(error) };
   refresh();
-  return { ok: true, message: "Vacaciones anotadas." };
+  return { ok: true, message: "Vacaciones guardadas." };
+}
+
+/** The days a person had on a date, from before the system; both empty clears it. */
+export async function setOpeningAction(staffId: string, days: string, date: string): Promise<Result> {
+  const p = await payroll();
+  if ("error" in p) return { ok: false, error: p.error! };
+  const s = days.trim().replace(",", ".");
+  if (s && !/^-?\d{1,3}(\.\d)?$/.test(s)) return { ok: false, error: "Revisá los días: solo números." };
+  if (s && !DATE_RE.test(date)) return { ok: false, error: "Poné a qué fecha es ese saldo." };
+  const { error } = await p.supabase.rpc("vacation_opening_set", {
+    p_staff_id: staffId,
+    p_days: s ? Number(s) : null,
+    p_date: s ? date : null,
+  });
+  if (error) return { ok: false, error: clockError(error) };
+  refresh();
+  return { ok: true, message: "Saldo inicial guardado." };
 }
 
 export async function deleteVacationAction(id: string): Promise<Result> {

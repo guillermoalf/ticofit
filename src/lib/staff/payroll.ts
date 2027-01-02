@@ -86,7 +86,11 @@ export type Person = {
   aguinaldo_to: string;
   aguinaldo: number;
   vacation_accrued: number | null;
+  /** Days after the opening date, taken and planned. */
   vacation_taken: number;
+  vacation_opening_days: number | null;
+  vacation_opening_date: string | null;
+  aguinaldo_opening: number | null;
 };
 
 export const RUN_SELECT =

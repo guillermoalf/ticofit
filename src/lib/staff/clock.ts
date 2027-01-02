@@ -50,6 +50,10 @@ const ERRORS: Record<string, string> = {
   SECOND_HALF_DONE: "La segunda quincena de ese mes ya está aprobada: volvela a borrador primero.",
   BAD_TRANSITION: "Ese cambio de estado no se puede hacer.",
   UNKNOWN_RATE: "Esa tarifa no existe.",
+  OPENING_IN_FUTURE: "El saldo inicial no puede ser de una fecha futura.",
+  OPENING_BEFORE_HIRE: "El saldo inicial no puede ser de antes del ingreso.",
+  BAD_VACATION: "Revisá las fechas: el último día va después del primero, hasta 60 días.",
+  VACATION_OVERLAP: "Ya tiene vacaciones en esos días.",
   PERIOD_REQUIRED: "Elegí el inicio del periodo.",
 };
 

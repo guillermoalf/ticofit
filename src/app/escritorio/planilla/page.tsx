@@ -19,7 +19,8 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { OpenRun } from "./open-run";
-import { PersonRow, type PersonRun, type Vacation } from "./people";
+import { PersonRow, type PersonRun } from "./people";
+import { VacationRow, type Vacation } from "./vacations";
 import { RatesForm, type TaxYear } from "./rates";
 import { InfoTip } from "@/components/ui/info-tip";
 
@@ -28,6 +29,7 @@ export const dynamic = "force-dynamic";
 const TABS = [
   { id: "planillas", label: "Planillas" },
   { id: "personas", label: "Personas" },
+  { id: "vacaciones", label: "Vacaciones" },
   { id: "tarifas", label: "Tarifas" },
 ];
 
@@ -48,7 +50,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
     <>
       <DeskPageHeader
         title="Planilla"
-        info="Solo la ven los dueños. El aguinaldo y las vacaciones se calculan solos; no se pagan automáticamente."
+        info="Solo la ven los dueños. El aguinaldo y las vacaciones se calculan solos."
       />
       <nav aria-label="Planilla" className="mb-6 flex flex-wrap gap-x-5 border-b border-border">
         {TABS.map((t) => (
@@ -76,7 +78,8 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
       )}
 
       {tab === "planillas" && <Runs />}
-      {tab === "personas" && <People />}
+      {tab === "personas" && <People taxFree={taxes.find((t) => t.year === year)?.brackets[0]?.to ?? null} />}
+      {tab === "vacaciones" && <Vacations />}
       {tab === "tarifas" && <RatesForm rates={rates} taxes={taxes} year={year} />}
     </>
   );
@@ -122,15 +125,40 @@ async function Runs() {
   );
 }
 
-async function People() {
+/** Everyone on the gym's payroll: the system administrator is not. */
+async function payrollPeople(): Promise<Person[]> {
   const supabase = await createClient();
-  const [{ data: people }, { data: employment }, { data: vacations }, { data: runs }, { data: lines }, { data: admins }] = await Promise.all([
+  const [{ data: people }, { data: admins }] = await Promise.all([
     supabase.rpc("payroll_people"),
+    supabase.from("staff").select("id").eq("role_id", "superadmin"),
+  ]);
+  const outside = new Set(((admins ?? []) as { id: string }[]).map((s) => s.id));
+  return ((people ?? []) as Person[]).filter((p) => !outside.has(p.staff_id));
+}
+
+async function Vacations() {
+  const supabase = await createClient();
+  const [list, { data }] = await Promise.all([
+    payrollPeople(),
+    supabase.from("staff_vacations").select("id, staff_id, start_date, end_date, days, note").order("start_date", { ascending: false }),
+  ]);
+  const vacations = (data ?? []) as (Vacation & { staff_id: string })[];
+  return (
+    <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+      {list.map((p) => (
+        <VacationRow key={p.staff_id} person={p} vacations={vacations.filter((v) => v.staff_id === p.staff_id)} today={todayCR()} />
+      ))}
+    </ul>
+  );
+}
+
+async function People({ taxFree }: { taxFree: number | null }) {
+  const supabase = await createClient();
+  const [list, { data: employment }, { data: runs }, { data: lines }] = await Promise.all([
+    payrollPeople(),
     supabase.from("staff_employment").select("staff_id, cedula, job_title, hire_date, end_date, iban, rate, children, spouse_credit"),
-    supabase.from("staff_vacations").select("id, staff_id, start_date, days, note").order("start_date", { ascending: false }),
     supabase.from("payroll_runs").select(RUN_SELECT).order("period_start", { ascending: false }).limit(24),
     supabase.from("payroll_lines").select("run_id, staff_id, net"),
-    supabase.from("staff").select("id").eq("role_id", "superadmin"),
   ]);
   const nets = new Map(
     ((lines ?? []) as { run_id: string; staff_id: string; net: number }[]).map((l) => [`${l.run_id}/${l.staff_id}`, Number(l.net)]),
@@ -149,11 +177,6 @@ async function People() {
       (e) => [e.staff_id, e],
     ),
   );
-  const vac = new Map<string, Vacation[]>();
-  for (const v of (vacations ?? []) as (Vacation & { staff_id: string })[]) vac.set(v.staff_id, [...(vac.get(v.staff_id) ?? []), v]);
-  // The system administrator is not on the gym's payroll.
-  const outside = new Set(((admins ?? []) as { id: string }[]).map((s) => s.id));
-  const list = ((people ?? []) as Person[]).filter((p) => !outside.has(p.staff_id));
   const range = list[0] ? `${formatDate(list[0].aguinaldo_from)} al ${formatDate(list[0].aguinaldo_to)}` : "";
 
   return (
@@ -176,10 +199,11 @@ async function People() {
                 iban: e?.iban ?? "",
                 children: e?.children ? String(e.children) : "",
                 spouse_credit: e?.spouse_credit ?? false,
+                aguinaldo_opening: p.aguinaldo_opening != null ? String(Number(p.aguinaldo_opening)) : "",
                 rate: e?.rate != null ? String(Number(e.rate)) : "",
               }}
-              vacations={vac.get(p.staff_id) ?? []}
               runs={history(p.staff_id)}
+              taxFree={taxFree}
             />
           );
         })}
