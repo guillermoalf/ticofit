@@ -7,7 +7,7 @@ import { requireProfile } from "@/lib/portal";
 import { colones } from "@/lib/staff/clock";
 import { getStaff, isDeskRole } from "@/lib/staff/context";
 import { can } from "@/lib/staff/permissions";
-import { RUN_STATUS, earnings, loadRun, periodLabel, type Concept } from "@/lib/staff/payroll";
+import { RUN_STATUS, earnings, loadRun, periodLabel, periodName, type Concept } from "@/lib/staff/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "../../../rutina/[id]/print-button";
 
@@ -47,7 +47,7 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
     <div style={appCssVars()} className={`${displaySerif.variable} min-h-screen bg-base text-ink print:bg-white`}>
       <main className="mx-auto max-w-2xl px-5 py-8 print:max-w-none print:p-0">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <a href={`/escritorio/planilla/${run.id}`} className="text-sm text-muted hover:text-ink">
+          <a href={`/escritorio/planilla/${run.id}/${persona}`} className="text-sm text-muted hover:text-ink">
             ← Volver
           </a>
           <PrintButton />
@@ -56,7 +56,7 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
           <p className="text-sm text-muted">ticofit wellness club · Comprobante de pago</p>
           <h1 className="font-tf-serif text-[32px] leading-tight">{line.full_name}</h1>
           {who && <p className="text-[14px]">{who}</p>}
-          <p className="text-[14px]">{periodLabel(run)}</p>
+          <p className="text-[14px]">{periodName(run)} · {periodLabel(run)}</p>
         </header>
         <Concepts title="Ingresos" rows={income} total={Number(line.gross) + Number(line.sick_pay)} />
         <Concepts

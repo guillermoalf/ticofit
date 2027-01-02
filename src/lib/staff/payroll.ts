@@ -2,7 +2,9 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { formatDate } from "@/lib/clients/body";
+import { addDays, formatDate } from "@/lib/clients/body";
+import { crDate, crTime } from "@/lib/schedule";
+import { hoursBetween } from "@/lib/staff/clock";
 
 export type PayType = "monthly" | "hourly" | "per_class";
 export type RunStatus = "draft" | "approved" | "paid";
@@ -124,6 +126,48 @@ export function earnings(l: Line): Concept[] {
     { label: `Feriados trabajados (${quantityLabel(l.holiday_days, "monthly")})`, amount: holidays },
     bonus,
   ].filter((c, i) => i === 0 || c.amount);
+}
+
+const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"];
+
+/** "Primera quincena de enero"; other periods show their dates. */
+export function periodName(run: Pick<Run, "period" | "period_start" | "period_end">): string {
+  if (run.period !== "biweekly") return `Planilla del ${periodLabel(run)}`;
+  const [, m, d] = run.period_start.split("-").map(Number);
+  return `${d === 1 ? "Primera" : "Segunda"} quincena de ${MONTHS[m - 1]}`;
+}
+
+export type Mark = { clock_in: string; clock_out: string | null; note: string | null };
+export type Day = { date: string; marks: string[]; hours: number; extra: number; missingOut: boolean };
+
+const WORKDAY = 8;
+const MAX_SHIFT = 16;
+
+/**
+ * Attendance day by day. A mark with no exit adds no hours: still open after 16 h,
+ * or closed by staff_clock() one minute after the entry ("Sin salida marcada").
+ * What passes 8 hours in a day is the overtime to suggest.
+ */
+export function attendance(entries: Mark[], from: string, to: string): Day[] {
+  const days: Day[] = [];
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const day: Day = { date, marks: [], hours: 0, extra: 0, missingOut: false };
+    for (const e of entries.filter((x) => crDate(x.clock_in) === date).sort((a, b) => a.clock_in.localeCompare(b.clock_in))) {
+      const hours = hoursBetween(e.clock_in, e.clock_out);
+      const forgotten = e.clock_out ? hours <= 1.5 / 60 && !!e.note?.includes("Sin salida marcada") : hours > MAX_SHIFT;
+      if (forgotten) day.missingOut = true;
+      else if (e.clock_out) day.hours += hours;
+      day.marks.push(`${crTime(e.clock_in)} – ${forgotten ? "?" : e.clock_out ? crTime(e.clock_out) : "adentro"}`);
+    }
+    day.extra = Math.max(0, day.hours - WORKDAY);
+    days.push(day);
+  }
+  return days;
+}
+
+export function attendanceTotals(days: Day[]) {
+  const sum = (k: "hours" | "extra") => Math.round(days.reduce((s, d) => s + d[k], 0) * 100) / 100;
+  return { hours: sum("hours"), extra: sum("extra"), missing: days.filter((d) => d.missingOut).length };
 }
 
 /** Rates a run was computed with that are still empty: the screen warns about them. */

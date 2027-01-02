@@ -22,6 +22,17 @@ async function payroll() {
   return { supabase: await createClient() } as const;
 }
 
+/** Drafts always show today's salaries and rates; the first half goes first, the second settles its tax. */
+async function refreshDrafts(supabase: Awaited<ReturnType<typeof createClient>>): Promise<string | null> {
+  const { data, error } = await supabase.from("payroll_runs").select("id").eq("status", "draft").order("period_start");
+  if (error) return clockError(error);
+  for (const r of data as { id: string }[]) {
+    const { error: failed } = await supabase.rpc("payroll_run_compute", { p_run_id: r.id });
+    if (failed) return `Se guardó, pero la planilla en borrador no se actualizó. ${clockError(failed)}`;
+  }
+  return null;
+}
+
 /** "600.000,50" or "600000.5" → "600000.50"; "" stays "". */
 function money(raw: string): string | null {
   const s = raw.trim().replace(/\s|₡/g, "");
@@ -59,7 +70,9 @@ export async function saveEmploymentAction(staffId: string, input: EmploymentInp
     p_data: { ...input, rate, pay_type: "monthly" },
   });
   if (error) return { ok: false, error: clockError(error) };
+  const stale = await refreshDrafts(p.supabase);
   refresh();
+  if (stale) return { ok: false, error: stale };
   return { ok: true, message: "Datos de planilla guardados." };
 }
 
@@ -98,8 +111,10 @@ export async function setRateAction(key: string, value: string): Promise<Result>
   }
   const { error } = await p.supabase.rpc("payroll_rate_set", { p_key: key, p_value: json });
   if (error) return { ok: false, error: clockError(error) };
+  const stale = await refreshDrafts(p.supabase);
   refresh();
-  return { ok: true, message: "Guardado. Las planillas en borrador toman el cambio al recalcularlas." };
+  if (stale) return { ok: false, error: stale };
+  return { ok: true, message: "Guardado." };
 }
 
 export type TaxInput = { brackets: { from: string; to: string; pct: string }[]; child: string; spouse: string };
@@ -127,7 +142,9 @@ export async function saveTaxAction(year: number, input: TaxInput): Promise<Resu
     p_spouse: Number(spouse || 0),
   });
   if (error) return { ok: false, error: clockError(error) };
+  const stale = await refreshDrafts(p.supabase);
   refresh();
+  if (stale) return { ok: false, error: stale };
   return { ok: true, message: `Renta ${year} guardada.` };
 }
 
@@ -139,15 +156,6 @@ export async function createRunAction(start: string): Promise<Result> {
   if (error) return { ok: false, error: clockError(error) };
   refresh();
   return { ok: true, message: "Planilla creada.", id: data as string };
-}
-
-export async function computeRunAction(id: string): Promise<Result> {
-  const p = await payroll();
-  if ("error" in p) return { ok: false, error: p.error! };
-  const { error } = await p.supabase.rpc("payroll_run_compute", { p_run_id: id });
-  if (error) return { ok: false, error: clockError(error) };
-  refresh();
-  return { ok: true, message: "Planilla recalculada." };
 }
 
 export async function setRunStatusAction(id: string, status: RunStatus): Promise<Result> {
@@ -198,5 +206,5 @@ export async function updateLineAction(id: string, input: LineInput): Promise<Re
   });
   if (error) return { ok: false, error: clockError(error) };
   refresh();
-  return { ok: true, message: "Línea actualizada." };
+  return { ok: true, message: "Ajuste guardado." };
 }

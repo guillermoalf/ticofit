@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -12,6 +13,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { BUTTON, CONTROL, LABEL } from "../salones/class-form";
 import { addVacationAction, deleteVacationAction, saveEmploymentAction, type EmploymentInput } from "./actions";
 
+export type PersonRun = { href: string; name: string; status: string; net: number };
 export type Vacation = { id: string; start_date: string; days: number; note: string | null };
 
 const fmtDays = (n: number) => `${Number(n).toLocaleString("es-CR", { maximumFractionDigits: 1 })} ${Number(n) === 1 ? "día" : "días"}`;
@@ -21,10 +23,12 @@ export function PersonRow({
   person,
   employment,
   vacations,
+  runs,
 }: {
   person: Person;
   employment: EmploymentInput;
   vacations: Vacation[];
+  runs: PersonRun[];
 }) {
   const [open, setOpen] = useState(false);
   const balance = person.vacation_accrued == null ? null : person.vacation_accrued - person.vacation_taken;
@@ -58,7 +62,26 @@ export function PersonRow({
       {open && (
         <div className="mt-4 grid gap-6 lg:grid-cols-[3fr_2fr]">
           <EmploymentForm staffId={person.staff_id} initial={employment} />
-          <Vacations person={person} vacations={vacations} />
+          <div className="space-y-6">
+            {runs.length > 0 && (
+              <div>
+                <p className="mb-2 font-semibold">Planillas</p>
+                <ul className="divide-y divide-border rounded-xl border border-border text-sm">
+                  {runs.map((r) => (
+                    <li key={r.href}>
+                      <Link href={r.href} className="flex items-center justify-between gap-3 px-3 py-2.5 hover:bg-surface-hover">
+                        <span>
+                          {r.name} <span className="text-muted">· {r.status}</span>
+                        </span>
+                        <span className="font-semibold tabular-nums">{colones(r.net)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <Vacations person={person} vacations={vacations} />
+          </div>
         </div>
       )}
     </li>

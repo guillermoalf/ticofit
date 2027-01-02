@@ -345,20 +345,21 @@ test.describe.serial("sistema interno", () => {
     await expect(desk.getByText("Datos de planilla guardados.")).toBeVisible();
 
     await desk.goto("/escritorio/planilla");
-    await desk.getByRole("button", { name: "Nueva planilla" }).click();
+    await desk.getByRole("button", { name: /quincena de .*Sin hacer/ }).first().click();
     await desk.waitForURL(/\/escritorio\/planilla\/[0-9a-f-]+$/);
-    await expect(desk.locator("main").getByText(a.staffName)).toBeVisible();
+    await desk.getByRole("link", { name: new RegExp(a.staffName) }).click();
+    await expect(desk.getByRole("heading", { name: "Marcas" })).toBeVisible();
     // ₡1.000 a month: 500 the half, plus 100 → 600 gross; 58,98 CCSS + 6 Banco Popular → 535,02 net.
-    await desk.getByRole("button", { name: `Ajustar ${a.staffName}` }).click();
     await desk.getByLabel("Extra (₡)").fill("100");
-    await desk.getByRole("button", { name: "Guardar ajuste" }).click();
-    await expect(desk.getByText("Línea actualizada.")).toBeVisible();
-    await expect(desk.getByText(/535,02/).first()).toBeVisible();
+    await desk.getByLabel("Extra (₡)").blur();
+    await expect(desk.getByText("Ajuste guardado.")).toBeVisible();
+    await expect(desk.getByText(/535,02/)).toBeVisible();
     const slip = await desk.getByRole("link", { name: `Comprobante de ${a.staffName}` }).getAttribute("href");
     const slipPage = await desk.context().newPage();
     await slipPage.goto(slip!);
     await expect(slipPage.getByText(/535,02/)).toBeVisible();
     await slipPage.close();
+    await desk.getByRole("link", { name: /← .*quincena de/ }).click();
     await desk.getByRole("button", { name: "Aprobar" }).click();
     await desk.getByRole("button", { name: "Sí, aprobar" }).click();
     await expect(desk.getByText(/Aprobada/).first()).toBeVisible();

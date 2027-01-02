@@ -31,7 +31,7 @@ const money = (v: unknown) => {
 };
 const CELL = "w-full rounded-xl border border-border-strong bg-surface px-2 py-2.5 text-[15px] text-ink outline-none focus:border-primary sm:px-3.5";
 
-/** The rates payroll uses. Drafts take a change when recalculated; approved runs keep theirs. */
+/** The rates payroll uses. Drafts take a change at once; approved runs keep theirs. */
 export function RatesForm({ rates, taxes, year }: { rates: Record<string, unknown>; taxes: TaxYear[]; year: number }) {
   const router = useRouter();
   const id = useId();

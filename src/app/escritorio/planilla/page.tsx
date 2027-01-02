@@ -1,14 +1,16 @@
 import Link from "next/link";
 
 import { DeskPageHeader } from "@/components/desk/page-header";
-import { formatDate, todayCR } from "@/lib/clients/body";
+import { addDays, formatDate, todayCR } from "@/lib/clients/body";
 import { colones } from "@/lib/staff/clock";
 import { requireStaff } from "@/lib/staff/context";
 import {
   RUN_SELECT,
   RUN_STATUS,
   missingRates,
+  halfOf,
   periodLabel,
+  periodName,
   totals,
   type Line,
   type Person,
@@ -16,8 +18,8 @@ import {
 } from "@/lib/staff/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
-import { NewRun } from "./new-run";
-import { PersonRow, type Vacation } from "./people";
+import { OpenRun } from "./open-run";
+import { PersonRow, type PersonRun, type Vacation } from "./people";
 import { RatesForm, type TaxYear } from "./rates";
 import { InfoTip } from "@/components/ui/info-tip";
 
@@ -89,48 +91,58 @@ async function Runs() {
   const byRun = new Map<string, Line[]>();
   for (const l of (lines ?? []) as (Line & { run_id: string })[]) byRun.set(l.run_id, [...(byRun.get(l.run_id) ?? []), l]);
   const list = (runs ?? []) as Run[];
+  // This half month and the one before are always there, opened or not.
+  const current = halfOf(todayCR());
+  const waiting = [current, halfOf(addDays(current.start, -1))]
+    .filter((h) => !list.some((r) => r.period_start <= h.end && r.period_end >= h.start))
+    .map((h) => ({ period: "biweekly" as const, period_start: h.start, period_end: h.end }));
+  const rows = [...list, ...waiting].sort((a, b) => b.period_start.localeCompare(a.period_start));
 
   return (
-    <>
-      <NewRun today={todayCR()} taken={list.map((r) => [r.period_start, r.period_end] as const)} />
-      {list.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-muted">
-          Todavía no hay planillas.
-        </p>
-      ) : (
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-          {list.map((r) => {
+          {rows.map((r) => {
+            if (!("id" in r)) return <OpenRun key={r.period_start} start={r.period_start} name={periodName(r)} dates={periodLabel(r)} />;
             const t = totals(byRun.get(r.id) ?? []);
             return (
               <li key={r.id}>
                 <Link href={`/escritorio/planilla/${r.id}`} className="flex flex-wrap items-center gap-x-6 gap-y-1 px-5 py-4 hover:bg-surface-hover">
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{periodLabel(r)}</span>
+                    <span className="block font-semibold">{periodName(r)}</span>
                     <span className="text-sm text-muted">
-                      {RUN_STATUS[r.status]}
+                      {periodLabel(r)} · {RUN_STATUS[r.status]}
                     </span>
                   </span>
-                  <span className="text-right text-sm tabular-nums">
-                    Bruto {colones(t.gross)} · Neto <strong>{colones(t.net)}</strong>
-                  </span>
+                  <strong className="tabular-nums">{colones(t.net)}</strong>
                   <span aria-hidden="true">→</span>
                 </Link>
               </li>
             );
           })}
         </ul>
-      )}
-    </>
   );
 }
 
 async function People() {
   const supabase = await createClient();
-  const [{ data: people }, { data: employment }, { data: vacations }] = await Promise.all([
+  const [{ data: people }, { data: employment }, { data: vacations }, { data: runs }, { data: lines }] = await Promise.all([
     supabase.rpc("payroll_people"),
     supabase.from("staff_employment").select("staff_id, cedula, job_title, hire_date, end_date, iban, rate, children, spouse_credit"),
     supabase.from("staff_vacations").select("id, staff_id, start_date, days, note").order("start_date", { ascending: false }),
+    supabase.from("payroll_runs").select(RUN_SELECT).order("period_start", { ascending: false }).limit(24),
+    supabase.from("payroll_lines").select("run_id, staff_id, net"),
   ]);
+  const nets = new Map(
+    ((lines ?? []) as { run_id: string; staff_id: string; net: number }[]).map((l) => [`${l.run_id}/${l.staff_id}`, Number(l.net)]),
+  );
+  const history = (staffId: string): PersonRun[] =>
+    ((runs ?? []) as Run[])
+      .filter((r) => nets.has(`${r.id}/${staffId}`))
+      .map((r) => ({
+        href: `/escritorio/planilla/${r.id}/${staffId}`,
+        name: `${periodName(r)} ${r.period_start.slice(0, 4)}`,
+        status: RUN_STATUS[r.status],
+        net: nets.get(`${r.id}/${staffId}`)!,
+      }));
   const emp = new Map(
     ((employment ?? []) as { staff_id: string; cedula: string | null; job_title: string | null; hire_date: string | null; end_date: string | null; iban: string | null; children: number; spouse_credit: boolean; rate: number | null }[]).map(
       (e) => [e.staff_id, e],
@@ -164,6 +176,7 @@ async function People() {
                 rate: e?.rate != null ? String(Number(e.rate)) : "",
               }}
               vacations={vac.get(p.staff_id) ?? []}
+              runs={history(p.staff_id)}
             />
           );
         })}
