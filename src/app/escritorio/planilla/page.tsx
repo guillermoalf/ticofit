@@ -124,12 +124,13 @@ async function Runs() {
 
 async function People() {
   const supabase = await createClient();
-  const [{ data: people }, { data: employment }, { data: vacations }, { data: runs }, { data: lines }] = await Promise.all([
+  const [{ data: people }, { data: employment }, { data: vacations }, { data: runs }, { data: lines }, { data: admins }] = await Promise.all([
     supabase.rpc("payroll_people"),
     supabase.from("staff_employment").select("staff_id, cedula, job_title, hire_date, end_date, iban, rate, children, spouse_credit"),
     supabase.from("staff_vacations").select("id, staff_id, start_date, days, note").order("start_date", { ascending: false }),
     supabase.from("payroll_runs").select(RUN_SELECT).order("period_start", { ascending: false }).limit(24),
     supabase.from("payroll_lines").select("run_id, staff_id, net"),
+    supabase.from("staff").select("id").eq("role_id", "superadmin"),
   ]);
   const nets = new Map(
     ((lines ?? []) as { run_id: string; staff_id: string; net: number }[]).map((l) => [`${l.run_id}/${l.staff_id}`, Number(l.net)]),
@@ -150,7 +151,9 @@ async function People() {
   );
   const vac = new Map<string, Vacation[]>();
   for (const v of (vacations ?? []) as (Vacation & { staff_id: string })[]) vac.set(v.staff_id, [...(vac.get(v.staff_id) ?? []), v]);
-  const list = (people ?? []) as Person[];
+  // The system administrator is not on the gym's payroll.
+  const outside = new Set(((admins ?? []) as { id: string }[]).map((s) => s.id));
+  const list = ((people ?? []) as Person[]).filter((p) => !outside.has(p.staff_id));
   const range = list[0] ? `${formatDate(list[0].aguinaldo_from)} al ${formatDate(list[0].aguinaldo_to)}` : "";
 
   return (
